@@ -117,4 +117,15 @@
 - Тесты: `HelpContentTest`, `HelpRepositoryTest`. Итог: doctor ✅ (Gemini ⚠️), 67 тестов, Pint, Larastan — зелёные.
 - Маршруты страниц и контейнерная привязка репозитория — в 2d.
 
-**Следующее действие:** пользователь проверяет 2b и коммитит → вопросы и план 2c (клиенты и заказы).
+### Журнал 2c (выполнено)
+- Номера заказов `WH-XXXXXX` (6 символов без 0/1/O/I/L): `App\Shop\Orders\OrderReferenceGenerator`, подключён в `config/lunar/orders.php`.
+- Статусы Lunar заменены на 7 статусов из FAQ: awaiting-payment, processing, partially-dispatched, dispatched, delivered, cancelled, returned.
+- Таблица `shipments` + модель `App\Models\Shipment`: DHL, синтетический трекинг `0099` + 8 цифр, статус, сценарий (on_time/delayed/lost/not_received/return), даты, meta (`order_line_ids`). Нужна для мок-DHL в шаге 5.
+- Способы оплаты paypal/card/invoice/prepayment — типы в `config/lunar/payments.php` на драйвере `offline` (без них админка падает на странице заказа). Транзакции: intent (authorized/pending/voided), capture, refund.
+- `config/demo.php` + `.env`: `DEMO_SEED=20261204`, `DEMO_CUSTOMER_PASSWORD`. Генерация детерминирована (Mt19937, Faker seed), даты относительно сегодняшнего дня.
+- Фикстура `database/data/demo/scenarios.json`: демо-клиенты Anna Becker (Köln, DE) и Lukas Gruber (Wien, AT), 15 заказов-кейсов с фиксированными номерами (задержка, потеря, частичная отправка + предзаказ, backorder, ожидание Vorkasse, возврат в пути, возврат с refund, Packstation, «не получил», бесплатная доставка, AT, CH-гость, отмена неоплаченной Vorkasse) + параметры генерации.
+- `CustomerSeeder` (30 клиентов, у сгенерированных — недоступный пароль), `OrderSeeder` (150 заказов, ~20 % гостевых), `DemoOrderBuilder` (строки, НДС по стране: DE/AT брутто одинаково, CH — нетто DE без НДС; доставка DE/AT/CH, адреса, транзакции, отправления), `DemoRandom`.
+- Команда `demo:reset` (каталог, клиенты, заказы; staff и настройки сохраняются; в production только с `--force`).
+- Тесты: `OrderReferenceGeneratorTest`, `OrderSeederTest` (кол-ва, статусы, кейсы, суммы/НДС, логин, детерминизм, админка), `DemoResetCommandTest`. Итог: doctor ✅ (Gemini ⚠️), 78 тестов, Pint, Larastan — зелёные.
+
+**Следующее действие:** пользователь проверяет 2c и коммитит → вопросы и план 2d (витрина на Livewire).

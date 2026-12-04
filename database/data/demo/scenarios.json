@@ -1,0 +1,200 @@
+{
+    "_comment": "Hand-written demo customers and edge-case orders with fixed references (used by eval questions). Days are relative to today. The remaining orders are generated with a fixed seed.",
+    "demo_customers": [
+        {
+            "key": "anna",
+            "title": "Frau",
+            "first_name": "Anna",
+            "last_name": "Becker",
+            "email": "anna.becker@kunden.example",
+            "phone": "+49 221 5550123",
+            "address": { "line_one": "Lindenstraße 14", "postcode": "50674", "city": "Köln", "country": "DE" }
+        },
+        {
+            "key": "lukas",
+            "title": "Herr",
+            "first_name": "Lukas",
+            "last_name": "Gruber",
+            "email": "lukas.gruber@kunden.example",
+            "phone": "+43 1 5550456",
+            "address": { "line_one": "Mariahilfer Straße 88", "postcode": "1070", "city": "Wien", "country": "AT" }
+        }
+    ],
+    "orders": [
+        {
+            "reference": "WH-DE4AY8",
+            "case": "Delayed parcel: shipped 11 days ago, no tracking progress for 8 working days.",
+            "customer": "anna",
+            "status": "dispatched",
+            "placed_days_ago": 12,
+            "payment": "paypal",
+            "lines": [{ "sku": "STR-004-DE", "quantity": 1 }],
+            "shipments": [{ "lines": ["STR-004-DE"], "scenario": "delayed", "status": "in_transit", "shipped_days_ago": 11 }]
+        },
+        {
+            "reference": "WH-VERST9",
+            "case": "Lost parcel: shipped 16 days ago, DHL investigation opened 6 days ago.",
+            "customer": "anna",
+            "status": "dispatched",
+            "placed_days_ago": 17,
+            "payment": "card",
+            "lines": [{ "sku": "FAM-005-DLX", "quantity": 1 }, { "sku": "KAR-001", "quantity": 2 }],
+            "shipments": [{ "lines": ["FAM-005-DLX", "KAR-001"], "scenario": "lost", "status": "exception", "shipped_days_ago": 16, "meta": { "investigation_opened_days_ago": 6 } }]
+        },
+        {
+            "reference": "WH-TE2RYP",
+            "case": "Partial delivery: in-stock item delivered, pre-order item (English edition) follows on release.",
+            "customer": "anna",
+            "status": "partially-dispatched",
+            "placed_days_ago": 9,
+            "payment": "paypal",
+            "lines": [{ "sku": "FAM-006-DE", "quantity": 1 }, { "sku": "STR-002-EN", "quantity": 1 }],
+            "shipments": [{ "lines": ["FAM-006-DE"], "scenario": "on_time", "status": "delivered", "shipped_days_ago": 8, "delivered_days_ago": 6 }]
+        },
+        {
+            "reference": "WH-NACHFG",
+            "case": "Back-ordered item (Nachlieferbar): order waits for the publisher's delivery.",
+            "customer": "anna",
+            "status": "processing",
+            "placed_days_ago": 6,
+            "payment": "invoice",
+            "lines": [{ "sku": "STR-009-DE", "quantity": 1 }]
+        },
+        {
+            "reference": "WH-STRN8X",
+            "case": "Placed today, still processing: can be cancelled free of charge.",
+            "customer": "anna",
+            "status": "processing",
+            "placed_days_ago": 0,
+            "payment": "card",
+            "lines": [{ "sku": "KID-004", "quantity": 1 }, { "sku": "KID-009", "quantity": 1 }]
+        },
+        {
+            "reference": "WH-VKWART",
+            "case": "Prepayment, awaiting payment for 2 days (auto-cancel after 7 days).",
+            "customer": "anna",
+            "status": "awaiting-payment",
+            "placed_days_ago": 2,
+            "payment": "prepayment",
+            "lines": [{ "sku": "BUC-001-DE", "quantity": 1 }, { "sku": "BUC-004-DE", "quantity": 1 }]
+        },
+        {
+            "reference": "WH-RETWEG",
+            "case": "Return on its way back to the shop (free DHL return label, Germany).",
+            "customer": "anna",
+            "status": "delivered",
+            "placed_days_ago": 20,
+            "payment": "paypal",
+            "lines": [{ "sku": "FAM-008-EN", "quantity": 1 }],
+            "shipments": [
+                { "lines": ["FAM-008-EN"], "scenario": "on_time", "status": "delivered", "shipped_days_ago": 19, "delivered_days_ago": 17 },
+                { "lines": ["FAM-008-EN"], "scenario": "return", "status": "in_transit", "shipped_days_ago": 2, "meta": { "direction": "return" } }
+            ]
+        },
+        {
+            "reference": "WH-ERSTAT",
+            "case": "Return received and refunded (wrong language edition ordered).",
+            "customer": "anna",
+            "status": "returned",
+            "placed_days_ago": 40,
+            "payment": "card",
+            "refund": true,
+            "lines": [{ "sku": "STR-006-EN", "quantity": 1 }],
+            "shipments": [
+                { "lines": ["STR-006-EN"], "scenario": "on_time", "status": "delivered", "shipped_days_ago": 39, "delivered_days_ago": 37 },
+                { "lines": ["STR-006-EN"], "scenario": "return", "status": "delivered", "shipped_days_ago": 30, "delivered_days_ago": 28, "meta": { "direction": "return" } }
+            ]
+        },
+        {
+            "reference": "WH-PACK57",
+            "case": "Delivered to a DHL Packstation.",
+            "customer": "anna",
+            "status": "delivered",
+            "placed_days_ago": 30,
+            "payment": "paypal",
+            "packstation": { "line_one": "Packstation 123", "line_two": "Postnummer 12345678", "postcode": "50667", "city": "Köln" },
+            "lines": [{ "sku": "KAR-003-DE", "quantity": 1 }],
+            "shipments": [{ "lines": ["KAR-003-DE"], "scenario": "on_time", "status": "delivered", "shipped_days_ago": 29, "delivered_days_ago": 28 }]
+        },
+        {
+            "reference": "WH-NCHTDA",
+            "case": "DHL shows delivered 3 days ago, customer says the parcel never arrived.",
+            "customer": "anna",
+            "status": "delivered",
+            "placed_days_ago": 6,
+            "payment": "card",
+            "lines": [{ "sku": "FAM-012", "quantity": 1 }],
+            "shipments": [{ "lines": ["FAM-012"], "scenario": "not_received", "status": "delivered", "shipped_days_ago": 5, "delivered_days_ago": 3 }]
+        },
+        {
+            "reference": "WH-HANSE4",
+            "case": "Large order with free shipping (over 50 EUR), delivered.",
+            "customer": "anna",
+            "status": "delivered",
+            "placed_days_ago": 55,
+            "payment": "invoice",
+            "lines": [{ "sku": "STR-001-DE-DLX", "quantity": 1 }, { "sku": "KAR-008-DE", "quantity": 1 }],
+            "shipments": [{ "lines": ["STR-001-DE-DLX", "KAR-008-DE"], "scenario": "on_time", "status": "delivered", "shipped_days_ago": 54, "delivered_days_ago": 52 }]
+        },
+        {
+            "reference": "WH-GRUBR3",
+            "case": "Austria: delivered, Austrian VAT (20 % / 10 %).",
+            "customer": "lukas",
+            "status": "delivered",
+            "placed_days_ago": 25,
+            "payment": "paypal",
+            "lines": [{ "sku": "STR-003", "quantity": 1 }, { "sku": "BUC-003-DE", "quantity": 1 }],
+            "shipments": [{ "lines": ["STR-003", "BUC-003-DE"], "scenario": "on_time", "status": "delivered", "shipped_days_ago": 24, "delivered_days_ago": 20 }]
+        },
+        {
+            "reference": "WH-GRUBR7",
+            "case": "Austria: dispatched 2 days ago, on time, shipping 9.90 EUR (below 80 EUR).",
+            "customer": "lukas",
+            "status": "dispatched",
+            "placed_days_ago": 3,
+            "payment": "card",
+            "lines": [{ "sku": "KAR-002", "quantity": 1 }, { "sku": "KAR-009", "quantity": 1 }],
+            "shipments": [{ "lines": ["KAR-002", "KAR-009"], "scenario": "on_time", "status": "in_transit", "shipped_days_ago": 2 }]
+        },
+        {
+            "reference": "WH-SCHWZ5",
+            "case": "Switzerland (guest): in transit, no German VAT, Swiss import VAT and DHL fee due on delivery.",
+            "customer": {
+                "first_name": "Nina",
+                "last_name": "Keller",
+                "email": "nina.keller@kunden.example",
+                "phone": "+41 44 5550789",
+                "address": { "line_one": "Seefeldstrasse 21", "postcode": "8008", "city": "Zürich", "country": "CH" }
+            },
+            "status": "dispatched",
+            "placed_days_ago": 4,
+            "payment": "paypal",
+            "lines": [{ "sku": "STR-011-DE", "quantity": 1 }],
+            "shipments": [{ "lines": ["STR-011-DE"], "scenario": "on_time", "status": "in_transit", "shipped_days_ago": 3 }]
+        },
+        {
+            "reference": "WH-VKSTRN",
+            "case": "Guest prepayment not received within 7 days: cancelled automatically.",
+            "customer": {
+                "first_name": "Jonas",
+                "last_name": "Wagner",
+                "email": "jonas.wagner@kunden.example",
+                "address": { "line_one": "Hauptstraße 5", "postcode": "80331", "city": "München", "country": "DE" }
+            },
+            "status": "cancelled",
+            "placed_days_ago": 12,
+            "payment": "prepayment",
+            "meta": { "cancel_reason": "prepayment_not_received" },
+            "lines": [{ "sku": "KID-002", "quantity": 1 }]
+        }
+    ],
+    "generated": {
+        "customers": 28,
+        "orders": 135,
+        "guest_share": 0.2,
+        "days_back": 120,
+        "countries": { "DE": 70, "AT": 20, "CH": 10 },
+        "statuses": { "delivered": 55, "dispatched": 12, "processing": 8, "partially-dispatched": 5, "awaiting-payment": 5, "cancelled": 7, "returned": 8 },
+        "payments": { "paypal": 40, "card": 25, "invoice": 20, "prepayment": 15 }
+    }
+}
