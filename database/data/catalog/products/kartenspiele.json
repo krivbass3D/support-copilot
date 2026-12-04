@@ -1,0 +1,245 @@
+[
+    {
+        "sku": "KAR-001",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Stichwortgeber", "en": "Cue Givers" },
+        "short_description": {
+            "de": "Ein Stichspiel, bei dem ihr vorher ansagt, wie viele Stiche ihr macht.",
+            "en": "A trick-taking game in which you announce in advance how many tricks you will take."
+        },
+        "description": {
+            "de": "Jede Runde sagt ihr voraus, wie viele Stiche ihr bekommt. Wer genau richtig liegt, punktet am meisten. Mit vier Farben, Trumpfkarten und zwei Narren.\n\nInhalt: 60 Spielkarten, Wertungsblock, Spielanleitung.",
+            "en": "Each round you predict how many tricks you will take. Hit the number exactly and you score the most. With four suits, trump cards and two jesters.\n\nContents: 60 playing cards, score pad, rulebook."
+        },
+        "genres": ["stich"],
+        "players": [3, 6],
+        "age_min": 10,
+        "play_time_min": 45,
+        "complexity": 2,
+        "weight_g": 250,
+        "options": [],
+        "variants": [
+            { "sku": "KAR-001", "options": {}, "price": "9.99", "stock": 120 }
+        ]
+    },
+    {
+        "sku": "KAR-002",
+        "brand": "kometenkiste",
+        "designer": "Felix Brandauer",
+        "name": { "de": "Gewitterwolken", "en": "Thunderclouds" },
+        "short_description": {
+            "de": "Spielt Karten auf die Wolken, aber lasst sie nicht platzen.",
+            "en": "Play cards onto the clouds, but do not let them burst."
+        },
+        "description": {
+            "de": "Jede Wolke hält nur eine bestimmte Menge Regen. Wer die Wolke zum Platzen bringt, bekommt alle Karten als Minuspunkte. Ein schnelles Ärgerspiel für zwischendurch.\n\nInhalt: 104 Karten, Spielanleitung.",
+            "en": "Each cloud only holds a certain amount of rain. Whoever makes the cloud burst gets all its cards as minus points. A quick, mischievous filler game.\n\nContents: 104 cards, rulebook."
+        },
+        "genres": ["party"],
+        "players": [2, 8],
+        "age_min": 8,
+        "play_time_min": 20,
+        "complexity": 1,
+        "weight_g": 280,
+        "options": [],
+        "variants": [
+            { "sku": "KAR-002", "options": {}, "price": "11.99", "compare_price": "13.99", "stock": 88 }
+        ]
+    },
+    {
+        "sku": "KAR-003",
+        "brand": "kometenkiste",
+        "designer": "Felix Brandauer",
+        "name": { "de": "Drachenhort", "en": "Dragon Hoard" },
+        "short_description": {
+            "de": "Baut euer Deck auf und stehlt dem Drachen seinen Schatz.",
+            "en": "Build your deck and steal the dragon's treasure."
+        },
+        "description": {
+            "de": "Ihr startet mit einem kleinen Deck aus Abenteurern und kauft nach und nach stärkere Helden und magische Gegenstände. Doch je tiefer ihr in die Höhle vordringt, desto wütender wird der Drache. Ein kompaktes Deckbauspiel in einer kleinen Schachtel.\n\nInhalt: 180 Karten, 30 Schatzmarker, Spielanleitung.",
+            "en": "You start with a small deck of adventurers and gradually buy stronger heroes and magic items. But the deeper you venture into the cave, the angrier the dragon gets. A compact deck-building game in a small box.\n\nContents: 180 cards, 30 treasure tokens, rulebook."
+        },
+        "genres": ["deckbau", "abenteuer"],
+        "players": [1, 4],
+        "age_min": 12,
+        "play_time_min": 45,
+        "complexity": 3,
+        "weight_g": 550,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KAR-003-DE", "options": { "language": "de" }, "price": "19.99", "stock": 34 },
+            { "sku": "KAR-003-EN", "options": { "language": "en" }, "price": "19.99", "stock": 14 }
+        ]
+    },
+    {
+        "sku": "KAR-004",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Fischmarktfeilscher", "en": "Fish Market Hagglers" },
+        "short_description": {
+            "de": "Feilscht um Hering, Scholle und Krabben auf dem Hamburger Fischmarkt.",
+            "en": "Haggle over herring, plaice and shrimp at the Hamburg fish market."
+        },
+        "description": {
+            "de": "Alle handeln gleichzeitig und lautstark um Fischkarten. Sobald die Glocke läutet, ist der Markt geschlossen und es wird abgerechnet. Laut, hektisch und herrlich chaotisch.\n\nInhalt: 96 Fischkarten, Marktglocke, Spielgeld, Spielanleitung.",
+            "en": "Everyone trades fish cards simultaneously and loudly. As soon as the bell rings, the market closes and accounts are settled. Loud, hectic and wonderfully chaotic.\n\nContents: 96 fish cards, market bell, play money, rulebook."
+        },
+        "genres": ["handel", "party"],
+        "players": [3, 7],
+        "age_min": 10,
+        "play_time_min": 25,
+        "complexity": 1,
+        "weight_g": 400,
+        "options": [],
+        "variants": [
+            { "sku": "KAR-004", "options": {}, "price": "14.99", "stock": 0, "purchasable": "in_stock" }
+        ]
+    },
+    {
+        "sku": "KAR-005",
+        "brand": "kometenkiste",
+        "designer": "Felix Brandauer",
+        "name": { "de": "Nachtzugabenteuer", "en": "Night Train Adventure" },
+        "short_description": {
+            "de": "Findet im Nachtzug nach Wien heraus, wer das Gemälde gestohlen hat.",
+            "en": "Find out who stole the painting on the night train to Vienna."
+        },
+        "description": {
+            "de": "Ein Deduktionsspiel mit Karten: Ihr befragt Mitreisende, durchsucht Abteile und kombiniert Hinweise. Wer zuerst Täter, Versteck und Motiv benennt, gewinnt. Mit 12 Fällen, die jeweils nur einmal gespielt werden können.\n\nInhalt: 150 Hinweiskarten, 12 Fallhefte, Notizblock, Spielanleitung.",
+            "en": "A deduction card game: you question fellow passengers, search compartments and combine clues. Whoever first names the culprit, hiding place and motive wins. With 12 cases, each playable only once.\n\nContents: 150 clue cards, 12 case booklets, notepad, rulebook."
+        },
+        "genres": ["raetsel", "abenteuer"],
+        "players": [1, 5],
+        "age_min": 12,
+        "play_time_min": 60,
+        "complexity": 2,
+        "weight_g": 500,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KAR-005-DE", "options": { "language": "de" }, "price": "17.99", "stock": 26 },
+            { "sku": "KAR-005-EN", "options": { "language": "en" }, "price": "17.99", "stock": 11 }
+        ]
+    },
+    {
+        "sku": "KAR-006",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Farbenfuchs", "en": "Colour Fox" },
+        "short_description": {
+            "de": "Legt Karten nach Farbe oder Zahl ab und werdet sie als Erste los.",
+            "en": "Discard cards by colour or number and be the first to get rid of them."
+        },
+        "description": {
+            "de": "Ein klassisches Ablegespiel mit einem Twist: Der Farbenfuchs darf die Farbe für alle tauschen. Sprachunabhängig, daher ideal für internationale Runden und den Urlaub.\n\nInhalt: 112 Karten, Spielanleitung in vier Sprachen.",
+            "en": "A classic shedding game with a twist: the colour fox may swap the colour for everyone. Language-independent, so ideal for international groups and holidays.\n\nContents: 112 cards, rulebook in four languages."
+        },
+        "genres": ["party"],
+        "players": [2, 10],
+        "age_min": 6,
+        "play_time_min": 15,
+        "complexity": 1,
+        "weight_g": 260,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KAR-006-MULTI", "options": { "language": "multi" }, "price": "8.99", "stock": 150 }
+        ]
+    },
+    {
+        "sku": "KAR-007",
+        "brand": "kometenkiste",
+        "designer": "Felix Brandauer",
+        "name": { "de": "Kaffeehausintrigen", "en": "Coffee House Intrigues" },
+        "short_description": {
+            "de": "Sammelt Gerüchte im Wiener Kaffeehaus und spielt sie im richtigen Moment aus.",
+            "en": "Collect rumours in the Viennese coffee house and play them at the right moment."
+        },
+        "description": {
+            "de": "Am Marmortisch tauscht ihr Gerüchte über Grafen, Künstlerinnen und Kellner. Wer die pikantesten Gerüchte sammelt und rechtzeitig ausspielt, wird zum Stadtgespräch. Ein Karten-Setspiel mit Bluff-Elementen.\n\nInhalt: 84 Gerüchtekarten, 20 Kaffeehausplättchen, Spielanleitung.",
+            "en": "At the marble table you swap rumours about counts, artists and waiters. Whoever collects the juiciest rumours and plays them in time becomes the talk of the town. A set collection card game with bluffing.\n\nContents: 84 rumour cards, 20 coffee house tiles, rulebook."
+        },
+        "genres": ["party"],
+        "players": [3, 6],
+        "age_min": 12,
+        "play_time_min": 30,
+        "complexity": 2,
+        "weight_g": 350,
+        "options": [],
+        "variants": [
+            { "sku": "KAR-007", "options": {}, "price": "12.99", "stock": 44 }
+        ]
+    },
+    {
+        "sku": "KAR-008",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Gipfelstürmer", "en": "Summit Stormers" },
+        "short_description": {
+            "de": "Ein Stichspiel für Teams, bei dem ihr gemeinsam den Gipfel erklimmt.",
+            "en": "A team trick-taking game in which you climb the summit together."
+        },
+        "description": {
+            "de": "Ein kooperatives Stichspiel: Ihr dürft nicht über eure Karten sprechen und müsst trotzdem die Aufgaben der Bergetappen erfüllen. 50 Etappen mit steigendem Schwierigkeitsgrad.\n\nInhalt: 70 Karten, 50 Etappenkarten, Spielanleitung.",
+            "en": "A cooperative trick-taking game: you may not talk about your cards and still have to complete the tasks of each mountain stage. 50 stages of increasing difficulty.\n\nContents: 70 cards, 50 stage cards, rulebook."
+        },
+        "genres": ["stich", "kooperativ"],
+        "players": [2, 5],
+        "age_min": 10,
+        "play_time_min": 20,
+        "complexity": 2,
+        "weight_g": 240,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KAR-008-DE", "options": { "language": "de" }, "price": "12.99", "stock": 67 },
+            { "sku": "KAR-008-EN", "options": { "language": "en" }, "price": "12.99", "stock": 0, "purchasable": "in_stock" }
+        ]
+    },
+    {
+        "sku": "KAR-009",
+        "brand": "kometenkiste",
+        "designer": "Felix Brandauer",
+        "name": { "de": "Gemüsebeetduell", "en": "Vegetable Patch Duel" },
+        "short_description": {
+            "de": "Ein Duell um das schönste Gemüsebeet für genau zwei Personen.",
+            "en": "A duel over the finest vegetable patch for exactly two players."
+        },
+        "description": {
+            "de": "Abwechselnd teilt ihr Gemüsekarten auf: Eine Person teilt, die andere wählt. Wer am Ende die meisten vollständigen Beete hat, gewinnt. Kurzweilig und taktisch.\n\nInhalt: 72 Gemüsekarten, 10 Gärtnerplättchen, Spielanleitung.",
+            "en": "Take turns splitting vegetable cards: one player divides, the other chooses. Whoever has the most complete patches at the end wins. Entertaining and tactical.\n\nContents: 72 vegetable cards, 10 gardener tiles, rulebook."
+        },
+        "genres": ["legespiel"],
+        "players": [2, 2],
+        "age_min": 8,
+        "play_time_min": 20,
+        "complexity": 1,
+        "weight_g": 220,
+        "options": [],
+        "variants": [
+            { "sku": "KAR-009", "options": {}, "price": "10.99", "stock": 58 }
+        ]
+    },
+    {
+        "sku": "KAR-010",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Laternenumzug", "en": "Lantern Parade" },
+        "short_description": {
+            "de": "Gestaltet den schönsten Laternenumzug durch die Altstadt.",
+            "en": "Design the most beautiful lantern parade through the old town."
+        },
+        "description": {
+            "de": "Ihr legt farbige Laternenkarten in Reihen, um Muster für den Umzug zu bilden. Passende Farben bringen Bonuspunkte, doppelte Farben kosten Punkte. Ein ruhiges, schönes Spiel für die Herbstabende.\n\nInhalt: 90 Laternenkarten, 12 Musterkarten, Spielanleitung.",
+            "en": "You lay coloured lantern cards in rows to form patterns for the parade. Matching colours earn bonus points, duplicates cost points. A calm, beautiful game for autumn evenings.\n\nContents: 90 lantern cards, 12 pattern cards, rulebook."
+        },
+        "genres": ["legespiel"],
+        "players": [2, 4],
+        "age_min": 8,
+        "play_time_min": 25,
+        "complexity": 1,
+        "weight_g": 300,
+        "options": [],
+        "variants": [
+            { "sku": "KAR-010", "options": {}, "price": "11.49", "compare_price": "12.99", "stock": 39 }
+        ]
+    }
+]

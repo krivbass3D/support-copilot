@@ -2,24 +2,23 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Shop\CatalogSeeder;
+use Database\Seeders\Shop\ShopSettingsSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Seed the demo shop.
+     *
+     * Model events stay enabled: Lunar observers keep defaults unique,
+     * cascade deletes and generate URLs.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            ShopSettingsSeeder::class,
+            CatalogSeeder::class,
         ]);
     }
 }

@@ -1,0 +1,42 @@
+[
+    {
+        "handle": "eichhorn",
+        "name": "Eichhorn & Söhne Spieleverlag",
+        "description": {
+            "de": "Fiktiver Familienverlag aus dem Schwarzwald, bekannt für Holzmaterial und Familienspiele.",
+            "en": "Fictional family publisher from the Black Forest, known for wooden components and family games."
+        }
+    },
+    {
+        "handle": "lindwurm",
+        "name": "Lindwurm Spiele",
+        "description": {
+            "de": "Fiktiver Verlag für komplexe Strategiespiele mit langer Spieldauer.",
+            "en": "Fictional publisher of complex strategy games with long play times."
+        }
+    },
+    {
+        "handle": "kometenkiste",
+        "name": "Kometenkiste",
+        "description": {
+            "de": "Fiktiver Verlag für schnelle Karten- und Partyspiele in kleinen Schachteln.",
+            "en": "Fictional publisher of quick card and party games in small boxes."
+        }
+    },
+    {
+        "handle": "tannenzapf",
+        "name": "Tannenzapf Verlag",
+        "description": {
+            "de": "Fiktiver Verlag für Kinderspiele mit robustem Material ab 3 Jahren.",
+            "en": "Fictional publisher of kids' games with sturdy components from age 3."
+        }
+    },
+    {
+        "handle": "mondschein",
+        "name": "Rätselhaus Mondschein",
+        "description": {
+            "de": "Fiktiver Buchverlag für Rätselbücher, Spielbücher und Escape-Bücher.",
+            "en": "Fictional book publisher of puzzle books, gamebooks and escape books."
+        }
+    }
+]

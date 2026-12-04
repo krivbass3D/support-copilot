@@ -1,0 +1,72 @@
+[
+    {
+        "handle": "familienspiele",
+        "sku_prefix": "FAM",
+        "tax_class": "standard",
+        "color": "#e07a2f",
+        "name": {
+            "de": "Familienspiele",
+            "en": "Family Games"
+        },
+        "description": {
+            "de": "Spiele für gemeinsame Abende mit Kindern, Eltern und Großeltern: schnell erklärt, abwechslungsreich und mit Spaß für alle Altersgruppen.",
+            "en": "Games for evenings together with kids, parents and grandparents: quick to learn, varied and fun for all ages."
+        }
+    },
+    {
+        "handle": "strategiespiele",
+        "sku_prefix": "STR",
+        "tax_class": "standard",
+        "color": "#2f5d8a",
+        "name": {
+            "de": "Strategiespiele",
+            "en": "Strategy Games"
+        },
+        "description": {
+            "de": "Anspruchsvolle Spiele für Vielspielerinnen und Vielspieler: Planung, Ressourcenverwaltung und lange Spielabende.",
+            "en": "Demanding games for enthusiasts: planning, resource management and long game nights."
+        }
+    },
+    {
+        "handle": "kartenspiele",
+        "sku_prefix": "KAR",
+        "tax_class": "standard",
+        "color": "#8a2f5d",
+        "name": {
+            "de": "Kartenspiele",
+            "en": "Card Games"
+        },
+        "description": {
+            "de": "Kompakte Kartenspiele für unterwegs, für die Kneipe oder als Absacker nach einem langen Spieleabend.",
+            "en": "Compact card games for travelling, the pub or as a closer after a long game night."
+        }
+    },
+    {
+        "handle": "kinderspiele",
+        "sku_prefix": "KID",
+        "tax_class": "standard",
+        "color": "#3f9a4a",
+        "name": {
+            "de": "Kinderspiele",
+            "en": "Kids' Games"
+        },
+        "description": {
+            "de": "Robuste Spiele für die Kleinsten: große Teile, einfache Regeln und viel Spaß beim Lernen.",
+            "en": "Sturdy games for little ones: large pieces, simple rules and lots of fun while learning."
+        }
+    },
+    {
+        "handle": "raetsel-und-spielbuecher",
+        "sku_prefix": "BUC",
+        "tax_class": "reduced",
+        "color": "#6b4f9a",
+        "name": {
+            "de": "Rätsel- & Spielbücher",
+            "en": "Puzzle & Game Books"
+        },
+        "description": {
+            "de": "Rätselbücher, Spielbücher und Escape-Bücher zum Mitnehmen. Als Bücher mit ermäßigtem Mehrwertsteuersatz.",
+            "en": "Puzzle books, gamebooks and escape books to take along. Taxed at the reduced VAT rate as books."
+        }
+    }
+]

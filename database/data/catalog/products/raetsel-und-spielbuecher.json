@@ -1,0 +1,193 @@
+[
+    {
+        "sku": "BUC-001",
+        "brand": "mondschein",
+        "designer": "Hanna Mondschein",
+        "name": { "de": "Das verschlossene Observatorium", "en": "The Locked Observatory" },
+        "short_description": {
+            "de": "Ein Escape-Buch: Löst die Rätsel der Sternwarte, um vor Sonnenaufgang zu entkommen.",
+            "en": "An escape book: solve the riddles of the observatory to get out before sunrise."
+        },
+        "description": {
+            "de": "Ihr seid in einer alten Sternwarte eingeschlossen. Jedes Kapitel endet mit einem Rätsel, dessen Lösung euch zur nächsten Seite führt. Mit Sternkarten zum Ausschneiden und einer Drehscheibe im Umschlag.\n\nHinweis: Seiten werden beim Spielen beschriftet und ausgeschnitten, das Buch ist nur einmal spielbar.\n\nUmfang: 96 Seiten, Hardcover.",
+            "en": "You are locked in an old observatory. Each chapter ends with a riddle whose solution leads you to the next page. With star charts to cut out and a code wheel in the cover.\n\nNote: pages are written on and cut out during play, so the book can only be played once.\n\nLength: 96 pages, hardcover."
+        },
+        "genres": ["escape", "raetsel"],
+        "players": [1, 4],
+        "age_min": 12,
+        "play_time_min": 90,
+        "complexity": 3,
+        "pages": 96,
+        "weight_g": 450,
+        "options": ["language"],
+        "variants": [
+            { "sku": "BUC-001-DE", "options": { "language": "de" }, "price": "16.99", "stock": 41 },
+            { "sku": "BUC-001-EN", "options": { "language": "en" }, "price": "16.99", "stock": 8 }
+        ]
+    },
+    {
+        "sku": "BUC-002",
+        "brand": "mondschein",
+        "designer": "Viktor Lesebrunn",
+        "name": { "de": "Kreuzworträtselreise durch Deutschland", "en": "Crossword Journey Through Germany" },
+        "short_description": {
+            "de": "120 Kreuzworträtsel zu Städten, Flüssen und Spezialitäten aus allen Bundesländern.",
+            "en": "120 crosswords about cities, rivers and specialities from all German states."
+        },
+        "description": {
+            "de": "Von Flensburg bis Garmisch-Partenkirchen: Jedes Kapitel widmet sich einem Bundesland. Mit Lösungen im Anhang und einem Lösungswort pro Kapitel.\n\nHinweis: Nur auf Deutsch erhältlich, da die Rätsel deutsche Wortspiele enthalten.\n\nUmfang: 160 Seiten, Taschenbuch.",
+            "en": "From Flensburg to Garmisch-Partenkirchen: each chapter is dedicated to one German state. With solutions in the appendix and one solution word per chapter.\n\nNote: available in German only, as the puzzles contain German wordplay.\n\nLength: 160 pages, paperback."
+        },
+        "genres": ["raetsel", "wissen"],
+        "players": [1, 1],
+        "age_min": 12,
+        "pages": 160,
+        "weight_g": 320,
+        "options": [],
+        "variants": [
+            { "sku": "BUC-002", "options": {}, "price": "9.99", "stock": 77 }
+        ]
+    },
+    {
+        "sku": "BUC-003",
+        "brand": "mondschein",
+        "designer": "Hanna Mondschein",
+        "name": { "de": "Der Schwur des Drachenritters", "en": "The Dragon Knight's Oath" },
+        "short_description": {
+            "de": "Ein Spielbuch, in dem du entscheidest, wie das Abenteuer weitergeht.",
+            "en": "A gamebook in which you decide how the adventure continues."
+        },
+        "description": {
+            "de": "Du bist ein junger Ritter auf der Suche nach einem verschwundenen Drachen. Nach jedem Abschnitt wählst du deinen Weg und würfelst für Kämpfe. Über 400 nummerierte Abschnitte und 12 verschiedene Enden.\n\nUmfang: 224 Seiten, Taschenbuch, inklusive Charakterbogen und zwei Würfeln.",
+            "en": "You are a young knight searching for a missing dragon. After each section you choose your path and roll for fights. Over 400 numbered sections and 12 different endings.\n\nLength: 224 pages, paperback, including character sheet and two dice."
+        },
+        "genres": ["abenteuer", "solo"],
+        "players": [1, 1],
+        "age_min": 10,
+        "pages": 224,
+        "weight_g": 380,
+        "options": ["language"],
+        "variants": [
+            { "sku": "BUC-003-DE", "options": { "language": "de" }, "price": "14.99", "stock": 36 },
+            { "sku": "BUC-003-EN", "options": { "language": "en" }, "price": "14.99", "stock": 10 }
+        ]
+    },
+    {
+        "sku": "BUC-004",
+        "brand": "mondschein",
+        "designer": "Viktor Lesebrunn",
+        "name": { "de": "Logikrätsel für Detektive", "en": "Logic Puzzles for Detectives" },
+        "short_description": {
+            "de": "80 Logikrätsel in vier Schwierigkeitsstufen, vom Lehrling bis zum Meisterdetektiv.",
+            "en": "80 logic puzzles in four difficulty levels, from apprentice to master detective."
+        },
+        "description": {
+            "de": "Wer hat den Kuchen gegessen, wer wohnt im blauen Haus? Mit Tabellen zum Ausfüllen und ausführlich erklärten Lösungen.\n\nUmfang: 128 Seiten, Taschenbuch.",
+            "en": "Who ate the cake, who lives in the blue house? With grids to fill in and fully explained solutions.\n\nLength: 128 pages, paperback."
+        },
+        "genres": ["raetsel"],
+        "players": [1, 1],
+        "age_min": 10,
+        "pages": 128,
+        "weight_g": 290,
+        "options": ["language"],
+        "variants": [
+            { "sku": "BUC-004-DE", "options": { "language": "de" }, "price": "8.99", "compare_price": "10.99", "stock": 63 },
+            { "sku": "BUC-004-EN", "options": { "language": "en" }, "price": "8.99", "compare_price": "10.99", "stock": 21 }
+        ]
+    },
+    {
+        "sku": "BUC-005",
+        "brand": "mondschein",
+        "designer": "Hanna Mondschein",
+        "name": { "de": "Escape-Adventskalender: Die Weihnachtswerkstatt", "en": "Escape Advent Calendar: The Christmas Workshop" },
+        "short_description": {
+            "de": "24 Rätsel hinter 24 Türchen: Rettet die Weihnachtswerkstatt bis Heiligabend.",
+            "en": "24 riddles behind 24 doors: save the Christmas workshop by Christmas Eve."
+        },
+        "description": {
+            "de": "Jeden Tag öffnet ihr eine perforierte Seite und löst ein neues Rätsel. Die Lösungen bauen aufeinander auf und führen am 24. Dezember zum großen Finale.\n\nHinweis: Saisonartikel. Rückgabe nur ungeöffnet möglich, da die Seiten beim Spielen aufgetrennt werden.\n\nUmfang: 64 Seiten, Spiralbindung.",
+            "en": "Every day you open a perforated page and solve a new riddle. The solutions build on each other and lead to the grand finale on 24 December.\n\nNote: seasonal item. Returns only possible unopened, as the pages are torn open during play.\n\nLength: 64 pages, spiral bound."
+        },
+        "genres": ["escape", "raetsel"],
+        "players": [1, 4],
+        "age_min": 10,
+        "pages": 64,
+        "weight_g": 400,
+        "options": ["language"],
+        "variants": [
+            { "sku": "BUC-005-DE", "options": { "language": "de" }, "price": "19.99", "stock": 0, "purchasable": "in_stock" },
+            { "sku": "BUC-005-EN", "options": { "language": "en" }, "price": "19.99", "stock": 4 }
+        ]
+    },
+    {
+        "sku": "BUC-006",
+        "brand": "mondschein",
+        "designer": "Viktor Lesebrunn",
+        "name": { "de": "Sudoku-Sammelband: 300 Zahlenrätsel", "en": "Sudoku Collection: 300 Number Puzzles" },
+        "short_description": {
+            "de": "300 Sudokus von leicht bis teuflisch, mit großem Druck.",
+            "en": "300 sudokus from easy to fiendish, in large print."
+        },
+        "description": {
+            "de": "Klassische Sudokus, Killer-Sudokus und Diagonal-Sudokus in einem Band. Der große Druck macht das Buch auch für ältere Rätselfreunde angenehm lesbar. Sprachunabhängig, mit kurzer Anleitung in vier Sprachen.\n\nUmfang: 320 Seiten, Taschenbuch.",
+            "en": "Classic sudokus, killer sudokus and diagonal sudokus in one volume. The large print makes the book easy to read for older puzzle fans too. Language-independent, with short instructions in four languages.\n\nLength: 320 pages, paperback."
+        },
+        "genres": ["raetsel"],
+        "players": [1, 1],
+        "age_min": 10,
+        "pages": 320,
+        "weight_g": 480,
+        "options": ["language"],
+        "variants": [
+            { "sku": "BUC-006-MULTI", "options": { "language": "multi" }, "price": "11.99", "stock": 54 }
+        ]
+    },
+    {
+        "sku": "BUC-007",
+        "brand": "mondschein",
+        "designer": "Hanna Mondschein",
+        "name": { "de": "Spieleabend-Handbuch", "en": "Game Night Handbook" },
+        "short_description": {
+            "de": "Regeln für 75 Spiele mit Karten, Würfeln, Stift und Papier.",
+            "en": "Rules for 75 games with cards, dice, pen and paper."
+        },
+        "description": {
+            "de": "Vom Würfelpoker bis zum Stadt-Land-Fluss: Dieses Handbuch sammelt bekannte und vergessene Spiele, die ohne Spielschachtel auskommen. Mit Tipps für Spieleabende mit Kindern und großen Gruppen.\n\nUmfang: 192 Seiten, Hardcover.",
+            "en": "From poker dice to categories: this handbook collects well-known and forgotten games that need no game box. With tips for game nights with children and large groups.\n\nLength: 192 pages, hardcover."
+        },
+        "genres": ["party", "wuerfel"],
+        "players": [2, 10],
+        "age_min": 8,
+        "pages": 192,
+        "weight_g": 560,
+        "options": ["language"],
+        "variants": [
+            { "sku": "BUC-007-DE", "options": { "language": "de" }, "price": "18.00", "stock": 28 },
+            { "sku": "BUC-007-EN", "options": { "language": "en" }, "price": "18.00", "stock": 7 }
+        ]
+    },
+    {
+        "sku": "BUC-008",
+        "brand": "mondschein",
+        "designer": "Viktor Lesebrunn",
+        "name": { "de": "Rätselspaß für Erstleser", "en": "Puzzle Fun for First Readers" },
+        "short_description": {
+            "de": "Bilderrätsel, Labyrinthe und Silbenrätsel für Kinder ab 6 Jahren.",
+            "en": "Picture puzzles, mazes and syllable puzzles for children from age 6."
+        },
+        "description": {
+            "de": "Kurze Texte in großer Fibelschrift, viele Bilder und Rätsel, die das Lesenlernen unterstützen. Mit Stickerbogen zur Belohnung.\n\nHinweis: Nur auf Deutsch erhältlich.\n\nUmfang: 80 Seiten, Taschenbuch mit Stickerbogen.",
+            "en": "Short texts in large primer type, lots of pictures and puzzles that support learning to read. With a sticker sheet as a reward.\n\nNote: available in German only.\n\nLength: 80 pages, paperback with sticker sheet."
+        },
+        "genres": ["raetsel", "lernspiel"],
+        "players": [1, 1],
+        "age_min": 6,
+        "pages": 80,
+        "weight_g": 260,
+        "options": [],
+        "variants": [
+            { "sku": "BUC-008", "options": {}, "price": "7.99", "stock": 91 }
+        ]
+    }
+]

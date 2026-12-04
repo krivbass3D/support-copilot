@@ -1,0 +1,297 @@
+[
+    {
+        "sku": "FAM-001",
+        "brand": "eichhorn",
+        "designer": "Greta Holzmann",
+        "name": { "de": "Mühlenbaumeister", "en": "Mill Master Builder" },
+        "short_description": {
+            "de": "Baut gemeinsam das schönste Mühlental und lenkt das Wasser auf eure Räder.",
+            "en": "Build the most beautiful mill valley together and steer the water onto your wheels."
+        },
+        "description": {
+            "de": "In Mühlenbaumeister legt ihr Flussplättchen, errichtet Wassermühlen aus Holz und liefert Mehl an die Dörfer im Tal. Wer die Wasserläufe geschickt plant, mahlt am meisten. Die Regeln sind in zehn Minuten erklärt, trotzdem bleibt jede Partie anders.\n\nInhalt: 60 Flussplättchen, 16 Holzmühlen, 40 Mehlsäcke, 4 Spielertableaus, Spielanleitung.",
+            "en": "In Mill Master Builder you lay river tiles, build wooden water mills and deliver flour to the villages in the valley. Whoever plans the streams cleverly grinds the most. The rules take ten minutes to explain, yet every game plays differently.\n\nContents: 60 river tiles, 16 wooden mills, 40 flour sacks, 4 player boards, rulebook."
+        },
+        "genres": ["legespiel"],
+        "players": [2, 4],
+        "age_min": 8,
+        "play_time_min": 45,
+        "complexity": 2,
+        "weight_g": 1350,
+        "options": ["language"],
+        "variants": [
+            { "sku": "FAM-001-DE", "options": { "language": "de" }, "price": "39.99", "stock": 42 },
+            { "sku": "FAM-001-EN", "options": { "language": "en" }, "price": "39.99", "stock": 8 }
+        ]
+    },
+    {
+        "sku": "FAM-002",
+        "brand": "eichhorn",
+        "designer": "Jonas Feldberg",
+        "name": { "de": "Sternschnuppenjagd", "en": "Shooting Star Chase" },
+        "short_description": {
+            "de": "Würfelt um die Wette und fangt die meisten Sternschnuppen am Nachthimmel.",
+            "en": "Race with the dice and catch the most shooting stars in the night sky."
+        },
+        "description": {
+            "de": "Jede Runde ziehen neue Sternschnuppen über den Himmel. Mit euren sechs Würfeln reserviert ihr Sternbilder, bevor sie verglühen. Ein schnelles Würfelspiel mit kurzer Wartezeit und viel Gelächter.\n\nInhalt: Spielplan, 24 Würfel, 48 Sternkarten, 4 Sichtschirme, Spielanleitung.",
+            "en": "Every round, new shooting stars cross the sky. With your six dice you claim constellations before they burn out. A fast dice game with little downtime and lots of laughter.\n\nContents: game board, 24 dice, 48 star cards, 4 screens, rulebook."
+        },
+        "genres": ["wuerfel"],
+        "players": [2, 5],
+        "age_min": 7,
+        "play_time_min": 25,
+        "complexity": 1,
+        "weight_g": 900,
+        "options": [],
+        "variants": [
+            { "sku": "FAM-002", "options": {}, "price": "24.99", "compare_price": "29.99", "stock": 65 }
+        ]
+    },
+    {
+        "sku": "FAM-003",
+        "brand": "eichhorn",
+        "designer": "Greta Holzmann",
+        "name": { "de": "Kartoffelkönig", "en": "Potato King" },
+        "short_description": {
+            "de": "Pflanzt, erntet und verkauft eure Kartoffeln auf dem Wochenmarkt.",
+            "en": "Plant, harvest and sell your potatoes at the weekly market."
+        },
+        "description": {
+            "de": "Als Bäuerinnen und Bauern bestellt ihr eure Äcker, achtet auf das Wetter und bringt die Ernte zum Markt. Doch Vorsicht: Wer zu spät verkauft, bekommt nur noch Schleuderpreise. Ein leichtes Familienspiel mit etwas Taktik.\n\nInhalt: Marktplan, 4 Hofplanen, 80 Kartoffelmarker aus Holz, 30 Wetterkarten, Spielgeld, Spielanleitung.",
+            "en": "As farmers you tend your fields, watch the weather and bring the harvest to market. But beware: sell too late and you only get rock-bottom prices. A light family game with a pinch of tactics.\n\nContents: market board, 4 farm boards, 80 wooden potato markers, 30 weather cards, play money, rulebook."
+        },
+        "genres": ["handel"],
+        "players": [2, 4],
+        "age_min": 8,
+        "play_time_min": 40,
+        "complexity": 2,
+        "weight_g": 1200,
+        "options": [],
+        "variants": [
+            { "sku": "FAM-003", "options": {}, "price": "34.99", "stock": 0, "purchasable": "in_stock" }
+        ]
+    },
+    {
+        "sku": "FAM-004",
+        "brand": "kometenkiste",
+        "designer": "Mira Sonnleitner",
+        "name": { "de": "Leuchtturmwärter", "en": "Lighthouse Keepers" },
+        "short_description": {
+            "de": "Rettet gemeinsam alle Schiffe, bevor der Sturm die Küste erreicht.",
+            "en": "Save all ships together before the storm reaches the coast."
+        },
+        "description": {
+            "de": "Ein kooperatives Spiel, in dem ihr als Team die Leuchtfeuer am Brennen haltet. Ihr dürft euch nur mit Lichtsignalen verständigen, nicht mit Worten. Gewinnt ihr gemeinsam, bevor der Sturmzähler das Ende erreicht?\n\nInhalt: Küstenplan, 4 Leuchttürme, 30 Schiffskarten, Sturmzähler, Spielanleitung.",
+            "en": "A cooperative game in which you work as a team to keep the beacons burning. You may only communicate with light signals, not with words. Will you win together before the storm tracker reaches the end?\n\nContents: coast board, 4 lighthouses, 30 ship cards, storm tracker, rulebook."
+        },
+        "genres": ["kooperativ"],
+        "players": [2, 4],
+        "age_min": 10,
+        "play_time_min": 30,
+        "complexity": 2,
+        "weight_g": 800,
+        "options": ["language"],
+        "variants": [
+            { "sku": "FAM-004-DE", "options": { "language": "de" }, "price": "27.99", "stock": 31 },
+            { "sku": "FAM-004-EN", "options": { "language": "en" }, "price": "27.99", "stock": 0, "purchasable": "in_stock_or_on_backorder", "backorder": 20 }
+        ]
+    },
+    {
+        "sku": "FAM-005",
+        "brand": "eichhorn",
+        "designer": "Paul Ostermann",
+        "name": { "de": "Bienenstockbaumeister", "en": "Beehive Builders" },
+        "short_description": {
+            "de": "Legt sechseckige Waben und sammelt den meisten Honig.",
+            "en": "Place hexagonal honeycombs and collect the most honey."
+        },
+        "description": {
+            "de": "Jede Wabe bringt Nektar, Pollen oder Bienenwachs. Wer die passenden Waben clever aneinanderlegt, füllt seine Honiggläser am schnellsten. Ein ruhiges Legespiel mit wunderschönem Material.\n\nInhalt: 72 Wabenplättchen, 4 Bienenkönigin-Figuren, 40 Honigmarker, Spielanleitung.",
+            "en": "Each honeycomb yields nectar, pollen or beeswax. Lay matching combs cleverly side by side and you fill your honey jars fastest. A calm tile-laying game with beautiful components.\n\nContents: 72 honeycomb tiles, 4 queen bee figures, 40 honey markers, rulebook."
+        },
+        "genres": ["legespiel"],
+        "players": [1, 4],
+        "age_min": 8,
+        "play_time_min": 35,
+        "complexity": 2,
+        "weight_g": 1100,
+        "options": ["edition"],
+        "variants": [
+            { "sku": "FAM-005-STD", "options": { "edition": "standard" }, "price": "32.99", "stock": 27 },
+            { "sku": "FAM-005-DLX", "options": { "edition": "deluxe" }, "price": "59.99", "stock": 6, "weight_g": 2100 }
+        ]
+    },
+    {
+        "sku": "FAM-006",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Wortschatzsucher", "en": "Word Treasure Hunters" },
+        "short_description": {
+            "de": "Bildet aus Buchstabenwürfeln die längsten Wörter und hebt den Schatz.",
+            "en": "Form the longest words from letter dice and lift the treasure."
+        },
+        "description": {
+            "de": "Alle würfeln gleichzeitig mit den Buchstabenwürfeln und suchen das längste Wort. Zusammengesetzte Wörter wie Schatzkistendeckel zählen doppelt. Ideal für Familien, die gern mit Sprache spielen.\n\nHinweis: Die deutsche Ausgabe enthält Umlautwürfel (Ä, Ö, Ü). Die englische Ausgabe ist nicht mit der deutschen kombinierbar.\n\nInhalt: 16 Buchstabenwürfel, Sanduhr, Wertungsblock, Spielanleitung.",
+            "en": "Everyone rolls the letter dice at the same time and looks for the longest word. Compound words count double. Ideal for families who like to play with language.\n\nNote: the German edition includes umlaut dice (Ä, Ö, Ü). The English edition cannot be combined with the German one.\n\nContents: 16 letter dice, sand timer, score pad, rulebook."
+        },
+        "genres": ["wuerfel", "wissen"],
+        "players": [2, 6],
+        "age_min": 9,
+        "play_time_min": 20,
+        "complexity": 1,
+        "weight_g": 500,
+        "options": ["language"],
+        "variants": [
+            { "sku": "FAM-006-DE", "options": { "language": "de" }, "price": "19.99", "stock": 54 },
+            { "sku": "FAM-006-EN", "options": { "language": "en" }, "price": "19.99", "stock": 12 }
+        ]
+    },
+    {
+        "sku": "FAM-007",
+        "brand": "eichhorn",
+        "designer": "Jonas Feldberg",
+        "name": { "de": "Fuchs & Gans", "en": "Fox & Goose" },
+        "short_description": {
+            "de": "Ein Fuchs gegen eine ganze Gänseschar: ein Duell für zwei.",
+            "en": "One fox against a whole flock of geese: a duel for two."
+        },
+        "description": {
+            "de": "Eine moderne Variante eines alten Hofspiels. Die Gänse versuchen, den Fuchs einzukesseln, der Fuchs will so viele Gänse wie möglich schnappen. Mit Holzspielbrett und Stoffbeutel, ideal auch für unterwegs.\n\nInhalt: Holzspielbrett, 1 Fuchs, 13 Gänse, Stoffbeutel, Spielanleitung.",
+            "en": "A modern take on an old farmyard game. The geese try to trap the fox, while the fox wants to snatch as many geese as possible. With a wooden board and cloth bag, also ideal for travelling.\n\nContents: wooden board, 1 fox, 13 geese, cloth bag, rulebook."
+        },
+        "genres": ["abenteuer"],
+        "players": [2, 2],
+        "age_min": 6,
+        "play_time_min": 15,
+        "complexity": 1,
+        "weight_g": 650,
+        "options": [],
+        "variants": [
+            { "sku": "FAM-007", "options": {}, "price": "22.50", "stock": 38 }
+        ]
+    },
+    {
+        "sku": "FAM-008",
+        "brand": "kometenkiste",
+        "designer": "Mira Sonnleitner",
+        "name": { "de": "Zeitreisebüro", "en": "Time Travel Agency" },
+        "short_description": {
+            "de": "Ordnet Erfindungen auf dem Zeitstrahl ein und schickt eure Reisenden in die richtige Epoche.",
+            "en": "Place inventions on the timeline and send your travellers to the right era."
+        },
+        "description": {
+            "de": "Wann wurde der Buchdruck erfunden, wann das Fahrrad? Ihr legt Ereigniskarten an der richtigen Stelle in den Zeitstrahl. Wer danebenliegt, muss eine Strafkarte ziehen. Ein Quizspiel, bei dem auch Kinder mit Schätzen mithalten.\n\nInhalt: 220 Ereigniskarten, 6 Reisende-Figuren, Spielanleitung.",
+            "en": "When was the printing press invented, when the bicycle? You place event cards at the right spot on the timeline. Guess wrong and you draw a penalty card. A quiz game in which children can keep up by estimating.\n\nContents: 220 event cards, 6 traveller figures, rulebook."
+        },
+        "genres": ["wissen", "party"],
+        "players": [2, 8],
+        "age_min": 10,
+        "play_time_min": 30,
+        "complexity": 1,
+        "weight_g": 600,
+        "options": ["language"],
+        "variants": [
+            { "sku": "FAM-008-DE", "options": { "language": "de" }, "price": "21.99", "stock": 47 },
+            { "sku": "FAM-008-EN", "options": { "language": "en" }, "price": "21.99", "stock": 15 }
+        ]
+    },
+    {
+        "sku": "FAM-009",
+        "brand": "eichhorn",
+        "designer": "Paul Ostermann",
+        "name": { "de": "Seifenkistenrennen", "en": "Soapbox Derby" },
+        "short_description": {
+            "de": "Baut eure Seifenkiste und rast den Berg hinunter.",
+            "en": "Build your soapbox car and race down the hill."
+        },
+        "description": {
+            "de": "Zuerst sammelt ihr Räder, Lenkräder und Bremsen für eure Seifenkiste, dann geht es ins Rennen. Gute Bremsen helfen in den Kurven, schnelle Räder auf der Geraden. Mit Rennstrecke aus vier Puzzleteilen, die sich jedes Mal neu zusammensetzen lässt.\n\nInhalt: 4 Streckenteile, 6 Seifenkisten, 90 Bauteilkarten, 2 Würfel, Spielanleitung.",
+            "en": "First you collect wheels, steering wheels and brakes for your soapbox, then the race begins. Good brakes help in the corners, fast wheels on the straights. The race track is made of four puzzle pieces and can be assembled differently every time.\n\nContents: 4 track pieces, 6 soapbox cars, 90 part cards, 2 dice, rulebook."
+        },
+        "genres": ["wuerfel", "abenteuer"],
+        "players": [2, 6],
+        "age_min": 7,
+        "play_time_min": 40,
+        "complexity": 2,
+        "weight_g": 1500,
+        "options": [],
+        "variants": [
+            { "sku": "FAM-009", "options": {}, "price": "36.99", "stock": 0, "purchasable": "always", "preorder_in_days": 45 }
+        ]
+    },
+    {
+        "sku": "FAM-010",
+        "brand": "kometenkiste",
+        "designer": "Lena Kroll",
+        "name": { "de": "Geheimagentenzentrale", "en": "Secret Agent HQ" },
+        "short_description": {
+            "de": "Entschlüsselt Codewörter und findet heraus, wer der Doppelagent ist.",
+            "en": "Decode code words and find out who the double agent is."
+        },
+        "description": {
+            "de": "Zwei Teams geben sich Hinweise auf geheime Codewörter. Ein Mitglied jedes Teams ist heimlich Doppelagent und versucht, sein Team in die Irre zu führen. Perfekt für größere Runden und Feiern.\n\nInhalt: 300 Codewortkarten, 10 Agentenausweise, Sanduhr, Spielanleitung.",
+            "en": "Two teams give each other clues about secret code words. One member of each team is secretly a double agent trying to mislead their team. Perfect for larger groups and parties.\n\nContents: 300 code word cards, 10 agent IDs, sand timer, rulebook."
+        },
+        "genres": ["party"],
+        "players": [4, 10],
+        "age_min": 12,
+        "play_time_min": 30,
+        "complexity": 1,
+        "weight_g": 700,
+        "options": ["language"],
+        "variants": [
+            { "sku": "FAM-010-DE", "options": { "language": "de" }, "price": "23.99", "compare_price": "26.99", "stock": 22 },
+            { "sku": "FAM-010-EN", "options": { "language": "en" }, "price": "23.99", "compare_price": "26.99", "stock": 9 }
+        ]
+    },
+    {
+        "sku": "FAM-011",
+        "brand": "eichhorn",
+        "designer": "Greta Holzmann",
+        "name": { "de": "Waldwichtelwerkstatt", "en": "Forest Gnome Workshop" },
+        "short_description": {
+            "de": "Bastelt mit den Waldwichteln Geschenke für den Winterball.",
+            "en": "Craft gifts for the winter ball with the forest gnomes."
+        },
+        "description": {
+            "de": "Die Waldwichtel sammeln Zapfen, Beeren und Moos und bauen daraus Geschenke. Wer die Wünsche der Waldtiere am besten erfüllt, wird zum Wichtelmeister gekürt. Ein Worker-Placement-Spiel für Einsteiger mit liebevollen Illustrationen.\n\nInhalt: Spielplan, 12 Wichtelfiguren aus Holz, 60 Materialmarker, 36 Wunschkarten, Spielanleitung.",
+            "en": "The forest gnomes collect cones, berries and moss and turn them into gifts. Whoever best fulfils the wishes of the forest animals is crowned gnome master. A worker placement game for beginners with charming illustrations.\n\nContents: game board, 12 wooden gnome figures, 60 material markers, 36 wish cards, rulebook."
+        },
+        "genres": ["worker-placement"],
+        "players": [2, 4],
+        "age_min": 8,
+        "play_time_min": 50,
+        "complexity": 2,
+        "weight_g": 1400,
+        "options": ["edition"],
+        "variants": [
+            { "sku": "FAM-011-STD", "options": { "edition": "standard" }, "price": "42.99", "stock": 19 },
+            { "sku": "FAM-011-DLX", "options": { "edition": "deluxe" }, "price": "74.99", "stock": 0, "purchasable": "in_stock", "weight_g": 2600 }
+        ]
+    },
+    {
+        "sku": "FAM-012",
+        "brand": "kometenkiste",
+        "designer": "Mira Sonnleitner",
+        "name": { "de": "Turmbaukunst", "en": "Tower Building Art" },
+        "short_description": {
+            "de": "Stapelt Holzbausteine zum höchsten Turm, ohne dass er umfällt.",
+            "en": "Stack wooden blocks into the highest tower without it falling over."
+        },
+        "description": {
+            "de": "Jede Karte gibt vor, welchen Baustein ihr wie verbauen müsst: mit links, mit geschlossenen Augen oder mit nur zwei Fingern. Wer den Turm zum Einsturz bringt, sammelt Minuspunkte. Ein Geschicklichkeitsspiel, das alle Generationen an einen Tisch holt.\n\nHinweis: Enthält Kleinteile. Nicht für Kinder unter 3 Jahren geeignet.\n\nInhalt: 45 Holzbausteine aus Buche, 40 Aufgabenkarten, Spielanleitung.",
+            "en": "Each card tells you which block to place and how: with your left hand, with your eyes closed or with only two fingers. Whoever knocks the tower over collects minus points. A dexterity game that brings all generations to one table.\n\nNote: contains small parts. Not suitable for children under 3 years.\n\nContents: 45 beech wood blocks, 40 task cards, rulebook."
+        },
+        "genres": ["geschick", "party"],
+        "players": [2, 6],
+        "age_min": 6,
+        "play_time_min": 20,
+        "complexity": 1,
+        "weight_g": 1700,
+        "options": [],
+        "variants": [
+            { "sku": "FAM-012", "options": {}, "price": "29.99", "stock": 73 }
+        ]
+    }
+]
