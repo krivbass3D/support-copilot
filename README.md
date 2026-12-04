@@ -1,5 +1,8 @@
 # Support-Copilot for Laravel shops
 
+[![CI](https://github.com/krivbass3d/support-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/krivbass3d/support-copilot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > **Work in progress.** This README grows with every implementation step.
 
 Support-Copilot is a Laravel package (`krivbass3d/support-copilot`) that adds an AI support assistant to an online shop, plus a demo shop built on [Lunar](https://lunarphp.com).
