@@ -24,7 +24,13 @@
 |---|---|---|
 | Фреймворк | Laravel 12 | выбор пользователя |
 | Магазин | **Lunar 1.5** (ядро + админка Filament 4), витрина — своя на Livewire | `lunarphp/livewire-starter-kit` не имеет stable и требует Laravel ^10/^11; Aimeos — свой стек; Bagisto — Vue + PHP 8.4; Liberu — малоизвестен |
-| Фронтенд | Blade + Livewire (+ Tailwind, к подтверждению в шаге 2) | выбор пользователя |
+| Фронтенд | Blade + Livewire + Tailwind 4, локаль в URL `/de/...`, `/en/...`; без корзины/checkout | выбор пользователя |
+| Тематика магазина | **настольные игры**: 5 категорий, 50 товаров, варианты «Sprachausgabe»/«Edition»; названия игр и издательств вымышленные | немецкие составные слова, вопросы о вариантах и возврате |
+| Каталог | JSON-фикстуры `database/data/catalog` (тексты DE+EN пишет Claude, пользователь проверяет), импорт `App\Shop\Catalog\CatalogImporter` | детерминированно, без Faker |
+| Цены и налоги | EUR, брутто (`LUNAR_STORE_INCLUSIVE_OF_TAX=true`); классы Standard/Ermäßigt; DE 19/7, AT 20/10, CH 0 (экспорт) | немецкий B2C; книги 7 % |
+| Название магазина | **Würfelhafen** (вымышленный; веб-поиск совпадений не нашёл), фирма «Würfelhafen GmbH (fiktiv)», e-mail на `.example` | демо без реальных данных |
+| Справочные страницы | Markdown `resources/content/help/{de,en}/{key}.md`, явные якоря `{#anchor}`, одинаковые в DE/EN; раздел = H2 с текстом или H3 в группе H2; URL `/de/hilfe/{slug}#anchor`, `/en/help/{slug}#anchor` (`config/shop.php`) | стабильные ссылки-источники при смене языка и правке заголовков |
+| Изображения | SVG-плейсхолдеры генерируются на лету (`PlaceholderSvg`), не через media library | Imagick в контейнере без SVG-делегата; нет файлов на Cloud Run |
 | Админка | Filament (панель Lunar), очередь handoff — плагин в ту же панель | одна админка |
 | Репозиторий | монорепо: приложение + `packages/support-copilot` (composer path) | выбор пользователя |
 | Vendor | `krivbass3d/support-copilot`, namespace `Krivbass3d\SupportCopilot\` | выбор пользователя |
@@ -33,7 +39,7 @@
 | SDK | планируется официальный **Laravel AI SDK (`laravel/ai`)** — Gemini, embeddings, agents, tool calling; проверить при шаге 4 | не писать свой клиент |
 | Языки | DE (по умолчанию) + EN | |
 | DHL | интерфейс + мок-драйвер; реальный DHL API — опционально | синтетические номера |
-| Проверка владельца заказа | оба варианта: вход в аккаунт и гостевая проверка (номер заказа + PLZ/e-mail — уточнить) | |
+| Проверка владельца заказа | оба варианта: вход в аккаунт и гостевая проверка (**номер заказа + e-mail**, rate limit, непоследовательные номера) | e-mail сложнее угадать, чем PLZ |
 | Handoff | только очередь в админке (без real-time чата) | |
 | Хостинг | Google Cloud Run + Neon (Postgres + pgvector) | бесплатно |
 | Локально | Laravel Sail в WSL2, PHP **8.4** (Sail по умолчанию ставил 8.5 — понижено ради совместимости Lunar/Filament), Postgres **17** (как Neon), pgvector | |
@@ -92,19 +98,23 @@
 - **2c** — клиенты и заказы (статусы, DHL-трекинг-номера, edge-кейсы для eval).
 - **2d** — витрина на Livewire.
 
-**Вопросы, ожидающие ответа пользователя** (с рекомендациями):
-1. Тематика магазина → рекомендовано **outdoor/туризм** (немецкие составные слова, варианты размер/цвет, вопросы о возврате).
-2. Объём → ~**200 товаров**, 8–10 категорий, с вариантами.
-3. Тексты товаров → **генерирует Claude**, JSON-фикстуры в репозитории (DE+EN), пользователь просматривает; не Faker.
-4. Изображения → сгенерированные **SVG-плейсхолдеры** по категориям.
-5. FAQ/политики → Markdown DE/EN: Versand (DHL, сроки, стоимость, DE/AT/CH), Rückgabe & Widerruf (14 дней законно + напр. 30 дней добровольно), Zahlung, Garantie, Größenberatung; публичные страницы с якорями.
-6. Локаль в URL → префикс `/de/...`, `/en/...`.
-7. Клиенты/заказы → ~30 клиентов, ~150 заказов всех статусов, даты относительно «сегодня», edge-кейсы (задержка, частичная отправка, потеря, возврат).
-8. 2 демо-клиента с публичными логинами на демо-странице.
-9. Гостевая проверка → номер заказа + **PLZ** или + **e-mail**?
-10. Страницы витрины: главная, категория, товар, простой поиск, вход/регистрация, «Мои заказы» + детали, гостевая проверка, справочные страницы. **Без корзины/checkout** (заказы из сидера).
-11. Стили → Tailwind 4 (дефолт Laravel 12) + простые компоненты.
+Размещение доп. предложений: фиксированный seed и `demo:reset` → 2c; баннер «Demo-Shop — keine echten Bestellungen», Impressum/Datenschutz → тексты в 2b, страницы в 2d.
 
-Также предложено: баннер «Demo-Shop — keine echten Bestellungen», заглушки Impressum/Datenschutz, `demo:reset`, фиксированный seed.
+### Журнал 2a (выполнено)
+- `ShopSettingsSeeder`: языки de (default) + en, EUR (USD удалён), налоговые классы Standard/Ermäßigt, зоны DE 19/7, AT 20/10, CH 0 (default DE), группа коллекций `categories`; удалены пустые `main` и «Default Tax Zone» от `lunar:install`; страны DE/AT/CH создаются, если нет импорта адресов (тесты).
+- `.env`/`.env.example`: `LUNAR_STORE_INCLUSIVE_OF_TAX=true`.
+- `DatabaseSeeder`: без `WithoutModelEvents` (нужны observers Lunar), без Test User; вызывает `ShopSettingsSeeder`, `CatalogSeeder`.
+- Фикстуры `database/data/catalog`: `categories.json` (5), `brands.json` (5 вымышленных), `taxonomy.json` (опции, 16 жанров), `products/*.json` — 50 товаров, 76 вариантов; кейсы: нет в наличии, backorder, предзаказ (`preorder_in_days`), скидки, Kleinteile, Ersatzteilservice, «nur auf Deutsch».
+- `CatalogImporter`: атрибуты (группа «Spieldetails», вариантный `available_from`), типы «Spiel»/«Buch», опции, бренды, категории (поиск по de-slug), товары/варианты (по SKU), цены в центах, EAN-13 с префиксом 2 из crc32(SKU), slug-и de/en (`Str::slug(..., de)`: ü→ue). Идемпотентен.
+- `PlaceholderSvg`: SVG по цвету/иконке категории и названию; маршрут отдачи — в 2d.
+- Тесты `tests/Feature/Shop`: настройки, фикстуры, импорт, SVG, smoke 9 страниц админки. Итог: doctor ✅ (Gemini ⚠️), 35 тестов, Pint, Larastan — зелёные.
 
-**Следующее действие:** получить ответы 1–11 → прислать детальный план части 2a (план + файлы) → ждать подтверждения.
+### Журнал 2b (выполнено)
+- Название «Würfelhafen» (проверено веб-поиском, без реестров).
+- Тексты DE/EN (16 файлов): Versand (DE 4,95 / AT 9,90 / CH 14,90, бесплатно от 50/80 €, 1–3/3–5/4–7 дней, CH: 8,1 %/2,6 % при ввозе, запрос в DHL через 5 рабочих дней), Rückgabe & Widerruf (14 дней + 30 добровольно, исключения с Wertersatz, бесплатный возврат только DE, Muster-Widerrufsformular), Zahlung (PayPal, карта, счёт DE/AT, Vorkasse 7 дней), Garantie & Ersatzteile, Spieleberatung (вместо Größenberatung), FAQ (5 групп, 22 вопроса, формат номера `WH-XXXXXX`, 7 статусов заказа — обязательны для 2c), Impressum, Datenschutz (раздел про чат: Gemini, маскирование PII, хранение 30 дней).
+- `config/shop.php`: имя, страницы и slug-и DE/EN, префиксы `hilfe`/`help`, переопределение Impressum через `SHOP_LEGAL_*` (только `.env`).
+- `App\Shop\Help\HelpRepository` (+ `HelpPage`, `HelpSection`): league/commonmark (GFM + Attributes), HTML с id заголовков, сырой HTML экранируется; разделы с markdown-текстом, группой, `title()` и `url()`; без якоря — исключение. 71 раздел на язык.
+- Тесты: `HelpContentTest`, `HelpRepositoryTest`. Итог: doctor ✅ (Gemini ⚠️), 67 тестов, Pint, Larastan — зелёные.
+- Маршруты страниц и контейнерная привязка репозитория — в 2d.
+
+**Следующее действие:** пользователь проверяет 2b и коммитит → вопросы и план 2c (клиенты и заказы).
