@@ -1,0 +1,24 @@
+{
+    "name": "krivbass3d/support-copilot",
+    "description": "AI support assistant for Laravel shops: grounded answers with sources, order status and tracking, human handoff, evals and DSGVO-aware logging.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "lunar", "rag", "pgvector", "support", "chatbot", "dsgvo"],
+    "require": {
+        "php": "^8.3",
+        "illuminate/support": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Krivbass3d\\SupportCopilot\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Krivbass3d\\SupportCopilot\\SupportCopilotServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable"
+}
