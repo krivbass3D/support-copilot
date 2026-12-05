@@ -152,3 +152,28 @@ it('does not call the model without an API key', function () {
 
     AnswerAgent::assertNeverPrompted();
 });
+
+it('reports the pipeline stages to the progress callback', function () {
+    AnswerAgent::fake([[
+        'answerable' => true,
+        'answer' => 'Die Lieferung nach Österreich dauert 3–5 Werktage [1].',
+    ]]);
+
+    $stages = [];
+    app(AnswerService::class)->ask('Wie lange dauert die Lieferung nach Österreich?', 'de', progress: function (string $stage) use (&$stages) {
+        $stages[] = $stage;
+    });
+
+    expect($stages)->toBe(['searching', 'thinking', 'checking']);
+});
+
+it('reports no model stages when it does not call the model', function () {
+    AnswerAgent::fake();
+
+    $stages = [];
+    app(AnswerService::class)->ask('Quantenphysik Raumschiff Teleportation', 'de', progress: function (string $stage) use (&$stages) {
+        $stages[] = $stage;
+    });
+
+    expect($stages)->toBe(['searching']);
+});
