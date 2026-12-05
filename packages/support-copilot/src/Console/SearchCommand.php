@@ -35,11 +35,12 @@ class SearchCommand extends Command
         $rank = fn (SearchResult $result, string $signal) => $result->rank($signal) ?? '–';
 
         $this->table(
-            ['#', 'Score', 'Vec', 'FTS', 'Trgm', 'Source', 'Title', 'URL'],
+            ['#', 'Score', 'Vec', 'Sim', 'FTS', 'Trgm', 'Source', 'Title', 'URL'],
             array_map(fn (SearchResult $result, int $index) => [
                 $index + 1,
                 number_format($result->score, 4),
                 $rank($result, HybridSearch::VECTOR),
+                $result->similarity !== null ? number_format($result->similarity, 3) : '–',
                 $rank($result, HybridSearch::FULLTEXT),
                 $rank($result, HybridSearch::TRIGRAM),
                 $result->chunk->source,

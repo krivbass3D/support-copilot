@@ -2,8 +2,15 @@
 
 namespace Krivbass3d\SupportCopilot;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Krivbass3d\SupportCopilot\Answering\AnswerService;
+use Krivbass3d\SupportCopilot\Answering\CitationGuard;
+use Krivbass3d\SupportCopilot\Answering\NullProductFacts;
+use Krivbass3d\SupportCopilot\Answering\ProductFacts;
 use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Embeddings\LaravelAiEmbedder;
 use Krivbass3d\SupportCopilot\Embeddings\NullEmbedder;
@@ -27,11 +34,28 @@ class SupportCopilotServiceProvider extends ServiceProvider
             (int) config('support-copilot.search.candidates', 20),
             (float) config('support-copilot.search.trigram_threshold', 0.4),
         ));
+
+        // The host app binds its own implementation (prices, stock from its database).
+        $this->app->bindIf(ProductFacts::class, NullProductFacts::class);
+        $this->app->bind(AnswerService::class, fn ($app) => new AnswerService(
+            $app->make(HybridSearch::class),
+            new CitationGuard,
+            $app->make(ProductFacts::class),
+            [
+                ...(array) config('support-copilot.answering'),
+                'provider' => config('support-copilot.llm.provider'),
+                'model' => config('support-copilot.llm.model'),
+            ],
+        ));
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        RateLimiter::for('support-copilot', fn (Request $request) => Limit::perMinute(
+            max(1, (int) config('support-copilot.limits.requests_per_minute', 10))
+        )->by((string) $request->ip()));
 
         if (config('support-copilot.routes.enabled')) {
             Route::middleware(config('support-copilot.routes.middleware'))
@@ -42,6 +66,7 @@ class SupportCopilotServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                Console\AskCommand::class,
                 Console\DoctorCommand::class,
                 Console\IndexCommand::class,
                 Console\SearchCommand::class,

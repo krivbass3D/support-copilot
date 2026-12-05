@@ -22,13 +22,58 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | LLM and embeddings (filled in later steps)
+    | LLM and embeddings
     |--------------------------------------------------------------------------
+    |
+    | Requests go through the Laravel AI SDK (keys in config/ai.php). The
+    | flash-lite model has the most generous free-tier limits.
+    |
     */
     'llm' => [
         'provider' => env('SUPPORT_COPILOT_LLM_PROVIDER', 'gemini'),
-        'model' => env('SUPPORT_COPILOT_LLM_MODEL'),
+        'model' => env('SUPPORT_COPILOT_LLM_MODEL', 'gemini-3.1-flash-lite'),
         'api_key' => env('GEMINI_API_KEY'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Answering (RAG)
+    |--------------------------------------------------------------------------
+    |
+    | The model sees at most "max_sources" search results and must cite them
+    | as [n]; uncited sentences and price/stock claims about products are
+    | removed. Prices and availability come from the ProductFacts binding,
+    | for cited products and for products named in the question.
+    |
+    | A result counts as relevant if full-text or trigram matched it, or its
+    | vector cosine similarity is at least "min_similarity". With no relevant
+    | result the model is not called at all.
+    |
+    */
+    'answering' => [
+        'shop_name' => env('SUPPORT_COPILOT_SHOP_NAME', env('APP_NAME', 'our shop')),
+        'max_sources' => 5,
+        'max_products' => 3,
+        'min_similarity' => (float) env('SUPPORT_COPILOT_MIN_SIMILARITY', 0.6),
+        'max_question_chars' => 500,
+        'temperature' => 0.2,
+        'timeout' => 30,
+        // Shown with product cards when the customer names a product but asks
+        // only about price or stock, which the model must not answer.
+        'product_facts_text' => [
+            'de' => 'Den aktuellen Preis und die Verfügbarkeit siehst du hier :sources.',
+            'en' => 'Here are the current price and availability :sources.',
+        ],
+        'fallback' => [
+            'not_found' => [
+                'de' => 'Dazu habe ich in unseren Hilfeseiten leider nichts gefunden. Schreib uns gern eine E-Mail (Kontakt im Impressum), wir helfen dir persönlich weiter.',
+                'en' => 'I could not find anything about this in our help pages. Please send us an e-mail (contact details in the imprint) and we will help you personally.',
+            ],
+            'unavailable' => [
+                'de' => 'Der Assistent ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal oder schreib uns eine E-Mail (Kontakt im Impressum).',
+                'en' => 'The assistant is not available right now. Please try again in a moment or send us an e-mail (contact details in the imprint).',
+            ],
+        ],
     ],
 
     /*

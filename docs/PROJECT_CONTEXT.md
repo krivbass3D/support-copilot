@@ -144,8 +144,7 @@
 - Livewire пока транзитивно через Lunar; пользователь добавляет `livewire/livewire:^3.8` в `composer.json` сам (файл root).
 - Заметка для шага 3+: FAQ описывает регистрацию, а в демо её нет — исправлено в шаге 3 (`#konto-anlegen`).
 
-## 8. Текущая точка: шаг 3 — индексация
-Ветка: `step-3-indexing`.
+## 8. Шаг 3 — индексация (завершён, PR #5)
 
 ### Журнал 3
 - `laravel/ai` v1.5.0 (требование пакета, `illuminate/database` добавлен явно); `config/ai.php` опубликован, `default` и `default_for_embeddings` = gemini (env `AI_DEFAULT_PROVIDER`, `AI_DEFAULT_EMBEDDINGS_PROVIDER`).
@@ -158,4 +157,17 @@
 - Мини-eval `database/data/eval/retrieval.json`: 24 вопроса DE/EN; без ключа recall@5 = 22/24 (тест требует ≥ 0.85; промахи смысловые: «Spielfigur fehlt», «money back»), **с эмбеддингами Gemini — 24/24** (проверено вручную, в CI без ключа).
 - Тесты: `tests/Unit/SupportCopilot` (Chunker, RRF), `tests/Feature/SupportCopilot` (Indexer, HybridSearch, команды), `tests/Feature/Shop/Knowledge` (источники, eval), doctor, demo:reset. Эмбеддинги в тестах — `Embeddings::fake()`, паузы — `Sleep::fake()`. Итог: doctor ✅ (эмбеддинги ✅, 242 чанка с векторами), 138 тестов, Pint, Larastan — зелёные.
 
-**Следующее действие:** пользователь проверяет шаг 3 (при желании с `GEMINI_API_KEY`) и коммитит → PR `step-3-indexing` → `main` → вопросы и план шага 4 (RAG со ссылками на источники).
+## 9. Текущая точка: шаг 4 — RAG через Gemini
+Ветка: `step-4-rag`. Решения: модель `gemini-3.1-flash-lite`; цены и наличие модель не называет — карточки из БД; при отсутствии релевантного Gemini не вызывается; `copilot:ask` + `POST /support-copilot/ask`; язык ответа = `locale`.
+
+### Журнал 4
+- Пакет `Answering\`: `AnswerService` (поиск top-5 → релевантные: FTS/trigram-попадание или косинус ≥ 0.6 → пронумерованные источники → `AnswerAgent` со structured output `{answerable, answer}`, temperature 0.2 → `CitationGuard` → `ProductFacts`), `Answer`/`AnswerStatus` (answered, not_found, unavailable), `Citation`, `ProductFact(s)`, `NullProductFacts`.
+- `CitationGuard`: убирает маркеры на несуществующие источники, предложения без источника, а у предложений со ссылкой на товар — цены/наличие (суммы €, слова Preis/Lager/lieferbar/stock…); цены из справки (доставка) разрешены; перенумерация [1..n]; не режет на «z. B.», «3.», «inkl.».
+- Если товар назван в вопросе, а модель не может ответить (вопрос только о цене) — ответ-шаблон `product_facts_text` + карточка товара из БД.
+- `HybridSearch`/`SearchResult`: косинусная схожесть (`similarity`), колонка Sim в `copilot:search`. Калибровка: релевантное 0.65–0.75, мусор 0.53–0.56.
+- `copilot:ask "…" --locale= --debug --json`; `POST /support-copilot/ask` {question ≤500, locale}: без CSRF (stateless), rate limiter `support-copilot` по IP (`limits.requests_per_minute`), debug в JSON только при `APP_DEBUG`.
+- Приложение: `App\Shop\Knowledge\ShopProductFacts` (цена и наличие как на странице товара, через `ProductView`), привязка в `AppServiceProvider`.
+- Живая проба (10 вопросов DE/EN, ~650–1100 входных токенов на вопрос, 2–3 с): 7 ответов с корректными ссылками, оффтоп («Wetter»), prompt-injection («Rabattcode») → not_found; вопрос о цене → карточка из БД. Ни одной цены товара от модели.
+- Тесты: `CitationGuardTest`, `AnswerServiceTest` (`AnswerAgent::fake()`), `AskEndpointTest`, `AskCommandTest`, `ShopProductFactsTest`. Итог: 166 тестов, Pint, Larastan, doctor — зелёные.
+
+**Следующее действие:** пользователь проверяет шаг 4 и коммитит → PR `step-4-rag` → шаг 5 (заказы, tool calling).
