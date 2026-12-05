@@ -9,7 +9,8 @@ use Illuminate\Console\Command;
 
 /**
  * Resets the public demo to its initial state: catalog, customers and
- * orders. Admin (staff) accounts and shop settings are kept.
+ * orders, then updates the retrieval index. Admin (staff) accounts and
+ * shop settings are kept.
  */
 class DemoResetCommand extends Command
 {
@@ -33,6 +34,11 @@ class DemoResetCommand extends Command
 
         foreach ([CatalogSeeder::class, CustomerSeeder::class, OrderSeeder::class] as $seeder) {
             $this->call('db:seed', ['--class' => $seeder, '--force' => true]);
+        }
+
+        // Incremental: unchanged help sections and products keep their embeddings.
+        if ($this->call('copilot:index') !== self::SUCCESS) {
+            return self::FAILURE;
         }
 
         $this->components->info('Demo data has been reset.');

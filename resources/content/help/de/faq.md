@@ -54,7 +54,7 @@ Bei Teillieferungen bekommt jedes Paket eine eigene Sendungsnummer. Das passiert
 
 ### Wie lege ich ein Kundenkonto an? {#konto-anlegen}
 
-Klicke auf „Registrieren“ und gib Name, E-Mail-Adresse und ein Passwort ein. Bestellungen, die du vorher als Gast mit derselben E-Mail-Adresse aufgegeben hast, werden nicht automatisch übernommen.
+Im Demo-Shop ist keine Registrierung möglich. Zum Ausprobieren meldest du dich mit einem der Demo-Zugänge an, die auf der Anmeldeseite stehen. Den Status einer Gastbestellung prüfst du ohne Konto über den Bestellstatus mit Bestellnummer und E-Mail-Adresse.
 
 ### Ich habe mein Passwort vergessen. {#passwort-vergessen}
 

@@ -6,7 +6,9 @@
     "keywords": ["laravel", "lunar", "rag", "pgvector", "support", "chatbot", "dsgvo"],
     "require": {
         "php": "^8.3",
-        "illuminate/support": "^12.0"
+        "illuminate/database": "^12.0",
+        "illuminate/support": "^12.0",
+        "laravel/ai": "^1.5"
     },
     "autoload": {
         "psr-4": {

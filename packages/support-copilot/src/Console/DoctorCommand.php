@@ -4,6 +4,8 @@ namespace Krivbass3d\SupportCopilot\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Krivbass3d\SupportCopilot\Embeddings\Embedder;
+use Krivbass3d\SupportCopilot\Models\Chunk;
 use Throwable;
 
 class DoctorCommand extends Command
@@ -25,9 +27,12 @@ class DoctorCommand extends Command
             $this->checkDriver(),
             $this->checkPgvector(),
             $this->checkTextSearchConfigs(),
+            $this->checkTrigram(),
             $this->checkLocales(),
             $this->checkAppKey(),
             $this->checkLlmKey(),
+            $this->checkEmbeddings(),
+            $this->checkIndex(),
         ];
 
         $icons = [self::OK => '✅', self::WARN => '⚠️', self::FAIL => '❌'];
@@ -127,6 +132,55 @@ class DoctorCommand extends Command
     {
         return filled(config('support-copilot.llm.api_key'))
             ? [self::OK, 'GEMINI_API_KEY', 'set']
-            : [self::WARN, 'GEMINI_API_KEY', 'not set yet (needed from step 4)'];
+            : [self::WARN, 'GEMINI_API_KEY', 'not set yet (needed for embeddings and from step 4)'];
+    }
+
+    /** @return array{string, string, string} */
+    private function checkTrigram(): array
+    {
+        try {
+            $version = DB::table('pg_extension')->where('extname', 'pg_trgm')->value('extversion');
+
+            return $version
+                ? [self::OK, 'pg_trgm extension', "pg_trgm {$version}"]
+                : [self::FAIL, 'pg_trgm extension', 'not enabled, run php artisan migrate'];
+        } catch (Throwable $e) {
+            return [self::FAIL, 'pg_trgm extension', $e->getMessage()];
+        }
+    }
+
+    /** @return array{string, string, string} */
+    private function checkEmbeddings(): array
+    {
+        if (! is_array(config('ai.providers'))) {
+            return [self::FAIL, 'Embeddings', 'config/ai.php missing, run php artisan vendor:publish --tag=ai-config'];
+        }
+
+        $embedder = app(Embedder::class);
+
+        return $embedder->enabled()
+            ? [self::OK, 'Embeddings', (string) $embedder->model()]
+            : [self::WARN, 'Embeddings', 'disabled (no API key): keyword search only'];
+    }
+
+    /** @return array{string, string, string} */
+    private function checkIndex(): array
+    {
+        try {
+            $total = Chunk::query()->count();
+            $missing = Chunk::query()->whereNull('embedding')->count();
+        } catch (Throwable) {
+            return [self::FAIL, 'Retrieval index', 'table missing, run php artisan migrate'];
+        }
+
+        if ($total === 0) {
+            return [self::WARN, 'Retrieval index', 'empty, run php artisan copilot:index'];
+        }
+
+        $details = "{$total} chunks, {$missing} without embedding";
+
+        return $missing > 0 && app(Embedder::class)->enabled()
+            ? [self::WARN, 'Retrieval index', "{$details}, run php artisan copilot:index"]
+            : [self::OK, 'Retrieval index', $details];
     }
 }
