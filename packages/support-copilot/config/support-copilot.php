@@ -81,6 +81,42 @@ return [
                 'de' => 'Der Assistent ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal oder schreib uns eine E-Mail (Kontakt im Impressum).',
                 'en' => 'The assistant is not available right now. Please try again in a moment or send us an e-mail (contact details in the imprint).',
             ],
+            'blocked' => [
+                'de' => 'Dabei kann ich dir leider nicht helfen. Ich beantworte gern Fragen zu unseren Spielen, zu Versand, Rückgabe, Zahlung und zu deiner Bestellung.',
+                'en' => 'I am afraid I cannot help with that. I am happy to answer questions about our games, shipping, returns, payment and your order.',
+            ],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Security
+    |--------------------------------------------------------------------------
+    |
+    | PII: e-mail addresses, IBANs, card numbers, phone numbers and postal
+    | addresses in the question are replaced by placeholders before search
+    | (embeddings), the LLM and logs. Order numbers are kept.
+    |
+    | Injection: "block" answers an attack without calling the model,
+    | "flag" only records it in the debug data, "off" skips the check.
+    | Suspicious questions are answered and flagged.
+    |
+    | Output: the answer is rejected if it contains personal data or links
+    | not found in the sources, foreign order numbers or parts of the prompt.
+    |
+    */
+    'security' => [
+        'pii' => [
+            'enabled' => (bool) env('SUPPORT_COPILOT_PII_MASKING', true),
+            'types' => ['email', 'iban', 'card', 'phone', 'address'],
+        ],
+        'injection' => [
+            'mode' => env('SUPPORT_COPILOT_INJECTION_MODE', 'block'),
+            'attack_score' => 3,
+            'suspicious_score' => 2,
+        ],
+        'output' => [
+            'enabled' => (bool) env('SUPPORT_COPILOT_OUTPUT_GUARD', true),
         ],
     ],
 

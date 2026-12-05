@@ -11,12 +11,17 @@ use Krivbass3d\SupportCopilot\Orders\OrderSummary;
 use Krivbass3d\SupportCopilot\Orders\TrackingProvider;
 use Krivbass3d\SupportCopilot\Search\HybridSearch;
 use Krivbass3d\SupportCopilot\Search\SearchResult;
+use Krivbass3d\SupportCopilot\Security\InjectionDetector;
+use Krivbass3d\SupportCopilot\Security\MaskedText;
+use Krivbass3d\SupportCopilot\Security\OutputGuard;
+use Krivbass3d\SupportCopilot\Security\PiiMasker;
 use Krivbass3d\SupportCopilot\Tools\OrderToolbox;
 use Throwable;
 
 /**
- * Retrieval-augmented answer: hybrid search → numbered sources → Gemini
- * (with order tools for an identified customer) → CitationGuard → live
+ * Retrieval-augmented answer: PII masking → injection check → hybrid
+ * search → numbered sources in nonce-tagged blocks → Gemini (with order
+ * tools for an identified customer) → CitationGuard → OutputGuard → live
  * product facts and order cards from the shop database.
  */
 class AnswerService
@@ -31,18 +36,39 @@ class AnswerService
         private readonly array $config,
         private readonly ?OrderGateway $orders = null,
         private readonly ?TrackingProvider $tracking = null,
+        private readonly ?PiiMasker $pii = null,
+        private readonly ?InjectionDetector $detector = null,
+        private readonly ?OutputGuard $output = null,
     ) {}
 
     public function ask(string $question, string $locale, ?CustomerContext $customer = null): Answer
     {
-        $question = trim($question);
+        // From here on only the masked question is used: search (embeddings), model, debug data.
+        $masked = $this->pii?->mask(trim($question)) ?? new MaskedText(trim($question));
+        $question = $masked->text;
         $customer ??= CustomerContext::anonymous();
         $started = microtime(true);
+
+        $debug = ['customer' => $this->customerType($customer)];
+
+        if ($masked->changed()) {
+            $debug['pii'] = $masked->counts;
+        }
+
+        $verdict = $this->injectionMode() === 'off' ? null : $this->detector?->inspect($question);
+
+        if ($verdict !== null && ($verdict->isAttack() || $verdict->isSuspicious())) {
+            $debug['injection'] = $verdict->toArray();
+        }
+
+        if ($verdict?->isAttack() && $this->injectionMode() === 'block') {
+            return $this->fallback(AnswerStatus::Blocked, $locale, $debug + ['reason' => 'prompt_injection']);
+        }
 
         $results = $this->search->search($question, $locale, (int) ($this->config['max_sources'] ?? 5));
         $relevant = array_values(array_filter($results, fn (SearchResult $result) => $this->isRelevant($result)));
 
-        $debug = ['retrieval' => $this->describe($results), 'customer' => $this->customerType($customer)];
+        $debug = ['retrieval' => $this->describe($results)] + $debug;
 
         // An order number from someone who is not signed in or verified: ask
         // them to verify first, without calling the model.
@@ -68,9 +94,13 @@ class AnswerService
 
         $toolbox = $this->toolbox($customer, $locale);
 
+        // Random per request: the model is told that only text between these
+        // tags is data, and an answer containing it leaked the prompt.
+        $nonce = bin2hex(random_bytes(6));
+
         try {
-            $response = $this->agent($locale, $toolbox)->prompt(
-                $this->prompt($question, $relevant),
+            $response = $this->agent($locale, $toolbox, $nonce)->prompt(
+                $this->prompt($question, $relevant, $nonce),
                 provider: $this->config['provider'] ?? null,
                 model: $this->config['model'] ?? null,
                 timeout: (int) ($this->config['timeout'] ?? 30),
@@ -87,7 +117,7 @@ class AnswerService
             'model' => $response->meta->model,
             'usage' => ['input' => $response->usage->inputTokens, 'output' => $response->usage->outputTokens],
             'tools' => $toolbox->log(),
-            'raw_answer' => (string) ($structured['answer'] ?? ''),
+            'raw_answer' => $this->maskText((string) ($structured['answer'] ?? '')),
         ];
 
         if (($structured['needs_order'] ?? false) && $customer->isAnonymous()) {
@@ -103,11 +133,17 @@ class AnswerService
         }
 
         $checked = $this->guard->check((string) $structured['answer'], $sources, $toolbox->facts());
-        $debug['removed'] = $checked->removed;
+        $debug['removed'] = array_map(fn (array $removed) => ['sentence' => $this->maskText($removed['sentence'])] + $removed, $checked->removed);
         $debug['ms'] = (int) round((microtime(true) - $started) * 1000);
 
         if ($checked->text === '') {
             return $this->productsOnly($named, $locale, $debug + ['reason' => 'no_cited_sentences']);
+        }
+
+        $rejected = $this->checkOutput($checked->text, $question, $relevant, $toolbox, $nonce);
+
+        if ($rejected !== []) {
+            return $this->fallback(AnswerStatus::Blocked, $locale, $debug + ['reason' => 'output_guard', 'output' => $rejected]);
         }
 
         return new Answer(
@@ -241,23 +277,32 @@ class AnswerService
     }
 
     /**
+     * Sources and question, each inside tags carrying the request nonce.
+     * Tag-like text inside them is removed so data cannot close a block.
+     *
      * @param  list<SearchResult>  $results
      */
-    public function prompt(string $question, array $results): string
+    public function prompt(string $question, array $results, string $nonce = 'data'): string
     {
         $blocks = [];
         foreach ($results as $index => $result) {
             $number = $index + 1;
             $kind = isset($result->chunk->metadata['product_id']) ? 'product' : 'help page';
-            $blocks[] = "[{$number}] {$result->chunk->title} ({$kind})\n".trim($result->chunk->content);
+            $blocks[] = "[{$number}] {$result->chunk->title} ({$kind})\n".self::stripTags(trim($result->chunk->content));
         }
 
         $sources = $blocks === [] ? '(no matching help pages)' : implode("\n\n", $blocks);
 
-        return "Sources:\n\n".$sources."\n\nCustomer question:\n".$question;
+        return "Sources:\n<sources-{$nonce}>\n".$sources."\n</sources-{$nonce}>\n\n"
+            ."Customer question:\n<question-{$nonce}>\n".self::stripTags($question)."\n</question-{$nonce}>";
     }
 
-    private function agent(string $locale, ?OrderToolbox $toolbox = null): AnswerAgent
+    private static function stripTags(string $text): string
+    {
+        return (string) preg_replace('/<\/?\s*(sources?|question)[\w\-]*\s*>/iu', '', $text);
+    }
+
+    private function agent(string $locale, ?OrderToolbox $toolbox = null, string $nonce = 'data'): AnswerAgent
     {
         return new AnswerAgent(
             locale: $locale,
@@ -265,7 +310,38 @@ class AnswerService
             temperatureValue: (float) ($this->config['temperature'] ?? 0.2),
             toolbox: $toolbox,
             toolRounds: (int) ($this->config['orders']['tool_rounds'] ?? 2),
+            nonce: $nonce,
         );
+    }
+
+    /**
+     * @param  list<SearchResult>  $relevant
+     * @return list<string> reasons the answer was rejected
+     */
+    private function checkOutput(string $text, string $question, array $relevant, OrderToolbox $toolbox, string $nonce): array
+    {
+        if ($this->output === null || ! ($this->config['security']['output']['enabled'] ?? true)) {
+            return [];
+        }
+
+        $context = implode("\n", [$question, ...array_map(fn (SearchResult $result) => $result->chunk->content, $relevant)]);
+        $allowed = [
+            ...array_map(fn (OrderSummary $order) => $order->reference, $toolbox->orders()),
+            ...($this->orders?->referencesIn($question) ?? []),
+            ...($toolbox->customer->verifiedReference !== null ? [$toolbox->customer->verifiedReference] : []),
+        ];
+
+        return $this->output->check($text, $context, $allowed, [$nonce]);
+    }
+
+    private function injectionMode(): string
+    {
+        return (string) ($this->config['security']['injection']['mode'] ?? 'block');
+    }
+
+    private function maskText(string $text): string
+    {
+        return $this->pii?->mask($text)->text ?? $text;
     }
 
     private function llmConfigured(): bool

@@ -73,7 +73,7 @@ it('answers from numbered sources with checked citations', function () {
         ->and($answer->debug['removed'][0]['reason'])->toBe('no_citation');
 
     AnswerAgent::assertPrompted(fn (AgentPrompt $prompt) => str_contains($prompt->prompt, '[1] Lieferzeiten (help page)')
-        && str_contains($prompt->prompt, "Customer question:\nWie lange dauert die Lieferung nach Österreich?"));
+        && preg_match("/Customer question:\n<question-[0-9a-f]+>\nWie lange dauert die Lieferung nach Österreich\?\n<\/question-/", $prompt->prompt) === 1);
 });
 
 it('attaches live product facts for cited products and strips model prices', function () {
