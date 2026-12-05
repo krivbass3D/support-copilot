@@ -1,0 +1,58 @@
+{
+    "options": {
+        "language": {
+            "name": {
+                "de": "Sprachausgabe",
+                "en": "Language edition"
+            },
+            "values": {
+                "de": {
+                    "de": "Deutsch",
+                    "en": "German"
+                },
+                "en": {
+                    "de": "Englisch",
+                    "en": "English"
+                },
+                "multi": {
+                    "de": "Mehrsprachig (DE/EN/FR/IT)",
+                    "en": "Multilingual (DE/EN/FR/IT)"
+                }
+            }
+        },
+        "edition": {
+            "name": {
+                "de": "Edition",
+                "en": "Edition"
+            },
+            "values": {
+                "standard": {
+                    "de": "Standard",
+                    "en": "Standard"
+                },
+                "deluxe": {
+                    "de": "Deluxe",
+                    "en": "Deluxe"
+                }
+            }
+        }
+    },
+    "genres": {
+        "wuerfel": { "de": "Würfelspiel", "en": "Dice game" },
+        "kooperativ": { "de": "Kooperativ", "en": "Cooperative" },
+        "worker-placement": { "de": "Worker Placement", "en": "Worker placement" },
+        "deckbau": { "de": "Deckbau", "en": "Deck building" },
+        "legespiel": { "de": "Legespiel", "en": "Tile laying" },
+        "wissen": { "de": "Quiz & Wissen", "en": "Quiz & trivia" },
+        "party": { "de": "Partyspiel", "en": "Party game" },
+        "merkspiel": { "de": "Merkspiel", "en": "Memory game" },
+        "geschick": { "de": "Geschicklichkeit", "en": "Dexterity" },
+        "raetsel": { "de": "Rätsel", "en": "Puzzle" },
+        "escape": { "de": "Escape-Spiel", "en": "Escape game" },
+        "stich": { "de": "Stichspiel", "en": "Trick-taking" },
+        "handel": { "de": "Handel & Verhandlung", "en": "Trading & negotiation" },
+        "lernspiel": { "de": "Lernspiel", "en": "Educational" },
+        "abenteuer": { "de": "Abenteuer", "en": "Adventure" },
+        "solo": { "de": "Solospiel", "en": "Solo game" }
+    }
+}

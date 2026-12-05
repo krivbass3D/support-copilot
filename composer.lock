@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1513210263771d421c165da44fdd1b5b",
+    "content-hash": "8369913ca6933fa177bff25172ca45f7",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2737,7 +2737,7 @@
         },
         {
             "name": "krivbass3d/support-copilot",
-            "version": "dev-main",
+            "version": "dev-step-2-data",
             "dist": {
                 "type": "path",
                 "url": "packages/support-copilot",
@@ -4157,7 +4157,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-01T16:03:10+00:00"
+            "time": "2026-12-01T16:03:10+00:00",
+            "published-time": "2026-12-02T16:37:11+00:00"
         },
         {
             "name": "lukascivil/treewalker",
@@ -13913,5 +13914,5 @@
         "php": "^8.2"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

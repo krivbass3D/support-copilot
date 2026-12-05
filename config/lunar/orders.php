@@ -1,6 +1,6 @@
 <?php
 
-use Lunar\Base\OrderReferenceGenerator;
+use App\Shop\Orders\OrderReferenceGenerator;
 use Lunar\Pipelines\Order\Creation\CleanUpOrderLines;
 use Lunar\Pipelines\Order\Creation\CreateOrderAddresses;
 use Lunar\Pipelines\Order\Creation\CreateOrderLines;
@@ -52,7 +52,7 @@ return [
     | when you create an order from a cart.
     |
     */
-    'reference_generator' => OrderReferenceGenerator::class,
+    'reference_generator' => OrderReferenceGenerator::class, // WH-7K3M9Q, see app/Shop/Orders
 
     /*
     |--------------------------------------------------------------------------
@@ -66,27 +66,31 @@ return [
     */
     'draft_status' => 'awaiting-payment',
 
+    /*
+     * The seven statuses explained to customers in the FAQ
+     * (resources/content/help/{de,en}/faq.md, anchor status-bedeutung).
+     */
     'statuses' => [
 
         'awaiting-payment' => [
-            'label' => 'Awaiting Payment',
+            'label' => 'Awaiting payment',
             'color' => '#848a8c',
             'mailers' => [],
             'notifications' => [],
             'favourite' => true,
         ],
 
-        'payment-offline' => [
-            'label' => 'Payment Offline',
+        'processing' => [
+            'label' => 'Processing',
             'color' => '#0A81D7',
             'mailers' => [],
             'notifications' => [],
             'favourite' => true,
         ],
 
-        'payment-received' => [
-            'label' => 'Payment Received',
-            'color' => '#6a67ce',
+        'partially-dispatched' => [
+            'label' => 'Partially dispatched',
+            'color' => '#d97706',
             'mailers' => [],
             'notifications' => [],
             'favourite' => true,
@@ -94,9 +98,34 @@ return [
 
         'dispatched' => [
             'label' => 'Dispatched',
+            'color' => '#6a67ce',
             'mailers' => [],
             'notifications' => [],
             'favourite' => true,
+        ],
+
+        'delivered' => [
+            'label' => 'Delivered',
+            'color' => '#16a34a',
+            'mailers' => [],
+            'notifications' => [],
+            'favourite' => true,
+        ],
+
+        'cancelled' => [
+            'label' => 'Cancelled',
+            'color' => '#dc2626',
+            'mailers' => [],
+            'notifications' => [],
+            'favourite' => false,
+        ],
+
+        'returned' => [
+            'label' => 'Return received',
+            'color' => '#7c3aed',
+            'mailers' => [],
+            'notifications' => [],
+            'favourite' => false,
         ],
 
     ],

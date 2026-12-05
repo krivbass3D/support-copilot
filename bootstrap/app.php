@@ -1,8 +1,10 @@
 <?php
 
+use App\Shop\Support\LocalizedUrl;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Storefront login and account pages in the language of the requested page
+        // (the auth middleware runs before SetLocale).
+        $middleware->redirectGuestsTo(fn (Request $request) => LocalizedUrl::route('login', locale: LocalizedUrl::fromRequest($request)));
+        $middleware->redirectUsersTo(fn (Request $request) => LocalizedUrl::route('account', locale: LocalizedUrl::fromRequest($request)));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

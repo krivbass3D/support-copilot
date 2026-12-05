@@ -1,0 +1,221 @@
+[
+    {
+        "sku": "KID-001",
+        "brand": "tannenzapf",
+        "designer": "Ella Wiesengrund",
+        "name": { "de": "Igelversteck", "en": "Hedgehog Hideout" },
+        "short_description": {
+            "de": "Findet heraus, unter welchem Laubhaufen sich der Igel versteckt.",
+            "en": "Find out which pile of leaves the hedgehog is hiding under."
+        },
+        "description": {
+            "de": "Ein erstes Merkspiel für die Kleinsten: Der Igel versteckt sich unter einem von sechs Laubhaufen aus Holz. Wer sich merkt, wohin er gekrabbelt ist, bekommt einen Apfel. Große, robuste Holzteile.\n\nHinweis: Für Kinder ab 3 Jahren. Alle Teile sind größer als die Prüfschablone für Kleinteile.\n\nInhalt: 6 Laubhaufen aus Holz, 1 Igelfigur, 12 Holzäpfel, Spielanleitung.",
+            "en": "A first memory game for little ones: the hedgehog hides under one of six wooden leaf piles. Whoever remembers where it crawled gets an apple. Large, sturdy wooden pieces.\n\nNote: for children aged 3 and up. All pieces are larger than the small parts test gauge.\n\nContents: 6 wooden leaf piles, 1 hedgehog figure, 12 wooden apples, rulebook."
+        },
+        "genres": ["merkspiel"],
+        "players": [1, 4],
+        "age_min": 3,
+        "play_time_min": 10,
+        "complexity": 1,
+        "weight_g": 750,
+        "options": [],
+        "variants": [
+            { "sku": "KID-001", "options": {}, "price": "21.99", "stock": 61 }
+        ]
+    },
+    {
+        "sku": "KID-002",
+        "brand": "tannenzapf",
+        "designer": "Ella Wiesengrund",
+        "name": { "de": "Regenbogenraupe", "en": "Rainbow Caterpillar" },
+        "short_description": {
+            "de": "Würfelt Farben und baut die längste Regenbogenraupe.",
+            "en": "Roll colours and build the longest rainbow caterpillar."
+        },
+        "description": {
+            "de": "Mit dem Farbwürfel würfelt ihr ein Raupenteil in der passenden Farbe. Wer zuerst eine Raupe mit allen sechs Farben hat, gewinnt. So lernen Kinder spielerisch Farben und Abwarten.\n\nInhalt: 36 Raupenteile aus Holz, 4 Raupenköpfe, 1 Farbwürfel, Spielanleitung.",
+            "en": "You roll the colour die and get a caterpillar piece in the matching colour. Whoever first has a caterpillar with all six colours wins. Children learn colours and taking turns through play.\n\nContents: 36 wooden caterpillar pieces, 4 caterpillar heads, 1 colour die, rulebook."
+        },
+        "genres": ["wuerfel", "lernspiel"],
+        "players": [2, 4],
+        "age_min": 3,
+        "play_time_min": 10,
+        "complexity": 1,
+        "weight_g": 680,
+        "options": [],
+        "variants": [
+            { "sku": "KID-002", "options": {}, "price": "18.99", "stock": 47 }
+        ]
+    },
+    {
+        "sku": "KID-003",
+        "brand": "tannenzapf",
+        "designer": "Moritz Kleebaum",
+        "name": { "de": "Bauernhofbingo", "en": "Farmyard Bingo" },
+        "short_description": {
+            "de": "Hört die Tierstimmen und findet die Tiere auf eurer Bingokarte.",
+            "en": "Listen to the animal sounds and find the animals on your bingo card."
+        },
+        "description": {
+            "de": "Ein Kind macht eine Tierstimme nach, alle anderen suchen das Tier auf ihrer Bingokarte. Wer zuerst eine Reihe voll hat, ruft laut Kikeriki. Fördert Zuhören und Wortschatz.\n\nInhalt: 6 Bingokarten, 36 Tierkarten, 60 Abdeckchips, Spielanleitung.",
+            "en": "One child imitates an animal sound and everyone else looks for the animal on their bingo card. Whoever completes a row first shouts cock-a-doodle-doo. Encourages listening and vocabulary.\n\nContents: 6 bingo cards, 36 animal cards, 60 cover chips, rulebook."
+        },
+        "genres": ["lernspiel", "party"],
+        "players": [2, 6],
+        "age_min": 4,
+        "play_time_min": 15,
+        "complexity": 1,
+        "weight_g": 450,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KID-003-DE", "options": { "language": "de" }, "price": "14.99", "stock": 52 },
+            { "sku": "KID-003-EN", "options": { "language": "en" }, "price": "14.99", "stock": 13 }
+        ]
+    },
+    {
+        "sku": "KID-004",
+        "brand": "tannenzapf",
+        "designer": "Moritz Kleebaum",
+        "name": { "de": "Piratenschatzsuche", "en": "Pirate Treasure Hunt" },
+        "short_description": {
+            "de": "Segelt zur Schatzinsel und grabt nach Goldmünzen.",
+            "en": "Sail to Treasure Island and dig for gold coins."
+        },
+        "description": {
+            "de": "Mit dem Piratenschiff segelt ihr von Insel zu Insel. Auf jeder Insel dürft ihr ein Sandfeld umdrehen: Goldmünze oder Krebs? Der Kompass im Deckel dreht sich wirklich und zeigt die Windrichtung an.\n\nHinweis: Enthält Kleinteile (Goldmünzen). Nicht für Kinder unter 3 Jahren geeignet.\n\nInhalt: Spielplan, 4 Piratenschiffe, 30 Sandplättchen, 40 Goldmünzen, Drehkompass, Spielanleitung.",
+            "en": "With your pirate ship you sail from island to island. On each island you may flip a sand tile: gold coin or crab? The compass in the lid really spins and shows the wind direction.\n\nNote: contains small parts (gold coins). Not suitable for children under 3 years.\n\nContents: game board, 4 pirate ships, 30 sand tiles, 40 gold coins, spinning compass, rulebook."
+        },
+        "genres": ["abenteuer", "merkspiel"],
+        "players": [2, 4],
+        "age_min": 5,
+        "play_time_min": 20,
+        "complexity": 1,
+        "weight_g": 950,
+        "options": [],
+        "variants": [
+            { "sku": "KID-004", "options": {}, "price": "26.99", "compare_price": "32.99", "stock": 33 }
+        ]
+    },
+    {
+        "sku": "KID-005",
+        "brand": "tannenzapf",
+        "designer": "Ella Wiesengrund",
+        "name": { "de": "Zahlenzauberer", "en": "Number Wizards" },
+        "short_description": {
+            "de": "Zaubert mit Rechenkarten und lernt die Zahlen bis 20.",
+            "en": "Cast spells with maths cards and learn the numbers up to 20."
+        },
+        "description": {
+            "de": "Kleine Zauberlehrlinge verbinden Zahlenkarten, um Zaubersprüche zu wirken. Plus und Minus bis 20 werden ganz nebenbei geübt. Mit drei Schwierigkeitsstufen für Vorschule und Grundschule.\n\nInhalt: 80 Zahlenkarten, 24 Zauberspruchkarten, 4 Zauberstäbe aus Holz, Spielanleitung.",
+            "en": "Little wizard apprentices combine number cards to cast spells. Addition and subtraction up to 20 are practised along the way. With three difficulty levels for preschool and primary school.\n\nContents: 80 number cards, 24 spell cards, 4 wooden wands, rulebook."
+        },
+        "genres": ["lernspiel"],
+        "players": [2, 4],
+        "age_min": 5,
+        "play_time_min": 15,
+        "complexity": 1,
+        "weight_g": 420,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KID-005-DE", "options": { "language": "de" }, "price": "15.99", "stock": 0, "purchasable": "in_stock_or_on_backorder", "backorder": 30 },
+            { "sku": "KID-005-EN", "options": { "language": "en" }, "price": "15.99", "stock": 9 }
+        ]
+    },
+    {
+        "sku": "KID-006",
+        "brand": "tannenzapf",
+        "designer": "Moritz Kleebaum",
+        "name": { "de": "Feuerwehreinsatz", "en": "Fire Brigade Mission" },
+        "short_description": {
+            "de": "Löscht gemeinsam alle Brände, bevor das Dorf in Flammen steht.",
+            "en": "Put out all the fires together before the village goes up in flames."
+        },
+        "description": {
+            "de": "Ein kooperatives Kinderspiel: Ihr fahrt mit dem Feuerwehrauto durchs Dorf und löscht Brände mit dem Wasserwürfel. Gemeinsam gewinnen oder gemeinsam verlieren, kein Kind bleibt allein zurück.\n\nInhalt: Dorfplan, Feuerwehrauto aus Holz, 20 Feuerplättchen, Wasserwürfel, Spielanleitung.",
+            "en": "A cooperative kids' game: you drive the fire engine through the village and put out fires with the water die. Win together or lose together, no child is left behind.\n\nContents: village board, wooden fire engine, 20 fire tiles, water die, rulebook."
+        },
+        "genres": ["kooperativ", "wuerfel"],
+        "players": [1, 4],
+        "age_min": 4,
+        "play_time_min": 15,
+        "complexity": 1,
+        "weight_g": 820,
+        "options": [],
+        "variants": [
+            { "sku": "KID-006", "options": {}, "price": "23.99", "stock": 0, "purchasable": "in_stock" }
+        ]
+    },
+    {
+        "sku": "KID-007",
+        "brand": "tannenzapf",
+        "designer": "Ella Wiesengrund",
+        "name": { "de": "Schneckenrennen", "en": "Snail Race" },
+        "short_description": {
+            "de": "Wettet auf die schnellste Schnecke im Gemüsegarten.",
+            "en": "Bet on the fastest snail in the vegetable garden."
+        },
+        "description": {
+            "de": "Sechs bunte Holzschnecken kriechen um die Wette. Die Kinder würfeln die Farben und tippen vorher, welche Schnecke gewinnt. Ein Klassiker für die Kleinsten mit Wettspaß für die ganze Familie.\n\nInhalt: Rennstrecke, 6 Holzschnecken, 2 Farbwürfel, 12 Tippkarten, Spielanleitung.",
+            "en": "Six colourful wooden snails crawl in a race. The children roll the colours and guess beforehand which snail will win. A classic for little ones with betting fun for the whole family.\n\nContents: race track, 6 wooden snails, 2 colour dice, 12 betting cards, rulebook."
+        },
+        "genres": ["wuerfel"],
+        "players": [2, 6],
+        "age_min": 3,
+        "play_time_min": 10,
+        "complexity": 1,
+        "weight_g": 600,
+        "options": [],
+        "variants": [
+            { "sku": "KID-007", "options": {}, "price": "16.99", "stock": 84 }
+        ]
+    },
+    {
+        "sku": "KID-008",
+        "brand": "tannenzapf",
+        "designer": "Moritz Kleebaum",
+        "name": { "de": "Dinosauriermuseum", "en": "Dinosaur Museum" },
+        "short_description": {
+            "de": "Grabt Dinosaurierknochen aus und baut die Skelette im Museum zusammen.",
+            "en": "Dig up dinosaur bones and assemble the skeletons in the museum."
+        },
+        "description": {
+            "de": "Als junge Forscherinnen und Forscher sammelt ihr Knochenteile und setzt daraus Dinosaurierskelette zusammen. Jedes Skelett hat eine Infokarte mit Wissenswertem über den Dinosaurier.\n\nHinweis: Enthält Kleinteile. Nicht für Kinder unter 3 Jahren geeignet.\n\nInhalt: Museumsplan, 48 Knochenteile, 8 Dino-Infokarten, Schaufel aus Holz, Spielanleitung.",
+            "en": "As young researchers you collect bone pieces and assemble them into dinosaur skeletons. Each skeleton comes with an info card full of facts about the dinosaur.\n\nNote: contains small parts. Not suitable for children under 3 years.\n\nContents: museum board, 48 bone pieces, 8 dino info cards, wooden shovel, rulebook."
+        },
+        "genres": ["lernspiel", "merkspiel"],
+        "players": [2, 4],
+        "age_min": 6,
+        "play_time_min": 25,
+        "complexity": 1,
+        "weight_g": 900,
+        "options": ["language"],
+        "variants": [
+            { "sku": "KID-008-DE", "options": { "language": "de" }, "price": "27.99", "stock": 25 },
+            { "sku": "KID-008-EN", "options": { "language": "en" }, "price": "27.99", "stock": 0, "purchasable": "always", "preorder_in_days": 30 }
+        ]
+    },
+    {
+        "sku": "KID-009",
+        "brand": "tannenzapf",
+        "designer": "Ella Wiesengrund",
+        "name": { "de": "Kuscheltierparade", "en": "Cuddly Toy Parade" },
+        "short_description": {
+            "de": "Ein Memo-Spiel mit 48 Kuscheltierpaaren.",
+            "en": "A memory game with 48 pairs of cuddly toys."
+        },
+        "description": {
+            "de": "Deckt jeweils zwei Karten auf und findet die passenden Kuscheltierpaare. Die extra dicken Karten mit abgerundeten Ecken halten auch kräftiges Zugreifen aus.\n\nInhalt: 96 Bildkarten aus dicker Pappe, Spielanleitung.",
+            "en": "Turn over two cards at a time and find the matching pairs of cuddly toys. The extra-thick cards with rounded corners withstand even firm grips.\n\nContents: 96 picture cards made of thick cardboard, rulebook."
+        },
+        "genres": ["merkspiel"],
+        "players": [1, 6],
+        "age_min": 3,
+        "play_time_min": 15,
+        "complexity": 1,
+        "weight_g": 520,
+        "options": [],
+        "variants": [
+            { "sku": "KID-009", "options": {}, "price": "12.99", "stock": 96 }
+        ]
+    }
+]

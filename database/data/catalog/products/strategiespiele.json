@@ -1,0 +1,274 @@
+[
+    {
+        "sku": "STR-001",
+        "brand": "lindwurm",
+        "designer": "Konrad Bergfeld",
+        "name": { "de": "Hansekontor", "en": "Hanseatic Counting House" },
+        "short_description": {
+            "de": "Handelt mit Tuch, Salz und Bernstein zwischen den Hansestädten.",
+            "en": "Trade cloth, salt and amber between the Hanseatic cities."
+        },
+        "description": {
+            "de": "Als Kaufmannsfamilien gründet ihr Kontore in Lübeck, Bergen und Brügge, rüstet Koggen aus und erfüllt lukrative Lieferverträge. Ein dichtes Handelsspiel mit variablen Startbedingungen und hohem Wiederspielwert.\n\nInhalt: Spielplan, 4 Kontortableaus, 20 Koggen aus Holz, 120 Warenmarker, 60 Vertragskarten, Spielanleitung.",
+            "en": "As merchant families you found counting houses in Lübeck, Bergen and Bruges, equip cogs and fulfil lucrative delivery contracts. A dense trading game with variable setups and high replay value.\n\nContents: game board, 4 counting house boards, 20 wooden cogs, 120 goods markers, 60 contract cards, rulebook."
+        },
+        "genres": ["handel", "worker-placement"],
+        "players": [2, 4],
+        "age_min": 14,
+        "play_time_min": 120,
+        "complexity": 4,
+        "weight_g": 2400,
+        "options": ["language", "edition"],
+        "variants": [
+            { "sku": "STR-001-DE-STD", "options": { "language": "de", "edition": "standard" }, "price": "64.99", "stock": 18 },
+            { "sku": "STR-001-DE-DLX", "options": { "language": "de", "edition": "deluxe" }, "price": "119.99", "stock": 4, "weight_g": 4300 },
+            { "sku": "STR-001-EN-STD", "options": { "language": "en", "edition": "standard" }, "price": "64.99", "stock": 7 }
+        ]
+    },
+    {
+        "sku": "STR-002",
+        "brand": "lindwurm",
+        "designer": "Anika Vogelsang",
+        "name": { "de": "Sternenschifffahrt", "en": "Starfaring" },
+        "short_description": {
+            "de": "Erforscht ferne Planetensysteme und baut ein galaktisches Handelsnetz auf.",
+            "en": "Explore distant planetary systems and build a galactic trade network."
+        },
+        "description": {
+            "de": "Mit modularen Raumschiffen erkundet ihr eine zufällig aufgebaute Galaxie. Ihr erforscht Technologien, schließt Bündnisse und konkurriert um die wertvollsten Kolonien. Ein episches Strategiespiel für lange Abende.\n\nInhalt: 37 Sektorplättchen, 5 Fraktionstableaus, 50 Raumschiffminiaturen, 180 Karten, Spielanleitung, Almanach.",
+            "en": "With modular spaceships you explore a randomly built galaxy. You research technologies, forge alliances and compete for the most valuable colonies. An epic strategy game for long evenings.\n\nContents: 37 sector tiles, 5 faction boards, 50 spaceship miniatures, 180 cards, rulebook, almanac."
+        },
+        "genres": ["abenteuer", "handel"],
+        "players": [1, 5],
+        "age_min": 14,
+        "play_time_min": 180,
+        "complexity": 5,
+        "weight_g": 3600,
+        "options": ["language"],
+        "variants": [
+            { "sku": "STR-002-DE", "options": { "language": "de" }, "price": "89.99", "stock": 11 },
+            { "sku": "STR-002-EN", "options": { "language": "en" }, "price": "89.99", "stock": 0, "purchasable": "always", "preorder_in_days": 60 }
+        ]
+    },
+    {
+        "sku": "STR-003",
+        "brand": "lindwurm",
+        "designer": "Konrad Bergfeld",
+        "name": { "de": "Kohlenpottkönige", "en": "Coal Country Kings" },
+        "short_description": {
+            "de": "Baut Zechen, Kokereien und Eisenbahnen im Ruhrgebiet des 19. Jahrhunderts.",
+            "en": "Build collieries, coking plants and railways in the 19th-century Ruhr area."
+        },
+        "description": {
+            "de": "Ihr erschließt Kohleflöze, baut Schienennetze und beliefert die Stahlwerke. Der Kohlemarkt reagiert auf jede Lieferung, deshalb kommt es auf das richtige Timing an. Ein wirtschaftliches Aufbauspiel mit zwei Epochen.\n\nInhalt: doppelseitiger Spielplan, 4 Spielertableaus, 96 Industrieplättchen, 70 Schienen aus Holz, Marktleiste, Spielanleitung.",
+            "en": "You open up coal seams, build rail networks and supply the steelworks. The coal market reacts to every delivery, so timing is everything. An economic development game with two eras.\n\nContents: double-sided board, 4 player boards, 96 industry tiles, 70 wooden rails, market track, rulebook."
+        },
+        "genres": ["handel"],
+        "players": [2, 4],
+        "age_min": 14,
+        "play_time_min": 150,
+        "complexity": 4,
+        "weight_g": 2800,
+        "options": [],
+        "variants": [
+            { "sku": "STR-003", "options": {}, "price": "69.99", "compare_price": "79.99", "stock": 14 }
+        ]
+    },
+    {
+        "sku": "STR-004",
+        "brand": "lindwurm",
+        "designer": "Anika Vogelsang",
+        "name": { "de": "Klostergarten", "en": "Monastery Garden" },
+        "short_description": {
+            "de": "Pflegt Heilkräuter, braut Kräuterlikör und versorgt das Klosterhospital.",
+            "en": "Tend medicinal herbs, brew herbal liqueur and supply the monastery hospital."
+        },
+        "description": {
+            "de": "Als Mönche und Nonnen setzt ihr eure Arbeitskräfte im Klostergarten, im Skriptorium und in der Brauerei ein. Mit jeder Jahreszeit ändern sich die verfügbaren Aktionen. Ein Worker-Placement-Spiel mit Solomodus.\n\nInhalt: Spielplan, 4 Klostertableaus, 20 Arbeiterfiguren, 100 Kräutermarker, 48 Rezeptkarten, Solo-Kartendeck, Spielanleitung.",
+            "en": "As monks and nuns you send your workers to the monastery garden, the scriptorium and the brewery. The available actions change with every season. A worker placement game with a solo mode.\n\nContents: game board, 4 monastery boards, 20 worker figures, 100 herb markers, 48 recipe cards, solo card deck, rulebook."
+        },
+        "genres": ["worker-placement", "solo"],
+        "players": [1, 4],
+        "age_min": 12,
+        "play_time_min": 90,
+        "complexity": 3,
+        "weight_g": 2000,
+        "options": ["language"],
+        "variants": [
+            { "sku": "STR-004-DE", "options": { "language": "de" }, "price": "54.99", "stock": 23 },
+            { "sku": "STR-004-EN", "options": { "language": "en" }, "price": "54.99", "stock": 5 }
+        ]
+    },
+    {
+        "sku": "STR-005",
+        "brand": "lindwurm",
+        "designer": "Tobias Rheinwald",
+        "name": { "de": "Deichgrafen", "en": "Dyke Reeves" },
+        "short_description": {
+            "de": "Schützt eure Marsch vor der Sturmflut und gewinnt Land aus dem Meer.",
+            "en": "Protect your marshland from the storm surge and reclaim land from the sea."
+        },
+        "description": {
+            "de": "An der Nordseeküste baut ihr Deiche, legt Entwässerungsgräben an und siedelt Höfe auf dem neu gewonnenen Land an. Jede Sturmflut prüft, ob eure Deiche halten. Ein Spiel über Planung und Risiko.\n\nInhalt: 4 Marschtableaus, 80 Deichteile, 40 Hofplättchen, Sturmflutdeck, Spielanleitung.",
+            "en": "On the North Sea coast you build dykes, dig drainage ditches and settle farms on the reclaimed land. Every storm surge tests whether your dykes hold. A game about planning and risk.\n\nContents: 4 marsh boards, 80 dyke pieces, 40 farm tiles, storm surge deck, rulebook."
+        },
+        "genres": ["legespiel"],
+        "players": [1, 4],
+        "age_min": 12,
+        "play_time_min": 75,
+        "complexity": 3,
+        "weight_g": 1900,
+        "options": [],
+        "variants": [
+            { "sku": "STR-005", "options": {}, "price": "49.99", "stock": 0, "purchasable": "in_stock" }
+        ]
+    },
+    {
+        "sku": "STR-006",
+        "brand": "lindwurm",
+        "designer": "Konrad Bergfeld",
+        "name": { "de": "Alpenpassbezwinger", "en": "Alpine Pass Conquerors" },
+        "short_description": {
+            "de": "Führt Handelskarawanen über die gefährlichen Alpenpässe.",
+            "en": "Lead trade caravans across the dangerous Alpine passes."
+        },
+        "description": {
+            "de": "Ihr baut Deck um Deck eure Karawane auf: Maultiere, Bergführer und Proviant. Lawinen und Schneestürme machen die Pässe unberechenbar. Ein Deckbauspiel mit Wettrennen über einen modularen Spielplan.\n\nInhalt: 6 Spielplanteile, 4 Karawanenfiguren, 160 Karten, 30 Wetterplättchen, Spielanleitung.",
+            "en": "Card by card you build your caravan: mules, mountain guides and provisions. Avalanches and snowstorms make the passes unpredictable. A deck-building game with a race across a modular board.\n\nContents: 6 board sections, 4 caravan figures, 160 cards, 30 weather tiles, rulebook."
+        },
+        "genres": ["deckbau"],
+        "players": [2, 4],
+        "age_min": 12,
+        "play_time_min": 60,
+        "complexity": 3,
+        "weight_g": 1600,
+        "options": ["language"],
+        "variants": [
+            { "sku": "STR-006-DE", "options": { "language": "de" }, "price": "44.99", "stock": 29 },
+            { "sku": "STR-006-EN", "options": { "language": "en" }, "price": "44.99", "stock": 10 }
+        ]
+    },
+    {
+        "sku": "STR-007",
+        "brand": "lindwurm",
+        "designer": "Tobias Rheinwald",
+        "name": { "de": "Burgherrschaft", "en": "Castle Dominion" },
+        "short_description": {
+            "de": "Zwei Burgherren ringen um die Kontrolle über das Tal.",
+            "en": "Two castle lords struggle for control of the valley."
+        },
+        "description": {
+            "de": "Ein asymmetrisches Duell: Die eine Seite verteidigt die Burg, die andere belagert sie. Beide Seiten haben eigene Kartendecks und Siegbedingungen. Schnell aufgebaut und taktisch tief.\n\nInhalt: Spielplan, 2 Fraktionsdecks à 45 Karten, 30 Holzfiguren, Spielanleitung.",
+            "en": "An asymmetric duel: one side defends the castle, the other besieges it. Both sides have their own card decks and victory conditions. Quick to set up and tactically deep.\n\nContents: game board, 2 faction decks of 45 cards each, 30 wooden figures, rulebook."
+        },
+        "genres": ["deckbau"],
+        "players": [2, 2],
+        "age_min": 12,
+        "play_time_min": 45,
+        "complexity": 3,
+        "weight_g": 1100,
+        "options": [],
+        "variants": [
+            { "sku": "STR-007", "options": {}, "price": "34.99", "stock": 36 }
+        ]
+    },
+    {
+        "sku": "STR-008",
+        "brand": "lindwurm",
+        "designer": "Anika Vogelsang",
+        "name": { "de": "Weinbergterrassen", "en": "Vineyard Terraces" },
+        "short_description": {
+            "de": "Bewirtschaftet steile Weinberge an der Mosel und keltert preisgekrönte Weine.",
+            "en": "Cultivate steep vineyards on the Moselle and press award-winning wines."
+        },
+        "description": {
+            "de": "Ihr pflanzt Reben auf Terrassen, lest zur richtigen Zeit und lagert eure Weine im Keller. Je länger ein Wein reift, desto mehr ist er wert, doch Platz im Keller ist knapp. Mit Erweiterung für den Eiswein-Jahrgang in der Deluxe-Edition.\n\nInhalt: Spielplan, 4 Weinguttableaus, 60 Rebenkarten, 80 Traubenmarker, Spielanleitung.",
+            "en": "You plant vines on terraces, harvest at the right time and store your wines in the cellar. The longer a wine matures, the more it is worth, but cellar space is scarce. The deluxe edition includes the ice wine vintage expansion.\n\nContents: game board, 4 winery boards, 60 vine cards, 80 grape markers, rulebook."
+        },
+        "genres": ["worker-placement"],
+        "players": [1, 5],
+        "age_min": 13,
+        "play_time_min": 100,
+        "complexity": 3,
+        "weight_g": 2200,
+        "options": ["edition"],
+        "variants": [
+            { "sku": "STR-008-STD", "options": { "edition": "standard" }, "price": "57.99", "stock": 16 },
+            { "sku": "STR-008-DLX", "options": { "edition": "deluxe" }, "price": "94.99", "compare_price": "109.99", "stock": 3, "weight_g": 3900 }
+        ]
+    },
+    {
+        "sku": "STR-009",
+        "brand": "lindwurm",
+        "designer": "Tobias Rheinwald",
+        "name": { "de": "Zahnradwerk", "en": "Cogworks" },
+        "short_description": {
+            "de": "Konstruiert eine Uhrwerkmaschine, deren Zahnräder wirklich ineinandergreifen.",
+            "en": "Construct a clockwork machine whose gears really interlock."
+        },
+        "description": {
+            "de": "Auf dem Spielplan drehen sich echte Zahnräder aus Kunststoff. Jede Drehung verschiebt Ressourcen und verändert die verfügbaren Aktionen aller Spielenden. Ein ungewöhnliches Optimierungsspiel mit beeindruckendem Material.\n\nHinweis: Ersatz-Zahnräder sind über unseren Ersatzteilservice erhältlich.\n\nInhalt: Spielplan mit 6 Zahnrädern, 4 Spielertableaus, 100 Ressourcenmarker, 40 Erfindungskarten, Spielanleitung.",
+            "en": "Real plastic gears turn on the game board. Each turn shifts resources and changes the actions available to all players. An unusual optimisation game with impressive components.\n\nNote: replacement gears are available via our spare parts service.\n\nContents: game board with 6 gears, 4 player boards, 100 resource markers, 40 invention cards, rulebook."
+        },
+        "genres": ["worker-placement"],
+        "players": [2, 4],
+        "age_min": 13,
+        "play_time_min": 90,
+        "complexity": 4,
+        "weight_g": 2500,
+        "options": ["language"],
+        "variants": [
+            { "sku": "STR-009-DE", "options": { "language": "de" }, "price": "59.99", "stock": 0, "purchasable": "in_stock_or_on_backorder", "backorder": 15 },
+            { "sku": "STR-009-EN", "options": { "language": "en" }, "price": "59.99", "stock": 6 }
+        ]
+    },
+    {
+        "sku": "STR-010",
+        "brand": "lindwurm",
+        "designer": "Konrad Bergfeld",
+        "name": { "de": "Bernsteinküste", "en": "Amber Coast" },
+        "short_description": {
+            "de": "Sammelt Bernstein an der Ostsee und versteigert ihn an Fürstenhöfe.",
+            "en": "Gather amber on the Baltic coast and auction it to princely courts."
+        },
+        "description": {
+            "de": "Am Strand sammelt ihr Bernstein mit eingeschlossenen Insekten, Pflanzen oder Luftblasen. Auf geheimen Auktionen bietet ihr um die Gunst der Fürstenhöfe. Ein Bietspiel mit Bluff und knappen Entscheidungen.\n\nInhalt: Küstenplan, 90 Bernsteinplättchen, 5 Gebotsschirme, Spielgeld, Spielanleitung.",
+            "en": "On the beach you collect amber with trapped insects, plants or air bubbles. In secret auctions you bid for the favour of princely courts. A bidding game with bluffing and tight decisions.\n\nContents: coast board, 90 amber tiles, 5 bidding screens, play money, rulebook."
+        },
+        "genres": ["handel"],
+        "players": [3, 5],
+        "age_min": 12,
+        "play_time_min": 60,
+        "complexity": 3,
+        "weight_g": 1300,
+        "options": [],
+        "variants": [
+            { "sku": "STR-010", "options": {}, "price": "39.99", "stock": 21 }
+        ]
+    },
+    {
+        "sku": "STR-011",
+        "brand": "lindwurm",
+        "designer": "Anika Vogelsang",
+        "name": { "de": "Polarforschungsstation", "en": "Polar Research Station" },
+        "short_description": {
+            "de": "Überlebt gemeinsam den antarktischen Winter in eurer Forschungsstation.",
+            "en": "Survive the Antarctic winter together in your research station."
+        },
+        "description": {
+            "de": "Ein kooperatives Strategiespiel: Ihr verteilt Energie, Nahrung und Wärme auf die Module der Station und führt nebenbei Forschungsaufträge durch. Jeder Monat bringt neue Krisen. Mit Kampagnenmodus über zwölf Monate.\n\nInhalt: Stationsplan, 6 Rollenkarten, 120 Krisenkarten, 12 Kampagnenumschläge, Spielanleitung.",
+            "en": "A cooperative strategy game: you distribute energy, food and heat among the station modules while carrying out research assignments. Each month brings new crises. With a campaign mode spanning twelve months.\n\nContents: station board, 6 role cards, 120 crisis cards, 12 campaign envelopes, rulebook."
+        },
+        "genres": ["kooperativ", "solo"],
+        "players": [1, 4],
+        "age_min": 14,
+        "play_time_min": 120,
+        "complexity": 4,
+        "weight_g": 2300,
+        "options": ["language"],
+        "variants": [
+            { "sku": "STR-011-DE", "options": { "language": "de" }, "price": "74.99", "stock": 9 },
+            { "sku": "STR-011-EN", "options": { "language": "en" }, "price": "74.99", "stock": 4 }
+        ]
+    }
+]

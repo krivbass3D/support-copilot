@@ -10,10 +10,11 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_root_url_redirects_to_the_storefront(): void
     {
-        $response = $this->get('/');
+        // The test client sends "Accept-Language: en-us" by default.
+        $response = $this->get('/', ['Accept-Language' => 'de-DE']);
 
-        $response->assertStatus(200);
+        $response->assertRedirect('/de');
     }
 }
