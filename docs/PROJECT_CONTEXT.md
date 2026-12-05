@@ -128,4 +128,17 @@
 - Команда `demo:reset` (каталог, клиенты, заказы; staff и настройки сохраняются; в production только с `--force`).
 - Тесты: `OrderReferenceGeneratorTest`, `OrderSeederTest` (кол-ва, статусы, кейсы, суммы/НДС, логин, детерминизм, админка), `DemoResetCommandTest`. Итог: doctor ✅ (Gemini ⚠️), 78 тестов, Pint, Larastan — зелёные.
 
-**Следующее действие:** пользователь проверяет 2c и коммитит → вопросы и план 2d (витрина на Livewire).
+### Журнал 2d (выполнено)
+- Маршруты по локалям: `/de/...` и `/en/...` с переведёнными сегментами (`kategorie`/`category`, `produkt`/`product`, `suche`/`search`, `hilfe`/`help`, `anmelden`/`login`, `konto`/`account`, `bestellstatus`/`order-status`), имена `de.*`/`en.*`. `/` → редирект по Accept-Language (иначе de). Хелпер `App\Shop\Support\LocalizedUrl`, middleware `SetLocale`; Livewire-компоненты хранят локаль сами (`KeepsLocale`), редирект `auth` берёт локаль из имени маршрута.
+- Layout `components/layouts/shop`: демо-баннер, категории, поиск, переключатель языка (на ту же страницу), вход/«Mein Konto», подвал со справкой, SEO (`canonical`, `hreflang` + `x-default`, `noindex` для поиска/фильтров/аккаунта), слот `#support-copilot-widget` для шага 7.
+- Каталог: `CatalogQuery` (категории, товар по slug, фильтры бренд/жанр/цена/«в наличии», сортировка, поиск `ILIKE` по названию DE/EN, SKU, бренду), `ProductView`, `Availability` (в наличии / мало / предзаказ с датой / nachlieferbar / ausverkauft). Livewire `CategoryPage`, `SearchPage` (фильтры в query string). Товар: варианты, «inkl. MwSt., zzgl. Versandkosten», блок «Fragen?» со ссылками на якоря справки, JSON-LD `Product` + `BreadcrumbList`, хлебные крошки.
+- SVG-заглушки: `/media/placeholder/{locale}/{id}.svg` (параметр `id`, т. к. `{product}` перехватывает биндинг Lunar), ETag + кэш 1 день. `sitemap.xml` со всеми страницами и `xhtml:link` alternates.
+- Справка: `/de/hilfe/{slug}`, `/en/help/{slug}`, оглавление по якорям, CSS `.help-content` без typography-плагина; `HelpRepository` — singleton. Impressum заменяется данными `SHOP_LEGAL_*`, если они заданы.
+- Аккаунт: Livewire `LoginForm` (rate limit 5/мин, демо-логины на странице, без регистрации), выход POST, «Mein Konto» (заказы пользователя), заказ (`OrderDetails`: статус как в FAQ, позиции, доставка, НДС, отправления с трек-номером, адрес). Чужой заказ → 404.
+- Гостевая проверка: `App\Shop\Orders\OrderLookup` (номер в любом написании + e-mail без учёта регистра, для чата в шаге 5), Livewire `OrderLookupForm` (одинаковая ошибка, 5 попыток / 10 мин на IP, `#[Locked] orderId`, без адреса).
+- Переводы: `lang/de.json` (ключи — английские строки), `lang/de/validation.php`, `lang/de/pagination.php`. `welcome.blade.php` удалён, `ExampleTest` проверяет редирект.
+- Тесты `tests/Feature/Shop/Storefront`: каталог/поиск/товар/SVG/sitemap, справка и Impressum, вход/аккаунт/гостевая проверка. Итог: doctor ✅ (Gemini ⚠️), 95 тестов, Pint, Larastan — зелёные.
+- Livewire пока транзитивно через Lunar; пользователь добавляет `livewire/livewire:^3.8` в `composer.json` сам (файл root).
+- Заметка для шага 3+: FAQ описывает регистрацию, а в демо её нет — при индексации или правке текстов учесть.
+
+**Следующее действие:** пользователь проверяет 2d и коммитит → шаг 2 завершён (PR `step-2-data` → `main`) → вопросы и план шага 3 (индексация).

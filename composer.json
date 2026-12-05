@@ -10,6 +10,7 @@
         "krivbass3d/support-copilot": "@dev",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^3.2.0",
+        "livewire/livewire": "^3.8",
         "lunarphp/lunar": "^1.5"
     },
     "require-dev": {

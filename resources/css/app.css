@@ -1,11 +1,75 @@
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/Features/SupportPagination/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../app/Shop/**/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}
+
+/* Help pages rendered from Markdown (no typography plugin needed). */
+@layer components {
+    .help-content {
+        @apply leading-relaxed text-stone-700;
+    }
+
+    .help-content h1 {
+        @apply mb-6 text-3xl font-bold tracking-tight text-stone-900;
+    }
+
+    .help-content h2 {
+        @apply mt-10 mb-3 scroll-mt-6 text-xl font-semibold text-stone-900;
+    }
+
+    .help-content h3 {
+        @apply mt-6 mb-2 scroll-mt-6 font-semibold text-stone-900;
+    }
+
+    .help-content p,
+    .help-content ul,
+    .help-content ol,
+    .help-content table {
+        @apply mb-4;
+    }
+
+    .help-content ul {
+        @apply list-disc pl-6;
+    }
+
+    .help-content ol {
+        @apply list-decimal pl-6;
+    }
+
+    .help-content li {
+        @apply mb-1;
+    }
+
+    .help-content a {
+        @apply text-teal-800 underline underline-offset-2;
+    }
+
+    .help-content table {
+        @apply w-full border-collapse text-sm;
+    }
+
+    .help-content th,
+    .help-content td {
+        @apply border border-stone-200 px-3 py-2 text-left;
+    }
+
+    .help-content th {
+        @apply bg-stone-50 font-semibold;
+    }
+
+    .help-content blockquote {
+        @apply mb-4 border-l-4 border-teal-600 bg-teal-50 px-4 py-2;
+    }
+
+    .help-content :target {
+        @apply rounded bg-amber-100;
+    }
 }
