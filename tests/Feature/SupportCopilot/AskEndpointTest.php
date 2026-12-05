@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\User;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerService;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Answering\Citation;
+use Krivbass3d\SupportCopilot\Orders\CustomerContext;
+use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 
 beforeEach(function () {
     $service = Mockery::mock(AnswerService::class);
@@ -28,6 +31,7 @@ it('answers a question as JSON without a CSRF token', function () {
             'text' => 'Die Lieferung dauert 1–3 Werktage [1].',
             'citations' => [['number' => 1, 'title' => 'Lieferzeiten', 'url' => '/de/hilfe/versand#lieferzeiten', 'source' => 'help']],
             'products' => [],
+            'orders' => [],
         ]);
 });
 
@@ -51,4 +55,57 @@ it('is rate limited', function () {
     $this->postJson('/support-copilot/ask', ['question' => 'Lieferzeit?'])->assertOk();
     $this->postJson('/support-copilot/ask', ['question' => 'Lieferzeit?'])->assertOk();
     $this->postJson('/support-copilot/ask', ['question' => 'Lieferzeit?'])->assertTooManyRequests();
+});
+
+/**
+ * Service mock that records the customer context it was asked with.
+ */
+function contextRecordingService(?CustomerContext &$seen): void
+{
+    $service = Mockery::mock(AnswerService::class);
+    $service->allows('ask')->andReturnUsing(function (string $question, string $locale, CustomerContext $customer) use (&$seen) {
+        $seen = $customer;
+
+        return new Answer(AnswerStatus::Answered, 'ok', $locale);
+    });
+    $service->allows('verificationFailed')->andReturnUsing(fn (string $locale) => new Answer(AnswerStatus::OrderNotFound, 'not found', $locale));
+    app()->instance(AnswerService::class, $service);
+
+    $gateway = Mockery::mock(OrderGateway::class);
+    $gateway->allows('verifyGuest')->andReturnUsing(fn (string $reference, string $email) => $reference === 'WH-AAAAAA' && $email === 'a@example.test' ? 'WH-AAAAAA' : null);
+    app()->instance(OrderGateway::class, $gateway);
+}
+
+it('asks as anonymous, as a verified guest, or as the signed-in user', function () {
+    $seen = null;
+    contextRecordingService($seen);
+
+    $this->postJson('/support-copilot/ask', ['question' => 'Wo ist mein Paket?'])->assertOk();
+    expect($seen->isAnonymous())->toBeTrue();
+
+    $this->postJson('/support-copilot/ask', ['question' => 'Wo ist mein Paket?', 'order' => 'WH-AAAAAA', 'email' => 'a@example.test'])->assertOk();
+    expect($seen->verifiedReference)->toBe('WH-AAAAAA')->and($seen->isUser())->toBeFalse();
+
+    $user = User::factory()->create();
+    $this->actingAs($user)->postJson('/support-copilot/ask', ['question' => 'Wo ist mein Paket?', 'order' => 'WH-ZZZZZZ', 'email' => 'x@example.test'])->assertOk();
+    expect($seen->userId)->toBe($user->id);
+});
+
+it('answers a failed guest check without saying which field was wrong and limits attempts', function () {
+    $seen = null;
+    contextRecordingService($seen);
+    config(['support-copilot.orders.guest_attempts_per_minute' => 2]);
+
+    $payload = ['question' => 'Wo ist mein Paket?', 'order' => 'WH-AAAAAA', 'email' => 'wrong@example.test'];
+
+    $this->postJson('/support-copilot/ask', $payload)->assertOk()->assertJsonPath('status', 'order_not_found');
+    $this->postJson('/support-copilot/ask', $payload)->assertOk()->assertJsonPath('status', 'order_not_found');
+    $this->postJson('/support-copilot/ask', $payload)->assertTooManyRequests();
+
+    expect($seen)->toBeNull();
+});
+
+it('requires order number and e-mail together', function () {
+    $this->postJson('/support-copilot/ask', ['question' => 'Wo ist mein Paket?', 'order' => 'WH-AAAAAA'])
+        ->assertUnprocessable()->assertJsonValidationErrors('email');
 });

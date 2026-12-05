@@ -7,6 +7,8 @@ namespace Krivbass3d\SupportCopilot\Answering;
  *
  * - markers pointing to sources that were not given are removed;
  * - a sentence without a valid marker is dropped (no claim without a source);
+ *   order tool results count as sources ([O1], [O2], ...), their markers are
+ *   removed from the text because the orders are shown as cards;
  * - a sentence that cites a product and talks about price or stock is dropped,
  *   because those facts come from the shop database, never from the model.
  *
@@ -26,23 +28,31 @@ final class CitationGuard
         .'|\bprice|\bcosts?\b|\bcheap|discount|\bsale\b|in stock|out of stock|sold out|\bavailab|pre-?order/iu';
 
     /** A dot after a short word, a number or a common abbreviation. */
-    private const ABBREVIATION = '/(?:(?<![\p{L}\d])\p{L}{1,2}|\d+|bzw|ca|inkl|zzgl|evtl|ggf|usw|etc|vgl|nr|std|max|min)\.$/iu';
+    private const ABBREVIATION = '/(?:(?<![\p{L}\d])\p{L}{1,2}|(?<![\p{L}\d])\d+|bzw|ca|inkl|zzgl|evtl|ggf|usw|etc|vgl|nr|std|max|min)\.$/iu';
 
     /**
      * @param  array<int, Citation>  $sources  all sources given to the model, by number
+     * @param  array<int, mixed>  $facts  order tool results the model received, by [O#] number
      */
-    public function check(string $answer, array $sources): GuardResult
+    public function check(string $answer, array $sources, array $facts = []): GuardResult
     {
         $kept = [];
         $removed = [];
         $renumber = [];
+        $citedFacts = [];
 
         foreach ($this->sentences($answer) as $sentence) {
             preg_match_all('/\[(\d+)\]/', $sentence, $matches);
             $numbers = array_values(array_unique(array_map('intval', $matches[1])));
             $valid = array_values(array_filter($numbers, fn (int $number) => isset($sources[$number])));
 
-            if ($valid === []) {
+            preg_match_all('/\[O(\d+)\]/i', $sentence, $factMatches);
+            $validFacts = array_values(array_filter(
+                array_unique(array_map('intval', $factMatches[1])),
+                fn (int $number) => isset($facts[$number]),
+            ));
+
+            if ($valid === [] && $validFacts === []) {
                 $removed[] = ['sentence' => $sentence, 'reason' => self::NO_CITATION];
 
                 continue;
@@ -60,10 +70,15 @@ final class CitationGuard
                 $renumber[$number] ??= count($renumber) + 1;
             }
 
+            foreach ($validFacts as $number) {
+                $citedFacts[$number] = $number;
+            }
+
+            // Order facts are shown as order cards: their [O#] markers are not shown.
             $renumbered = preg_replace_callback(
                 '/\s*\[(\d+)\]/',
                 fn (array $match) => isset($renumber[(int) $match[1]]) ? ' ['.$renumber[(int) $match[1]].']' : '',
-                $sentence,
+                (string) preg_replace('/\s*\[O\d+\]/i', '', $sentence),
             ) ?? $sentence;
 
             // "text [1] [2] ." → "text [1][2]."
@@ -76,7 +91,7 @@ final class CitationGuard
             $citations[] = new Citation($number, $source->title, $source->url, $source->source, $source->sourceKey, $source->productId);
         }
 
-        return new GuardResult(implode(' ', $kept), $citations, $removed);
+        return new GuardResult(implode(' ', $kept), $citations, $removed, array_values($citedFacts));
     }
 
     /**
@@ -87,14 +102,14 @@ final class CitationGuard
      */
     public function sentences(string $text): array
     {
-        // "[1, 2]" → "[1][2]"
+        // "[1, 2]" → "[1][2]", "[O1, 2]" → "[O1][2]"
         $text = preg_replace_callback(
-            '/\[(\d+(?:\s*,\s*\d+)+)\]/',
+            '/\[(O?\d+(?:\s*,\s*O?\d+)+)\]/i',
             fn (array $match) => implode('', array_map(fn (string $n) => '['.trim($n).']', explode(',', $match[1]))),
             $text,
         ) ?? $text;
 
-        $text = preg_replace('/([.!?])((?:\s*\[\d+\])+)/u', '$2$1', $text) ?? $text;
+        $text = preg_replace('/([.!?])((?:\s*\[O?\d+\])+)/iu', '$2$1', $text) ?? $text;
 
         $sentences = [];
 

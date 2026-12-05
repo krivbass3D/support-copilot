@@ -2,16 +2,19 @@
 
 namespace Krivbass3d\SupportCopilot\Answering;
 
+use Krivbass3d\SupportCopilot\Orders\OrderSummary;
+
 /**
  * The assistant's reply: text with [n] markers, the sources those markers
- * point to, and live product facts from the shop database.
+ * point to, live product facts and the customer's orders from the shop database.
  */
 final readonly class Answer
 {
     /**
      * @param  list<Citation>  $citations  only the sources the text cites, by number
      * @param  list<ProductFact>  $products
-     * @param  array<string, mixed>  $debug  removed sentences, retrieval ranks, model, timing
+     * @param  array<string, mixed>  $debug  removed sentences, retrieval ranks, tool calls, model, timing
+     * @param  list<OrderSummary>  $orders  orders the text is based on (order tool results)
      */
     public function __construct(
         public AnswerStatus $status,
@@ -20,6 +23,7 @@ final readonly class Answer
         public array $citations = [],
         public array $products = [],
         public array $debug = [],
+        public array $orders = [],
     ) {}
 
     public function answered(): bool
@@ -38,6 +42,7 @@ final readonly class Answer
             'text' => $this->text,
             'citations' => array_map(fn (Citation $citation) => $citation->toArray(), $this->citations),
             'products' => array_map(fn (ProductFact $product) => $product->toArray(), $this->products),
+            'orders' => array_map(fn (OrderSummary $order) => $order->toArray(), $this->orders),
         ];
 
         if ($withDebug) {

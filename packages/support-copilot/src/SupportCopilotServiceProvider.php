@@ -15,6 +15,10 @@ use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Embeddings\LaravelAiEmbedder;
 use Krivbass3d\SupportCopilot\Embeddings\NullEmbedder;
 use Krivbass3d\SupportCopilot\Indexing\Chunker;
+use Krivbass3d\SupportCopilot\Orders\NullOrderGateway;
+use Krivbass3d\SupportCopilot\Orders\NullTrackingProvider;
+use Krivbass3d\SupportCopilot\Orders\OrderGateway;
+use Krivbass3d\SupportCopilot\Orders\TrackingProvider;
 use Krivbass3d\SupportCopilot\Search\HybridSearch;
 use Krivbass3d\SupportCopilot\Search\ReciprocalRankFusion;
 
@@ -37,6 +41,8 @@ class SupportCopilotServiceProvider extends ServiceProvider
 
         // The host app binds its own implementation (prices, stock from its database).
         $this->app->bindIf(ProductFacts::class, NullProductFacts::class);
+        $this->app->bindIf(OrderGateway::class, NullOrderGateway::class);
+        $this->app->bindIf(TrackingProvider::class, NullTrackingProvider::class);
         $this->app->bind(AnswerService::class, fn ($app) => new AnswerService(
             $app->make(HybridSearch::class),
             new CitationGuard,
@@ -45,7 +51,10 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 ...(array) config('support-copilot.answering'),
                 'provider' => config('support-copilot.llm.provider'),
                 'model' => config('support-copilot.llm.model'),
+                'orders' => (array) config('support-copilot.orders'),
             ],
+            $app->make(OrderGateway::class),
+            $app->make(TrackingProvider::class),
         ));
     }
 
@@ -56,7 +65,6 @@ class SupportCopilotServiceProvider extends ServiceProvider
         RateLimiter::for('support-copilot', fn (Request $request) => Limit::perMinute(
             max(1, (int) config('support-copilot.limits.requests_per_minute', 10))
         )->by((string) $request->ip()));
-
         if (config('support-copilot.routes.enabled')) {
             Route::middleware(config('support-copilot.routes.middleware'))
                 ->prefix(config('support-copilot.routes.prefix'))

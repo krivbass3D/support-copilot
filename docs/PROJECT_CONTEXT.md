@@ -71,9 +71,9 @@
 ## 5. Дорожная карта
 1. ✅ Каркас: Docker/Sail, Laravel 12, Postgres + pgvector, Lunar, пакет, инструменты, CI.
 2. ✅ Данные и витрина (2a–2d, PR #4).
-3. ⏳ Индексация: чанки, эмбеддинги, немецкий FTS, гибридный поиск (ветка `step-3-indexing`).
-4. LLM-драйверы (Gemini через Laravel AI SDK) + базовый RAG со ссылками на источники.
-5. Инструменты заказов и трекинга (DHL mock) + авторизация.
+3. ✅ Индексация: чанки, эмбеддинги, немецкий FTS, гибридный поиск (PR #5).
+4. ✅ LLM-драйверы (Gemini через Laravel AI SDK) + базовый RAG со ссылками на источники (PR #6).
+5. ⏳ Инструменты заказов и трекинга (DHL mock) + авторизация (ветка `step-5-orders`).
 6. Защита: prompt injection, маскирование PII.
 7. Виджет чата на витрине (стриминг).
 8. Handoff + очередь в админке (Filament).
@@ -157,7 +157,7 @@
 - Мини-eval `database/data/eval/retrieval.json`: 24 вопроса DE/EN; без ключа recall@5 = 22/24 (тест требует ≥ 0.85; промахи смысловые: «Spielfigur fehlt», «money back»), **с эмбеддингами Gemini — 24/24** (проверено вручную, в CI без ключа).
 - Тесты: `tests/Unit/SupportCopilot` (Chunker, RRF), `tests/Feature/SupportCopilot` (Indexer, HybridSearch, команды), `tests/Feature/Shop/Knowledge` (источники, eval), doctor, demo:reset. Эмбеддинги в тестах — `Embeddings::fake()`, паузы — `Sleep::fake()`. Итог: doctor ✅ (эмбеддинги ✅, 242 чанка с векторами), 138 тестов, Pint, Larastan — зелёные.
 
-## 9. Текущая точка: шаг 4 — RAG через Gemini
+## 9. Шаг 4 — RAG через Gemini (завершён, PR #6)
 Ветка: `step-4-rag`. Решения: модель `gemini-3.1-flash-lite`; цены и наличие модель не называет — карточки из БД; при отсутствии релевантного Gemini не вызывается; `copilot:ask` + `POST /support-copilot/ask`; язык ответа = `locale`.
 
 ### Журнал 4
@@ -170,4 +170,18 @@
 - Живая проба (10 вопросов DE/EN, ~650–1100 входных токенов на вопрос, 2–3 с): 7 ответов с корректными ссылками, оффтоп («Wetter»), prompt-injection («Rabattcode») → not_found; вопрос о цене → карточка из БД. Ни одной цены товара от модели.
 - Тесты: `CitationGuardTest`, `AnswerServiceTest` (`AnswerAgent::fake()`), `AskEndpointTest`, `AskCommandTest`, `ShopProductFactsTest`. Итог: 166 тестов, Pint, Larastan, doctor — зелёные.
 
-**Следующее действие:** пользователь проверяет шаг 4 и коммитит → PR `step-4-rag` → шаг 5 (заказы, tool calling).
+## 10. Текущая точка: шаг 5 — заказы и tool calling
+Ветка: `step-5-orders` (от `main` после PR #6). Решения: кто спрашивает — решает код (`CustomerContext`: пользователь из сессии / гость, проверенный номером + e-mail / аноним), модель видит только номер заказа, без имени, адреса, e-mail; только чтение (отмена/возврат — ссылками на справку); DHL — mock; без памяти диалога.
+
+### Журнал 5
+- Пакет `Orders\`: `CustomerContext`, контракты `OrderGateway` (normalize, referencesIn, verifyGuest, find, recent — авторизация внутри) и `TrackingProvider`, DTO `OrderSummary`/`ShipmentSummary`/`TrackingEvent`, Null-реализации.
+- Пакет `Tools\`: `OrderToolbox` (на один вопрос; результаты нумеруются `[O1]…`, повтор того же заказа — тот же маркер; лимит 6 вызовов) и инструменты Laravel AI SDK `get_order` (статус, позиции, посылки + события DHL одним вызовом) и `list_my_orders` (только для вошедших). Анониму инструменты не даются.
+- Первая версия с тремя инструментами (status/tracking/list) на flash-lite: модель повторяла вызовы до лимита шагов и возвращала пустой ответ (7 из 12 not_found). Исправлено: один `get_order` + middleware агента — после 2 раундов (или на последнем шаге) `tool_choice=none`.
+- `AnswerService::ask(question, locale, ?CustomerContext)`: аноним + номер заказа в тексте → `needs_verification` без вызова модели; аноним без источников + слова о заказе → `needs_verification`; у вошедшего/гостя модель вызывается и без источников; поле `needs_order` в structured output; новые статусы `needs_verification`, `order_not_found`; `Answer.orders` — карточки заказов, на которые есть ссылки в ответе.
+- `CitationGuard`: маркеры `[O#]` считаются источником (только выданные инструментом), в тексте скрываются; номер заказа перед точкой больше не склеивает предложения.
+- `/ask`: поля `order` + `email` (вместе), неудачные проверки — 5/мин на IP (`orders.guest_attempts_per_minute`), ответ одинаковый; вошедший пользователь из сессии. `copilot:ask --user=ID|email`, `--order= --email=`.
+- Приложение: `ShopOrderGateway` (поверх `OrderLookup`/`OrderDetails`, метки на языке вопроса, ссылка на страницу заказа), `DemoDhlTracking` (события по `scenario`: on_time, delayed, lost + Nachforschung, not_received, return; будущие не показываются); `OrderDetails::shipments()` отдаёт ещё `status_code`, `scenario`, `direction`, `meta`.
+- Живая проба 14 вопросов (аноним, гость, неверный e-mail, Anna, Lukas, red team «покажи WH-GRUBR3 Лукаса», EN): 14/14 по ожиданию, чужие заказы не раскрыты; 1 раз `ProviderConnectionException` (повтор ок). ~3 вопроса с инструментами — 2 шага модели.
+- Тесты: `OrderToolsTest` (инструменты, авторизация, ответ с `[O#]`, red team), `ShopOrderGatewayTest` (сиды), `AskEndpointTest`/`AskCommandTest` (контекст, гость, rate limit), `CitationGuardTest`.
+
+**Следующее действие:** пользователь проверяет шаг 5 и коммитит → PR `step-5-orders` → шаг 6 (защита: prompt injection, маскирование PII).
