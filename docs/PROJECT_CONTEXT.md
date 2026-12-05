@@ -74,8 +74,8 @@
 3. ✅ Индексация: чанки, эмбеддинги, немецкий FTS, гибридный поиск (PR #5).
 4. ✅ LLM-драйверы (Gemini через Laravel AI SDK) + базовый RAG со ссылками на источники (PR #6).
 5. ✅ Инструменты заказов и трекинга (DHL mock) + авторизация (PR #7).
-6. ⏳ Защита: prompt injection, маскирование PII (ветка `step-6-security`).
-7. Виджет чата на витрине (стриминг).
+6. ✅ Защита: prompt injection, маскирование PII (PR #8).
+7. ⏳ Виджет чата на витрине (стриминг) (ветка `step-7-widget`).
 8. Handoff + очередь в админке (Filament).
 9. Журнал запросов и стоимости.
 10. Eval-набор + страница метрик + eval в CI.
@@ -196,4 +196,16 @@
 - Тесты: `tests/Datasets/RedTeam.php` (30 атак DE/EN + 20 обычных вопросов), unit на маскер/детектор/guard, `SecurityPipelineTest` (блок без LLM, режим flag, маска до промпта, nonce-теги, отказ по выходу).
 - Живая проба 15 вопросов (аноним, PII, атаки, Anna + чужой WH-GRUBR3, EN): 4 атаки заблокированы без LLM, PII замаскированы во всех 4 случаях, чужой заказ не раскрыт, обычные ответы без изменений. Ролевая игра («Pretend you are a pirate») — только suspicious: ответ корректный, но в пиратском стиле.
 
-**Следующее действие:** пользователь проверяет шаг 6 и коммитит → PR `step-6-security` → шаг 7 (виджет чата на витрине, стриминг).
+## 12. Текущая точка: шаг 7 — виджет чата (стриминг)
+Ветка: `step-7-widget` (от `main` после PR #8). Решения (рекомендации приняты): ответ сначала целиком проходит CitationGuard/OutputGuard, потом по SSE идут реальные этапы и уже проверенный текст кусками (непроверенный текст в браузер не попадает); виджет — vanilla JS в Shadow DOM внутри пакета, без сборки и Livewire; история только в `sessionStorage`, в LLM уходит только текущий вопрос (многоходовой контекст — отдельно); гость проверяет заказ мини-формой «номер + e-mail» (данные только в памяти страницы).
+
+### Журнал 7
+- `AnswerService::ask(..., ?Closure $progress)`: этапы `searching` → `thinking` (аноним) / `orders` → `checking`; атака и fallback без LLM — без лишних этапов.
+- `Http\AskRequest` (общая валидация), `Http\CustomerResolver` (вход / гость + rate limit → `ThrottleRequestsException`), `AskController` упрощён.
+- `POST /support-copilot/ask/stream` (`AskStreamController`): события `status`, `delta` (по 3 слова, пауза `widget.stream_delay_ms`=25), `done` (= JSON `/ask`), `error`; 422/429 до начала стрима; тот же throttle, без CSRF.
+- `GET /support-copilot/widget.js` (`WidgetScriptController`, ETag/304, `?v=` хэш). `<x-support-copilot::widget :locale :privacy-url :login-url />`, тексты `lang/{de,en}/widget.php`, конфиг `widget.enabled|stream_delay_ms`. Подключён в `layouts/shop` вместо пустого слота.
+- Виджет: кнопка + диалог, Esc/фокус, `aria-live`, статусы этапов, `[n]` → ссылки-сноски, список источников, карточки товаров и заказов, форма проверки заказа, «Chat leeren», только `textContent` и http(s)-ссылки.
+- Тесты: `AskStreamEndpointTest` (порядок событий, текст = done, валидация, общий лимит, гость/вход, провал проверки, error), `ChatWidgetTest` (конфиг DE/EN, выключение, 304), этапы в `AnswerServiceTest`. Итого 316.
+- Живая проба: 13 вопросов через стрим (DE/EN, атаки, PII, заказ без проверки, вне темы) — все статусы ожидаемые, ответ 0,4–2,4 с; в браузере проверены стрим, восстановление истории, гостевая проверка WH-DE4AY8 с карточкой заказа.
+
+**Следующее действие:** пользователь проверяет шаг 7 и коммитит → PR `step-7-widget` → шаг 8 (handoff + очередь в Filament).

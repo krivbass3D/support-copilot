@@ -82,6 +82,8 @@ class SupportCopilotServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'support-copilot');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'support-copilot');
 
         RateLimiter::for('support-copilot', fn (Request $request) => Limit::perMinute(
             max(1, (int) config('support-copilot.limits.requests_per_minute', 10))

@@ -2,6 +2,7 @@
 
 namespace Krivbass3d\SupportCopilot\Answering;
 
+use Closure;
 use Illuminate\Support\Facades\Log;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 use Krivbass3d\SupportCopilot\Orders\NullOrderGateway;
@@ -41,7 +42,11 @@ class AnswerService
         private readonly ?OutputGuard $output = null,
     ) {}
 
-    public function ask(string $question, string $locale, ?CustomerContext $customer = null): Answer
+    /**
+     * @param  (Closure(string): void)|null  $progress  called with the stage about to start
+     *                                                  (searching, orders, thinking, checking), e.g. for streaming status
+     */
+    public function ask(string $question, string $locale, ?CustomerContext $customer = null, ?Closure $progress = null): Answer
     {
         // From here on only the masked question is used: search (embeddings), model, debug data.
         $masked = $this->pii?->mask(trim($question)) ?? new MaskedText(trim($question));
@@ -65,6 +70,7 @@ class AnswerService
             return $this->fallback(AnswerStatus::Blocked, $locale, $debug + ['reason' => 'prompt_injection']);
         }
 
+        $progress?->__invoke('searching');
         $results = $this->search->search($question, $locale, (int) ($this->config['max_sources'] ?? 5));
         $relevant = array_values(array_filter($results, fn (SearchResult $result) => $this->isRelevant($result)));
 
@@ -97,6 +103,8 @@ class AnswerService
         // Random per request: the model is told that only text between these
         // tags is data, and an answer containing it leaked the prompt.
         $nonce = bin2hex(random_bytes(6));
+
+        $progress?->__invoke($customer->isAnonymous() ? 'thinking' : 'orders');
 
         try {
             $response = $this->agent($locale, $toolbox, $nonce)->prompt(
@@ -132,6 +140,7 @@ class AnswerService
             return $this->productsOnly($named, $locale, $debug + ['reason' => 'model_not_answerable']);
         }
 
+        $progress?->__invoke('checking');
         $checked = $this->guard->check((string) $structured['answer'], $sources, $toolbox->facts());
         $debug['removed'] = array_map(fn (array $removed) => ['sentence' => $this->maskText($removed['sentence'])] + $removed, $checked->removed);
         $debug['ms'] = (int) round((microtime(true) - $started) * 1000);

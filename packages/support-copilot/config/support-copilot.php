@@ -197,6 +197,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Chat widget
+    |--------------------------------------------------------------------------
+    |
+    | <x-support-copilot::widget /> in the shop layout. Answers come from
+    | POST {prefix}/ask/stream; the checked text is sent in small pieces
+    | with "stream_delay_ms" between them (0 = all at once).
+    |
+    */
+    'widget' => [
+        'enabled' => env('SUPPORT_COPILOT_WIDGET', true),
+        'stream_delay_ms' => (int) env('SUPPORT_COPILOT_STREAM_DELAY_MS', 25),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Limits for the public demo
     |--------------------------------------------------------------------------
     */

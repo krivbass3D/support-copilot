@@ -133,8 +133,13 @@
         </div>
     </footer>
 
-    {{-- Support chat widget (step 7). --}}
-    <div id="support-copilot-widget"></div>
+    {{-- Support chat widget (package support-copilot). --}}
+    @php($privacyPage = collect($helpPages)->firstWhere('key', 'datenschutz'))
+    <x-support-copilot::widget
+        :locale="$locale"
+        :privacy-url="$privacyPage ? url($privacyPage->path) : null"
+        :login-url="LocalizedUrl::route('login')"
+    />
     @stack('scripts')
 </body>
 </html>
