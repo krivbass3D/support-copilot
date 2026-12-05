@@ -6,6 +6,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Models\Chunk;
+use Krivbass3d\SupportCopilot\Security\InjectionDetector;
+use Krivbass3d\SupportCopilot\Security\InjectionVerdict;
 use Throwable;
 
 class DoctorCommand extends Command
@@ -33,6 +35,8 @@ class DoctorCommand extends Command
             $this->checkLlmKey(),
             $this->checkEmbeddings(),
             $this->checkIndex(),
+            $this->checkSecurity(),
+            $this->checkIndexInjections(),
         ];
 
         $icons = [self::OK => '✅', self::WARN => '⚠️', self::FAIL => '❌'];
@@ -182,5 +186,53 @@ class DoctorCommand extends Command
         return $missing > 0 && app(Embedder::class)->enabled()
             ? [self::WARN, 'Retrieval index', "{$details}, run php artisan copilot:index"]
             : [self::OK, 'Retrieval index', $details];
+    }
+
+    /** @return array{string, string, string} */
+    private function checkSecurity(): array
+    {
+        $mode = (string) config('support-copilot.security.injection.mode', 'block');
+        $pii = (bool) config('support-copilot.security.pii.enabled', true);
+        $output = (bool) config('support-copilot.security.output.enabled', true);
+
+        if (! in_array($mode, ['block', 'flag', 'off'], true)) {
+            return [self::FAIL, 'Security', "injection mode must be block, flag or off, got {$mode}"];
+        }
+
+        $details = 'PII masking '.($pii ? 'on' : 'off').", injection {$mode}, output guard ".($output ? 'on' : 'off');
+
+        return $pii && $mode === 'block' && $output
+            ? [self::OK, 'Security', $details]
+            : [self::WARN, 'Security', $details];
+    }
+
+    /**
+     * Indirect prompt injection: indexed help pages and product texts that
+     * look like instructions to the model.
+     *
+     * @return array{string, string, string}
+     */
+    private function checkIndexInjections(): array
+    {
+        $detector = app(InjectionDetector::class);
+        $flagged = [];
+
+        try {
+            foreach (Chunk::query()->select(['id', 'title', 'content'])->lazyById(200) as $chunk) {
+                if ($detector->inspect($chunk->title."\n".$chunk->content)->level !== InjectionVerdict::NONE) {
+                    $flagged[] = $chunk->title;
+                }
+            }
+        } catch (Throwable) {
+            return [self::WARN, 'Index injection scan', 'skipped: index not available'];
+        }
+
+        if ($flagged === []) {
+            return [self::OK, 'Index injection scan', 'no instruction-like texts'];
+        }
+
+        $examples = implode(', ', array_slice(array_unique($flagged), 0, 5));
+
+        return [self::WARN, 'Index injection scan', count($flagged)." chunk(s) look like instructions: {$examples}"];
     }
 }

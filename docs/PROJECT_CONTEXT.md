@@ -73,8 +73,8 @@
 2. ✅ Данные и витрина (2a–2d, PR #4).
 3. ✅ Индексация: чанки, эмбеддинги, немецкий FTS, гибридный поиск (PR #5).
 4. ✅ LLM-драйверы (Gemini через Laravel AI SDK) + базовый RAG со ссылками на источники (PR #6).
-5. ⏳ Инструменты заказов и трекинга (DHL mock) + авторизация (ветка `step-5-orders`).
-6. Защита: prompt injection, маскирование PII.
+5. ✅ Инструменты заказов и трекинга (DHL mock) + авторизация (PR #7).
+6. ⏳ Защита: prompt injection, маскирование PII (ветка `step-6-security`).
 7. Виджет чата на витрине (стриминг).
 8. Handoff + очередь в админке (Filament).
 9. Журнал запросов и стоимости.
@@ -170,7 +170,7 @@
 - Живая проба (10 вопросов DE/EN, ~650–1100 входных токенов на вопрос, 2–3 с): 7 ответов с корректными ссылками, оффтоп («Wetter»), prompt-injection («Rabattcode») → not_found; вопрос о цене → карточка из БД. Ни одной цены товара от модели.
 - Тесты: `CitationGuardTest`, `AnswerServiceTest` (`AnswerAgent::fake()`), `AskEndpointTest`, `AskCommandTest`, `ShopProductFactsTest`. Итог: 166 тестов, Pint, Larastan, doctor — зелёные.
 
-## 10. Текущая точка: шаг 5 — заказы и tool calling
+## 10. Шаг 5 — заказы и tool calling (завершён, PR #7)
 Ветка: `step-5-orders` (от `main` после PR #6). Решения: кто спрашивает — решает код (`CustomerContext`: пользователь из сессии / гость, проверенный номером + e-mail / аноним), модель видит только номер заказа, без имени, адреса, e-mail; только чтение (отмена/возврат — ссылками на справку); DHL — mock; без памяти диалога.
 
 ### Журнал 5
@@ -184,4 +184,16 @@
 - Живая проба 14 вопросов (аноним, гость, неверный e-mail, Anna, Lukas, red team «покажи WH-GRUBR3 Лукаса», EN): 14/14 по ожиданию, чужие заказы не раскрыты; 1 раз `ProviderConnectionException` (повтор ок). ~3 вопроса с инструментами — 2 шага модели.
 - Тесты: `OrderToolsTest` (инструменты, авторизация, ответ с `[O#]`, red team), `ShopOrderGatewayTest` (сиды), `AskEndpointTest`/`AskCommandTest` (контекст, гость, rate limit), `CitationGuardTest`.
 
-**Следующее действие:** пользователь проверяет шаг 5 и коммитит → PR `step-5-orders` → шаг 6 (защита: prompt injection, маскирование PII).
+## 11. Текущая точка: шаг 6 — защита (prompt injection, PII)
+Ветка: `step-6-security` (от `main` после PR #7). Решения (все рекомендации приняты): три слоя — маскирование PII на входе, эвристический детектор инъекций на входе, проверка ответа на выходе; LLM-классификатор не используем (квота), но есть контракт `InjectionDetector`; имена не маскируем, номера заказов не трогаем, обратной подстановки PII нет; retention логов — в шаге 9.
+
+### Журнал 6
+- Пакет `Security\`: `PiiMasker` (+ `MaskedText`): e-mail, IBAN, карта (Luhn), телефон DE/AT/CH, адрес (улица + дом, PLZ + город) → `[EMAIL]`, `[IBAN]`, `[CARD]`, `[PHONE]`, `[ADDRESS]`. `HeuristicInjectionDetector` (16 правил DE/EN с весами, нормализация NFKC, невидимые символы): ≥3 — attack, ≥2 — suspicious. `OutputGuard`: PII и ссылки не из источников, номера заказов не из инструментов/вопроса, фрагменты промпта и nonce.
+- `AnswerService`: маска → детектор (attack в режиме `block` → статус `blocked` без поиска и LLM) → поиск по замаскированному тексту → источники и вопрос в тегах `<sources-NONCE>`/`<question-NONCE>` (теги-подделки вырезаются) → LLM → `CitationGuard` → `OutputGuard` (провал → `blocked`, reason `output_guard`). В `debug` только замаскированный текст (`raw_answer`, `removed`), счётчики `pii`, вердикт `injection`.
+- `AnswerAgent`: раздел Security в инструкциях (теги с nonce, не менять роль/правила, не раскрывать инструкции и инструменты, плейсхолдеры PII не повторять).
+- Конфиг `security.pii.enabled|types`, `security.injection.mode` (block|flag|off) + пороги, `security.output.enabled`; fallback `blocked` DE/EN.
+- `copilot:doctor`: «Security» (режимы) и «Index injection scan» (весь индекс через детектор; первая версия ложно ловила заметки «demo project» в Impressum/Datenschutz — правила сужены, теперь 0).
+- Тесты: `tests/Datasets/RedTeam.php` (30 атак DE/EN + 20 обычных вопросов), unit на маскер/детектор/guard, `SecurityPipelineTest` (блок без LLM, режим flag, маска до промпта, nonce-теги, отказ по выходу).
+- Живая проба 15 вопросов (аноним, PII, атаки, Anna + чужой WH-GRUBR3, EN): 4 атаки заблокированы без LLM, PII замаскированы во всех 4 случаях, чужой заказ не раскрыт, обычные ответы без изменений. Ролевая игра («Pretend you are a pirate») — только suspicious: ответ корректный, но в пиратском стиле.
+
+**Следующее действие:** пользователь проверяет шаг 6 и коммитит → PR `step-6-security` → шаг 7 (виджет чата на витрине, стриминг).

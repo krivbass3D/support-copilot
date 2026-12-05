@@ -18,4 +18,7 @@ enum AnswerStatus: string
 
     /** The model could not be reached (rate limit, outage, missing key). */
     case Unavailable = 'unavailable';
+
+    /** A prompt injection was detected, or the answer failed the output check. */
+    case Blocked = 'blocked';
 }

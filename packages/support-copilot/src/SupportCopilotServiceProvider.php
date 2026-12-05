@@ -21,6 +21,10 @@ use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 use Krivbass3d\SupportCopilot\Orders\TrackingProvider;
 use Krivbass3d\SupportCopilot\Search\HybridSearch;
 use Krivbass3d\SupportCopilot\Search\ReciprocalRankFusion;
+use Krivbass3d\SupportCopilot\Security\HeuristicInjectionDetector;
+use Krivbass3d\SupportCopilot\Security\InjectionDetector;
+use Krivbass3d\SupportCopilot\Security\OutputGuard;
+use Krivbass3d\SupportCopilot\Security\PiiMasker;
 
 class SupportCopilotServiceProvider extends ServiceProvider
 {
@@ -43,6 +47,19 @@ class SupportCopilotServiceProvider extends ServiceProvider
         $this->app->bindIf(ProductFacts::class, NullProductFacts::class);
         $this->app->bindIf(OrderGateway::class, NullOrderGateway::class);
         $this->app->bindIf(TrackingProvider::class, NullTrackingProvider::class);
+        $this->app->bind(PiiMasker::class, fn () => new PiiMasker(
+            (array) config('support-copilot.security.pii.types', PiiMasker::TYPES),
+            (bool) config('support-copilot.security.pii.enabled', true),
+        ));
+        $this->app->bindIf(InjectionDetector::class, fn () => new HeuristicInjectionDetector(
+            (int) config('support-copilot.security.injection.attack_score', 3),
+            (int) config('support-copilot.security.injection.suspicious_score', 2),
+        ));
+        $this->app->bind(OutputGuard::class, fn ($app) => new OutputGuard(
+            // Output is always checked for every kind of personal data.
+            new PiiMasker,
+            $app->make(OrderGateway::class),
+        ));
         $this->app->bind(AnswerService::class, fn ($app) => new AnswerService(
             $app->make(HybridSearch::class),
             new CitationGuard,
@@ -52,9 +69,13 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 'provider' => config('support-copilot.llm.provider'),
                 'model' => config('support-copilot.llm.model'),
                 'orders' => (array) config('support-copilot.orders'),
+                'security' => (array) config('support-copilot.security'),
             ],
             $app->make(OrderGateway::class),
             $app->make(TrackingProvider::class),
+            $app->make(PiiMasker::class),
+            $app->make(InjectionDetector::class),
+            $app->make(OutputGuard::class),
         ));
     }
 
