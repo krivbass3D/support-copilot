@@ -62,6 +62,25 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/app -w /app composer:2 insta
 | http://localhost/support-copilot/health | Package health check |
 | http://localhost:8025 | Mailpit |
 
+## Knowledge index and search
+
+Help pages (one chunk per section, cited with its anchor) and products (stable facts only; price and stock are read live) are indexed into `support_copilot_chunks`. Search is hybrid and limited to the question's language:
+
+- **vector**: Gemini embeddings (`gemini-embedding-001`, 768 dimensions) via the [Laravel AI SDK](https://laravel.com/docs/ai-sdk), cosine distance with an HNSW index;
+- **full-text**: PostgreSQL `german` / `english` configurations, terms OR-ed and ranked with `ts_rank_cd`;
+- **trigram**: `pg_trgm` word similarity on titles and keywords, which catches German compounds (*Ersatzteil* → *Ersatzteilservice*) and typos;
+- the three ranked lists are merged with Reciprocal Rank Fusion (k = 60).
+
+Without `GEMINI_API_KEY` everything works on the keyword signals; chunks indexed without a key are embedded on the next run.
+
+```bash
+./vendor/bin/sail artisan copilot:index                 # incremental: only changed chunks are re-embedded
+./vendor/bin/sail artisan copilot:index --fresh         # rebuild
+./vendor/bin/sail artisan copilot:search "Wie lange dauert der Versand nach Österreich?" --locale=de
+```
+
+`demo:reset` updates the index as well. A retrieval mini-eval (`database/data/eval/retrieval.json`) runs in the test suite.
+
 ## Development
 
 ```bash

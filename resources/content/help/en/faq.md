@@ -54,7 +54,7 @@ With partial deliveries, each parcel gets its own tracking number. This happens 
 
 ### How do I create a customer account? {#konto-anlegen}
 
-Click "Register" and enter your name, email address and a password. Orders you previously placed as a guest with the same email address are not transferred automatically.
+Registration is not available in the demo shop. To try it out, sign in with one of the demo accounts listed on the login page. Without an account, you can check the status of a guest order with the order number and email address on the order status page.
 
 ### I forgot my password. {#passwort-vergessen}
 

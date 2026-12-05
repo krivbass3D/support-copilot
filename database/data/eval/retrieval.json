@@ -1,0 +1,30 @@
+{
+    "description": "Retrieval mini-eval: customer questions with the help section or product page that must be among the top results. Any of the expected URLs counts as a hit. Basis for the full eval set in step 10.",
+    "k": 5,
+    "questions": [
+        { "locale": "de", "question": "Wie lange dauert die Lieferung nach Österreich?", "expected": ["/de/hilfe/versand#lieferzeiten"] },
+        { "locale": "de", "question": "Was kostet der Versand in die Schweiz und fällt Zoll an?", "expected": ["/de/hilfe/versand#schweiz", "/de/hilfe/versand#versandkosten"] },
+        { "locale": "de", "question": "Kann ich mein Paket an eine Packstation schicken lassen?", "expected": ["/de/hilfe/versand#packstation"] },
+        { "locale": "de", "question": "Mein Paket ist seit einer Woche nicht angekommen", "expected": ["/de/hilfe/faq#paket-verspaetet", "/de/hilfe/versand#paket-verloren"] },
+        { "locale": "de", "question": "Wer trägt die Kosten für die Rücksendung?", "expected": ["/de/hilfe/rueckgabe#ruecksendekosten"] },
+        { "locale": "de", "question": "Ich möchte vom Kauf zurücktreten, gibt es ein Formular?", "expected": ["/de/hilfe/rueckgabe#widerrufsformular", "/de/hilfe/rueckgabe#widerrufsrecht"] },
+        { "locale": "de", "question": "Kann ich auf Rechnung bezahlen?", "expected": ["/de/hilfe/zahlung#rechnung"] },
+        { "locale": "de", "question": "In meinem Spiel fehlt eine Spielfigur", "expected": ["/de/hilfe/garantie#fehlende-teile", "/de/hilfe/garantie#ersatzteilservice"] },
+        { "locale": "de", "question": "Bekomme ich Ersatzteile für ein älteres Spiel?", "expected": ["/de/hilfe/garantie#ersatzteilservice"] },
+        { "locale": "de", "question": "Wie storniere ich meine Bestellung?", "expected": ["/de/hilfe/faq#stornieren"] },
+        { "locale": "de", "question": "Wie lege ich ein Kundenkonto an?", "expected": ["/de/hilfe/faq#konto-anlegen"] },
+        { "locale": "de", "question": "Gibt es Mühlenbaumeister auch auf Englisch?", "expected": ["/de/produkt/muehlenbaumeister"] },
+        { "locale": "de", "question": "Was ist der Unterschied zwischen Standard- und Deluxe-Edition?", "expected": ["/de/hilfe/spieleberatung#editionen"] },
+        { "locale": "de", "question": "Was passiert mit meinen Daten im Chat?", "expected": ["/de/hilfe/datenschutz#chat-assistent", "/de/hilfe/faq#chat-assistent"] },
+        { "locale": "en", "question": "How long does delivery to Germany take?", "expected": ["/en/help/shipping#lieferzeiten"] },
+        { "locale": "en", "question": "Is there free shipping?", "expected": ["/en/help/shipping#versandkosten"] },
+        { "locale": "en", "question": "How do I send an item back?", "expected": ["/en/help/returns#ruecksendung-ablauf"] },
+        { "locale": "en", "question": "When will I get my money back after a return?", "expected": ["/en/help/returns#erstattung"] },
+        { "locale": "en", "question": "Which payment methods do you accept?", "expected": ["/en/help/payment#zahlungsarten"] },
+        { "locale": "en", "question": "My parcel arrived damaged", "expected": ["/en/help/warranty#transportschaden"] },
+        { "locale": "en", "question": "Where can I find my order number?", "expected": ["/en/help/faq#bestellnummer"] },
+        { "locale": "en", "question": "What does the order status dispatched mean?", "expected": ["/en/help/faq#status-bedeutung"] },
+        { "locale": "en", "question": "Can I cancel a pre-order?", "expected": ["/en/help/faq#vorbestellung-stornieren"] },
+        { "locale": "en", "question": "Tell me about the Dragon Hoard game", "expected": ["/en/product/dragon-hoard"] }
+    ]
+}

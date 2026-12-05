@@ -36,7 +36,10 @@
 | Vendor | `krivbass3d/support-copilot`, namespace `Krivbass3d\SupportCopilot\` | выбор пользователя |
 | LLM | Gemini Flash (бесплатный облачный тариф) | для онлайн-демо нужна облачная модель |
 | Embeddings | Gemini API (GPU нет) | |
-| SDK | планируется официальный **Laravel AI SDK (`laravel/ai`)** — Gemini, embeddings, agents, tool calling; проверить при шаге 4 | не писать свой клиент |
+| SDK | официальный **Laravel AI SDK (`laravel/ai` v1.5.0)**, установлен в шаге 3 как зависимость пакета; `config/ai.php` (по умолчанию gemini); таблицы диалогов SDK не созданы (миграции только публикуются) | не писать свой клиент |
+| Индекс | таблица пакета `support_copilot_chunks`: чанк = раздел справки или товар (цена/наличие не индексируются — берутся из БД по `product_id`); `vector(768)` + HNSW cosine, генерируемый `tsvector` (A заголовок, B ключевые слова, C текст) по `ts_config` строки | ссылка-источник = URL с якорем |
+| Поиск | гибрид: вектор (`gemini-embedding-001`, 768, taskType RETRIEVAL_DOCUMENT/QUERY) + FTS `german`/`english` (термы через OR, `ts_rank_cd`) + `pg_trgm` `word_similarity` по ключевым словам (составные слова), слияние RRF k=60, фильтр по локали | немецкие составные слова, работа без ключа |
+| Источники знаний | контракт пакета `KnowledgeSource`; реализации в `app/Shop/Knowledge`; регистрация через config `support-copilot.indexing.sources` или тег контейнера `support-copilot.sources` | пакет не зависит от магазина |
 | Языки | DE (по умолчанию) + EN | |
 | DHL | интерфейс + мок-драйвер; реальный DHL API — опционально | синтетические номера |
 | Проверка владельца заказа | оба варианта: вход в аккаунт и гостевая проверка (**номер заказа + e-mail**, rate limit, непоследовательные номера) | e-mail сложнее угадать, чем PLZ |
@@ -67,8 +70,8 @@
 
 ## 5. Дорожная карта
 1. ✅ Каркас: Docker/Sail, Laravel 12, Postgres + pgvector, Lunar, пакет, инструменты, CI.
-2. ⏳ Данные и витрина (разбито на 2a–2d, см. ниже).
-3. Индексация: чанки, эмбеддинги, немецкий FTS, гибридный поиск.
+2. ✅ Данные и витрина (2a–2d, PR #4).
+3. ⏳ Индексация: чанки, эмбеддинги, немецкий FTS, гибридный поиск (ветка `step-3-indexing`).
 4. LLM-драйверы (Gemini через Laravel AI SDK) + базовый RAG со ссылками на источники.
 5. Инструменты заказов и трекинга (DHL mock) + авторизация.
 6. Защита: prompt injection, маскирование PII.
@@ -89,8 +92,8 @@
 - **1.9** `.github/workflows/ci.yml` (jobs `lint`, `analyse`, `test` с сервисом pgvector), `.github/dependabot.yml` (composer + actions, группы), бейджи в README. CI зелёный. Ruleset для `main` и Dependabot alerts — включает пользователь.
 - Итог проверок: doctor ✅ (Gemini ⚠️), 7 тестов, Pint, Larastan — зелёные.
 
-## 7. Текущая точка: шаг 2 — данные и витрина
-Ветка: `step-2-data` (изменения в `main` через PR).
+## 7. Шаг 2 — данные и витрина (завершён, PR #4)
+Ветка: `step-2-data` (влита в `main`).
 
 Предлагаемая разбивка:
 - **2a** — настройки Lunar (de default + en, EUR, НДС 19 %/7 %, зона DE/AT/CH) + каталог.
@@ -139,6 +142,20 @@
 - Переводы: `lang/de.json` (ключи — английские строки), `lang/de/validation.php`, `lang/de/pagination.php`. `welcome.blade.php` удалён, `ExampleTest` проверяет редирект.
 - Тесты `tests/Feature/Shop/Storefront`: каталог/поиск/товар/SVG/sitemap, справка и Impressum, вход/аккаунт/гостевая проверка. Итог: doctor ✅ (Gemini ⚠️), 95 тестов, Pint, Larastan — зелёные.
 - Livewire пока транзитивно через Lunar; пользователь добавляет `livewire/livewire:^3.8` в `composer.json` сам (файл root).
-- Заметка для шага 3+: FAQ описывает регистрацию, а в демо её нет — при индексации или правке текстов учесть.
+- Заметка для шага 3+: FAQ описывает регистрацию, а в демо её нет — исправлено в шаге 3 (`#konto-anlegen`).
 
-**Следующее действие:** пользователь проверяет 2d и коммитит → шаг 2 завершён (PR `step-2-data` → `main`) → вопросы и план шага 3 (индексация).
+## 8. Текущая точка: шаг 3 — индексация
+Ветка: `step-3-indexing`.
+
+### Журнал 3
+- `laravel/ai` v1.5.0 (требование пакета, `illuminate/database` добавлен явно); `config/ai.php` опубликован, `default` и `default_for_embeddings` = gemini (env `AI_DEFAULT_PROVIDER`, `AI_DEFAULT_EMBEDDINGS_PROVIDER`).
+- Конфиг пакета: `embeddings` (enabled, model `gemini-embedding-001`, 768, пачка 20 текстов с паузой 15 с между пачками, 3 повтора после 429 с паузой 30/60/90 с, task types, кэш эмбеддингов запросов 30 дней). Бесплатный тариф (по форуму): ~100 текстов/мин, 30k токенов/мин, 1000/день, каждый текст в пачке считается запросом; первая версия (пачка 50, паузы 5–15 с) упиралась в лимит. Векторы сохраняются после каждой пачки, повторный `copilot:index` продолжает с места остановки. Полная индексация 242 чанков — ~3 мин, `indexing` (sources, max 1500 символов), `search` (limit 5, candidates 20, rrf_k 60, порог trigram 0.4, ts-конфиги по локали).
+- Миграции пакета: `pg_trgm`; `support_copilot_chunks` (уникально source+key+locale+position). Индекс trigram не создан: `word_similarity` по ~240 строкам без индекса быстрее, чем усложнять запрос под `<%`.
+- Пакет: `Knowledge\{KnowledgeSource, Document, SourceRegistry}`, `Indexing\{Chunker, Indexer, IndexReport}` (инкрементально по `content_hash`, удаление устаревших, доэмбеддинг чанков без вектора или со сменой модели), `Embeddings\{Embedder, LaravelAiEmbedder, NullEmbedder}` (без ключа — NullEmbedder, поиск только по ключевым словам), `Models\Chunk`, `Search\{HybridSearch, ReciprocalRankFusion, SearchResult}`.
+- Команды: `copilot:index {--source=*} {--locale=*} {--fresh} {--dry-run}`, `copilot:search "…" --locale= --limit= --source=*`; doctor: `pg_trgm`, эмбеддинги, размер индекса.
+- Приложение: `App\Shop\Knowledge\HelpKnowledgeSource` (раздел = документ, ключ `page#anchor`, ключевые слова = заголовок раздела + группа, без заголовка страницы — иначе все разделы страницы равны в trigram), `ProductKnowledgeSource` (ключ = базовый SKU, текст: описание + факты DE/EN, metadata `product_id`, `sku`). `demo:reset` запускает `copilot:index`. Регистрация: тег `support-copilot.sources` в `AppServiceProvider::register()` (файл вне плана, согласовано).
+- FAQ `#konto-anlegen` (DE/EN): регистрации в демо нет, вход через демо-аккаунты. **Не исправлено** (тоже не соответствует демо): `#passwort-vergessen`, «Meine Daten» в `#kontodaten-aendern`.
+- Мини-eval `database/data/eval/retrieval.json`: 24 вопроса DE/EN; без ключа recall@5 = 22/24 (тест требует ≥ 0.85; промахи смысловые: «Spielfigur fehlt», «money back»), **с эмбеддингами Gemini — 24/24** (проверено вручную, в CI без ключа).
+- Тесты: `tests/Unit/SupportCopilot` (Chunker, RRF), `tests/Feature/SupportCopilot` (Indexer, HybridSearch, команды), `tests/Feature/Shop/Knowledge` (источники, eval), doctor, demo:reset. Эмбеддинги в тестах — `Embeddings::fake()`, паузы — `Sleep::fake()`. Итог: doctor ✅ (эмбеддинги ✅, 242 чанка с векторами), 138 тестов, Pint, Larastan — зелёные.
+
+**Следующее действие:** пользователь проверяет шаг 3 (при желании с `GEMINI_API_KEY`) и коммитит → PR `step-3-indexing` → `main` → вопросы и план шага 4 (RAG со ссылками на источники).

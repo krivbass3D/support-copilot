@@ -4,12 +4,29 @@ namespace Krivbass3d\SupportCopilot;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Krivbass3d\SupportCopilot\Embeddings\Embedder;
+use Krivbass3d\SupportCopilot\Embeddings\LaravelAiEmbedder;
+use Krivbass3d\SupportCopilot\Embeddings\NullEmbedder;
+use Krivbass3d\SupportCopilot\Indexing\Chunker;
+use Krivbass3d\SupportCopilot\Search\HybridSearch;
+use Krivbass3d\SupportCopilot\Search\ReciprocalRankFusion;
 
 class SupportCopilotServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/support-copilot.php', 'support-copilot');
+
+        // Not singletons: the choice depends on config (API key), which tests change.
+        $this->app->bind(Embedder::class, fn () => self::embedder());
+        $this->app->bind(Chunker::class, fn () => new Chunker((int) config('support-copilot.indexing.max_chunk_chars', 1500)));
+        $this->app->bind(ReciprocalRankFusion::class, fn () => new ReciprocalRankFusion((int) config('support-copilot.search.rrf_k', 60)));
+        $this->app->bind(HybridSearch::class, fn ($app) => new HybridSearch(
+            $app->make(Embedder::class),
+            $app->make(ReciprocalRankFusion::class),
+            (int) config('support-copilot.search.candidates', 20),
+            (float) config('support-copilot.search.trigram_threshold', 0.4),
+        ));
     }
 
     public function boot(): void
@@ -26,11 +43,40 @@ class SupportCopilotServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 Console\DoctorCommand::class,
+                Console\IndexCommand::class,
+                Console\SearchCommand::class,
             ]);
 
             $this->publishes([
                 __DIR__.'/../config/support-copilot.php' => config_path('support-copilot.php'),
             ], 'support-copilot-config');
         }
+    }
+
+    /**
+     * Laravel AI SDK embedder when enabled and the provider has an API key,
+     * otherwise keyword-only search.
+     */
+    public static function embedder(): Embedder
+    {
+        $config = (array) config('support-copilot.embeddings');
+        $provider = (string) ($config['provider'] ?? 'gemini');
+
+        if (! ($config['enabled'] ?? true) || blank(config("ai.providers.{$provider}.key"))) {
+            return new NullEmbedder;
+        }
+
+        return new LaravelAiEmbedder(
+            provider: $provider,
+            modelName: (string) ($config['model'] ?? 'gemini-embedding-001'),
+            dimensions: (int) ($config['dimensions'] ?? 768),
+            batchSize: (int) ($config['batch_size'] ?? 20),
+            maxRetries: (int) ($config['max_retries'] ?? 3),
+            retryDelayMs: (int) ($config['retry_delay_ms'] ?? 30000),
+            documentOptions: (array) ($config['document_options'] ?? []),
+            queryOptions: (array) ($config['query_options'] ?? []),
+            queryCacheSeconds: isset($config['query_cache_seconds']) ? (int) $config['query_cache_seconds'] : null,
+            batchDelayMs: (int) ($config['batch_delay_ms'] ?? 15000),
+        );
     }
 }
