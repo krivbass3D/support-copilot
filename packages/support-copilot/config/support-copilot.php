@@ -69,11 +69,36 @@ return [
                 'de' => 'Dazu habe ich in unseren Hilfeseiten leider nichts gefunden. Schreib uns gern eine E-Mail (Kontakt im Impressum), wir helfen dir persönlich weiter.',
                 'en' => 'I could not find anything about this in our help pages. Please send us an e-mail (contact details in the imprint) and we will help you personally.',
             ],
+            'needs_verification' => [
+                'de' => 'Zu deiner Bestellung helfe ich dir gern. Melde dich dafür an oder gib deine Bestellnummer (WH-XXXXXX) zusammen mit der E-Mail-Adresse aus deiner Bestellbestätigung an.',
+                'en' => 'I am happy to help with your order. Please sign in, or give your order number (WH-XXXXXX) together with the e-mail address from your order confirmation.',
+            ],
+            'order_not_found' => [
+                'de' => 'Zu dieser Bestellnummer und E-Mail-Adresse habe ich keine Bestellung gefunden. Bitte prüf beide Angaben in deiner Bestellbestätigung.',
+                'en' => 'I could not find an order with this order number and e-mail address. Please check both in your order confirmation.',
+            ],
             'unavailable' => [
                 'de' => 'Der Assistent ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal oder schreib uns eine E-Mail (Kontakt im Impressum).',
                 'en' => 'The assistant is not available right now. Please try again in a moment or send us an e-mail (contact details in the imprint).',
             ],
         ],
+    ],
+
+    /*
+    | Order tools (tool calling). The host app binds OrderGateway and
+    | TrackingProvider; who may see which order is decided in code from the
+    | customer context (signed-in user, or guest with order number + e-mail),
+    | never by the model.
+    */
+    'orders' => [
+        'max_tool_calls' => 6,
+        // Steps in which the model may call tools; after that it must answer.
+        'tool_rounds' => 2,
+        'recent_limit' => 5,
+        'guest_attempts_per_minute' => (int) env('SUPPORT_COPILOT_GUEST_ATTEMPTS', 5),
+        // Without sources and without a customer context, questions matching
+        // this ask the customer to verify instead of answering "not found".
+        'question_pattern' => '/bestellung|paket|sendung|lieferstatus|tracking|\border\b|parcel|package|shipment/iu',
     ],
 
     /*

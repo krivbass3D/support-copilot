@@ -5,6 +5,7 @@ use Krivbass3d\SupportCopilot\Answering\AnswerService;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Answering\Citation;
 use Krivbass3d\SupportCopilot\Answering\ProductFact;
+use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 
 beforeEach(function () {
     $service = Mockery::mock(AnswerService::class);
@@ -34,5 +35,22 @@ it('prints JSON', function () {
 
 it('rejects an unsupported locale', function () {
     $this->artisan('copilot:ask', ['question' => 'Familienspiel?', '--locale' => 'fr'])
+        ->assertExitCode(2);
+});
+
+it('asks as a guest only after the order check and needs both options', function () {
+    $gateway = Mockery::mock(OrderGateway::class);
+    $gateway->allows('verifyGuest')->andReturnNull();
+    app()->instance(OrderGateway::class, $gateway);
+    app(AnswerService::class)->allows('verificationFailed')->andReturn(new Answer(AnswerStatus::OrderNotFound, 'Keine Bestellung gefunden.', 'de'));
+
+    $this->artisan('copilot:ask', ['question' => 'Wo ist mein Paket?', '--order' => 'WH-AAAAAA', '--email' => 'x@example.test'])
+        ->expectsOutputToContain('order_not_found')
+        ->assertSuccessful();
+
+    $this->artisan('copilot:ask', ['question' => 'Wo ist mein Paket?', '--order' => 'WH-AAAAAA'])
+        ->assertExitCode(2);
+
+    $this->artisan('copilot:ask', ['question' => 'Wo ist mein Paket?', '--user' => 'nobody@example.test'])
         ->assertExitCode(2);
 });

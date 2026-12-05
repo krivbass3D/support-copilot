@@ -165,7 +165,10 @@ final class OrderDetails
     }
 
     /**
-     * @return list<array{carrier: string, tracking_number: string, status: string, shipped_at: Carbon|null, delivered_at: Carbon|null, items: list<string>}>
+     * `status` is the translated label, `status_code` the stored value; `scenario`
+     * and `meta` are for the tracking mock only.
+     *
+     * @return list<array{carrier: string, tracking_number: string, status: string, status_code: string, scenario: string, direction: string, meta: array<string, mixed>, shipped_at: Carbon|null, delivered_at: Carbon|null, items: list<string>}>
      */
     public function shipments(): array
     {
@@ -174,11 +177,16 @@ final class OrderDetails
         return Shipment::query()
             ->where('order_id', $this->order->getKey())
             ->orderBy('shipped_at')
+            ->orderBy('id')
             ->get()
             ->map(fn (Shipment $shipment) => [
                 'carrier' => strtoupper($shipment->carrier),
                 'tracking_number' => $shipment->tracking_number,
                 'status' => __(self::SHIPMENT_STATUSES[$shipment->status] ?? $shipment->status),
+                'status_code' => $shipment->status,
+                'scenario' => $shipment->scenario,
+                'direction' => (string) ($shipment->meta['direction'] ?? 'outbound'),
+                'meta' => $shipment->meta !== null ? $shipment->meta->getArrayCopy() : [],
                 'shipped_at' => $shipment->shipped_at,
                 'delivered_at' => $shipment->delivered_at,
                 'items' => $this->shipmentItems($shipment, $names),

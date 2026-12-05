@@ -67,3 +67,21 @@ it('does not split sentences at abbreviations and ordinal numbers', function (st
     'Die Ware kommt am 3. Werktag an [1].',
     'Versand inkl. Verpackung kostet 4,95 € [1].',
 ]);
+
+it('accepts order tool markers, hides them and reports the cited facts', function () {
+    $result = (new CitationGuard)->check(
+        'Deine Bestellung WH-DE4AY8 ist unterwegs [O1]. Laut DHL gibt es eine Verzögerung [O2][3]. Sie ist verloren [O9].',
+        guardSources(),
+        [1 => ['WH-DE4AY8'], 2 => ['WH-DE4AY8']],
+    );
+
+    expect($result->text)->toBe('Deine Bestellung WH-DE4AY8 ist unterwegs. Laut DHL gibt es eine Verzögerung [1].')
+        ->and($result->facts)->toBe([1, 2])
+        ->and($result->removed)->toBe([['sentence' => 'Sie ist verloren [O9].', 'reason' => CitationGuard::NO_CITATION]]);
+});
+
+it('does not treat an order number before the full stop as an abbreviation', function () {
+    $result = (new CitationGuard)->check('Das betrifft WH-DE4AY8. Der Versand kostet 4,95 € [1].', guardSources());
+
+    expect($result->text)->toBe('Der Versand kostet 4,95 € [1].');
+});
