@@ -1,5 +1,8 @@
 # State
 
-- **Current step:** 3 — indexing, implemented on branch `step-3-indexing`, waiting for user review and commit.
-- **Done:** step 1 (skeleton), step 2 (data + storefront, PR #4); step 3: laravel/ai v1.5.0, `support_copilot_chunks` (pgvector 768 + German/English FTS), hybrid search (vector + FTS + pg_trgm, RRF), `copilot:index` / `copilot:search`, help + product sources (242 chunks, all embedded with Gemini), free-tier pacing (20 texts / 15 s, retries 30/60/90 s, progress saved per batch); retrieval mini-eval recall@5 24/24 with embeddings (22/24 keyword-only); doctor, 138 tests, Pint, Larastan green.
-- **Next:** user review → commit + PR `step-3-indexing` → step 4 (Gemini RAG with source links).
+- **Current step:** 4 — Gemini RAG with source links, implemented on branch `step-4-rag`, waiting for user review and commit.
+- **Done:** steps 1–3 (skeleton; data + storefront PR #4; indexing + hybrid search PR #5).
+- **Step 4:** `AnswerService` (hybrid search → relevance gate: keyword hit or cosine ≥ 0.6 → numbered sources → `gemini-3.1-flash-lite` structured output → `CitationGuard` drops uncited sentences and product price/stock claims → live `ProductFacts` from Lunar). Named product + price question → DB product card. `copilot:ask`, `POST /support-copilot/ask` (stateless, rate limited). Live check 10 questions: 7 answered with valid links, off-topic/injection → not_found, no model prices.
+- **Checks:** doctor, 166 tests, Pint, Larastan green.
+- **Open:** full `composer test` takes ~270 s, close to Composer's 300 s process timeout (run `sail artisan test` or raise `process-timeout`); FAQ `#passwort-vergessen` still not demo-accurate.
+- **Next:** user review → commit + PR `step-4-rag` → step 5 (orders, tool calling).

@@ -6,9 +6,11 @@ use App\Shop\Catalog\CatalogQuery;
 use App\Shop\Help\HelpRepository;
 use App\Shop\Knowledge\HelpKnowledgeSource;
 use App\Shop\Knowledge\ProductKnowledgeSource;
+use App\Shop\Knowledge\ShopProductFacts;
 use App\Shop\Support\LocalizedUrl;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Krivbass3d\SupportCopilot\Answering\ProductFacts;
 use Krivbass3d\SupportCopilot\Knowledge\SourceRegistry;
 use Lunar\Admin\Support\Facades\LunarPanel;
 
@@ -26,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Knowledge sources for the Support-Copilot retrieval index.
         $this->app->tag([HelpKnowledgeSource::class, ProductKnowledgeSource::class], SourceRegistry::TAG);
+
+        // Live prices and availability for the assistant's answers.
+        $this->app->bind(ProductFacts::class, ShopProductFacts::class);
     }
 
     /**

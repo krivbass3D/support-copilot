@@ -57,8 +57,10 @@ class HybridSearch
             return [];
         }
 
+        $similarities = $this->vectorSimilarities($query, $locale, $sources);
+
         $rankings = array_filter([
-            self::VECTOR => $this->vectorRanking($query, $locale, $sources),
+            self::VECTOR => array_keys($similarities),
             self::FULLTEXT => $this->fulltextRanking($query, $locale, $sources),
             self::TRIGRAM => $this->trigramRanking($query, $locale, $sources),
         ]);
@@ -75,7 +77,7 @@ class HybridSearch
         foreach ($fused as $id => $hit) {
             $chunk = $chunks->get($id);
             if ($chunk instanceof Chunk) {
-                $results[] = new SearchResult($chunk, $hit['score'], $hit['ranks']);
+                $results[] = new SearchResult($chunk, $hit['score'], $hit['ranks'], $similarities[$id] ?? null);
             }
         }
 
@@ -96,10 +98,12 @@ class HybridSearch
     }
 
     /**
+     * Nearest chunks by cosine distance.
+     *
      * @param  list<string>|null  $sources
-     * @return list<int>
+     * @return array<int, float> chunk id => cosine similarity, best first
      */
-    private function vectorRanking(string $query, string $locale, ?array $sources): array
+    private function vectorSimilarities(string $query, string $locale, ?array $sources): array
     {
         if (! $this->embedder->enabled()) {
             return [];
@@ -111,12 +115,15 @@ class HybridSearch
             return [];
         }
 
+        $literal = Chunk::vectorLiteral($vector);
+
         return $this->base($locale, $sources)
             ->whereNotNull('embedding')
-            ->orderByRaw('embedding <=> ?::vector', [Chunk::vectorLiteral($vector)])
+            ->selectRaw('id, 1 - (embedding <=> ?::vector) as similarity', [$literal])
+            ->orderByRaw('embedding <=> ?::vector', [$literal])
             ->limit($this->candidates)
-            ->pluck('id')
-            ->map(fn ($id) => (int) $id)
+            ->get()
+            ->mapWithKeys(fn (object $row) => [(int) $row->id => (float) $row->similarity])
             ->all();
     }
 
