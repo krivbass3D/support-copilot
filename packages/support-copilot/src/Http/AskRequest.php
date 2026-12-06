@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * {question, locale?, order?, email?} for the JSON and the streaming endpoint.
+ * {question, locale?, order?, email?, conversation?} for the JSON and the streaming endpoint.
  */
 class AskRequest extends FormRequest
 {
@@ -20,12 +20,20 @@ class AskRequest extends FormRequest
             'locale' => ['nullable', 'string', Rule::in($this->locales())],
             'order' => ['nullable', 'string', 'max:20', 'required_with:email'],
             'email' => ['nullable', 'string', 'email', 'max:255', 'required_with:order'],
+            'conversation' => ['nullable', 'string', 'alpha_num', 'max:64'],
         ];
     }
 
     public function question(): string
     {
         return (string) $this->validated('question');
+    }
+
+    public function conversationToken(): ?string
+    {
+        $token = $this->validated('conversation');
+
+        return is_string($token) && $token !== '' ? $token : null;
     }
 
     public function answerLocale(): string

@@ -38,6 +38,20 @@ return [
     'product' => [
         'details' => 'View product',
     ],
+    'handoff' => [
+        'open' => 'Talk to a person',
+        'suggest' => 'Talk to a person?',
+        'title' => 'Ask for personal help',
+        'intro' => 'A team member reads this chat and replies by e-mail and here in the chat, usually within one business day.',
+        'email' => 'Your e-mail address',
+        'note' => 'What is it about? (optional)',
+        'note_required' => 'What is it about?',
+        'submit' => 'Send request',
+        'cancel' => 'Cancel',
+        'done' => 'Thank you! Your request has reached our team. We will reply by e-mail and here in the chat.',
+        'operator' => 'Team',
+        'error' => 'Please enter a valid e-mail address and briefly describe your request if you have not asked anything yet.',
+    ],
     'error' => [
         'network' => 'The connection failed. Please try again.',
         'rate_limit' => 'Too many requests. Please wait a moment and try again.',

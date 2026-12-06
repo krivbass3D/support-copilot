@@ -10,9 +10,11 @@ use App\Shop\Knowledge\ShopProductFacts;
 use App\Shop\Orders\DemoDhlTracking;
 use App\Shop\Orders\ShopOrderGateway;
 use App\Shop\Support\LocalizedUrl;
+use Filament\Panel;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Krivbass3d\SupportCopilot\Answering\ProductFacts;
+use Krivbass3d\SupportCopilot\Filament\SupportCopilotPlugin;
 use Krivbass3d\SupportCopilot\Knowledge\SourceRegistry;
 use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 use Krivbass3d\SupportCopilot\Orders\TrackingProvider;
@@ -25,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        LunarPanel::register();
+        // The Support-Copilot handoff queue lives in the Lunar admin panel.
+        LunarPanel::panel(fn (Panel $panel) => $panel->plugin(SupportCopilotPlugin::make()))->register();
 
         // Parsed Markdown is cached inside the repository for the request.
         $this->app->singleton(HelpRepository::class, fn () => HelpRepository::fromConfig());

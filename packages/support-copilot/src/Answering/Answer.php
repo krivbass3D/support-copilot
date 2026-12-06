@@ -15,6 +15,7 @@ final readonly class Answer
      * @param  list<ProductFact>  $products
      * @param  array<string, mixed>  $debug  removed sentences, retrieval ranks, tool calls, model, timing
      * @param  list<OrderSummary>  $orders  orders the text is based on (order tool results)
+     * @param  bool  $handoffSuggested  the widget offers to contact a human operator
      */
     public function __construct(
         public AnswerStatus $status,
@@ -24,6 +25,7 @@ final readonly class Answer
         public array $products = [],
         public array $debug = [],
         public array $orders = [],
+        public bool $handoffSuggested = false,
     ) {}
 
     public function answered(): bool
@@ -43,6 +45,7 @@ final readonly class Answer
             'citations' => array_map(fn (Citation $citation) => $citation->toArray(), $this->citations),
             'products' => array_map(fn (ProductFact $product) => $product->toArray(), $this->products),
             'orders' => array_map(fn (OrderSummary $order) => $order->toArray(), $this->orders),
+            'handoff_suggested' => $this->handoffSuggested,
         ];
 
         if ($withDebug) {

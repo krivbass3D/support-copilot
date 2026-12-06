@@ -75,9 +75,9 @@
 4. ✅ LLM-драйверы (Gemini через Laravel AI SDK) + базовый RAG со ссылками на источники (PR #6).
 5. ✅ Инструменты заказов и трекинга (DHL mock) + авторизация (PR #7).
 6. ✅ Защита: prompt injection, маскирование PII (PR #8).
-7. ⏳ Виджет чата на витрине (стриминг) (ветка `step-7-widget`).
-8. Handoff + очередь в админке (Filament).
-9. Журнал запросов и стоимости.
+7. ✅ Виджет чата на витрине (стриминг) (PR #9).
+8. Handoff + очередь в админке (Filament) + многоходовой контекст (уточняющие вопросы: история диалога на сервере → LLM).
+9. Журнал запросов и стоимости + дневной бюджет-лимит для демо (сейчас только заглушка `limits.daily_budget_eur`) + retention/автоочистка логов и диалогов.
 10. Eval-набор + страница метрик + eval в CI.
 11. Деплой: Cloud Run + Neon.
 12. README, схема архитектуры, страница DSGVO.
@@ -196,7 +196,7 @@
 - Тесты: `tests/Datasets/RedTeam.php` (30 атак DE/EN + 20 обычных вопросов), unit на маскер/детектор/guard, `SecurityPipelineTest` (блок без LLM, режим flag, маска до промпта, nonce-теги, отказ по выходу).
 - Живая проба 15 вопросов (аноним, PII, атаки, Anna + чужой WH-GRUBR3, EN): 4 атаки заблокированы без LLM, PII замаскированы во всех 4 случаях, чужой заказ не раскрыт, обычные ответы без изменений. Ролевая игра («Pretend you are a pirate») — только suspicious: ответ корректный, но в пиратском стиле.
 
-## 12. Текущая точка: шаг 7 — виджет чата (стриминг)
+## 12. Шаг 7 — виджет чата (завершён, PR #9)
 Ветка: `step-7-widget` (от `main` после PR #8). Решения (рекомендации приняты): ответ сначала целиком проходит CitationGuard/OutputGuard, потом по SSE идут реальные этапы и уже проверенный текст кусками (непроверенный текст в браузер не попадает); виджет — vanilla JS в Shadow DOM внутри пакета, без сборки и Livewire; история только в `sessionStorage`, в LLM уходит только текущий вопрос (многоходовой контекст — отдельно); гость проверяет заказ мини-формой «номер + e-mail» (данные только в памяти страницы).
 
 ### Журнал 7
@@ -208,4 +208,18 @@
 - Тесты: `AskStreamEndpointTest` (порядок событий, текст = done, валидация, общий лимит, гость/вход, провал проверки, error), `ChatWidgetTest` (конфиг DE/EN, выключение, 304), этапы в `AnswerServiceTest`. Итого 316.
 - Живая проба: 13 вопросов через стрим (DE/EN, атаки, PII, заказ без проверки, вне темы) — все статусы ожидаемые, ответ 0,4–2,4 с; в браузере проверены стрим, восстановление истории, гостевая проверка WH-DE4AY8 с карточкой заказа.
 
-**Следующее действие:** пользователь проверяет шаг 7 и коммитит → PR `step-7-widget` → шаг 8 (handoff + очередь в Filament).
+
+## 13. Текущая точка: шаг 8 — handoff + очередь в Filament + уточняющие вопросы
+Ветка: `step-8-handoff` (от `main` после PR #9). Решения (все 6 рекомендаций приняты): свои таблицы диалогов и сообщений, текст клиента с маскированными PII, у виджета только случайный токен (в БД — SHA-256), история читается на сервере; в LLM последние 3 пары вопрос-ответ, короткое уточнение (≤ 8 слов) ищется вместе с прошлым вопросом; кнопка «Mit Mitarbeiter sprechen» всегда + подсказка при `not_found`/`unavailable`/низком скоре (только вектор < 0,7), без самооценки модели; ответ оператора — письмом (Mailpit) и в виджете; плагин Filament в панели Lunar; `retention_days`=30, автоочистка — в шаге 9. Дневной бюджет-лимит перенесён в шаг 9 (нужен учёт токенов и стоимости).
+
+### Журнал 8
+- Миграция `support_copilot_conversations` (token_hash, locale, тип клиента, user_id, order_reference, handoff_status/reason/note, `contact_email` — cast `encrypted`, assignee, resolved_at) и `support_copilot_messages` (role user/assistant/operator, content, status, author_name, meta jsonb). Модели `Conversation`, `Message`; enum `HandoffStatus`, `MessageRole`.
+- `Conversations\ConversationStore`: find (владелец + срок хранения), open, history (`Turn`: вопрос, ответ без маркеров `[n]`/`[O#]`, URL процитированных источников; заблокированные пары пропускаются), record, requestHandoff, reply, assign, resolve, reopen, operatorReplies. `Conversations\Chat` — один ход для обоих Ask-контроллеров.
+- `AnswerService::ask(..., array $history)`: блок `<history-nonce>` в промпте (агенту объяснено: только для понимания уточнения, не источник), поиск уточнения вместе с прошлым вопросом, источники прошлого ответа переносятся в начало (`carried_sources`, сигнал `history`), OutputGuard разрешает номера заказов из прошлых вопросов клиента. `Answer::$handoffSuggested` → `handoff_suggested` в JSON.
+- Эндпоинты: `/ask` и `/ask/stream` принимают и возвращают `conversation`; `POST /handoff` (e-mail обязателен гостю, у вошедшего берётся из аккаунта; без вопросов нужна заметка; чужой диалог не продолжается); `POST /conversation` — статус и ответы оператора (токен в теле, отдельный лимит 30/мин).
+- `Filament\SupportCopilotPlugin` + `HandoffResource` («Support-Anfragen», группа Support, бейдж открытых, фильтр статуса, poll 30 с): список, просмотр с перепиской (PII маскированы), действия «Übernehmen», «Antworten» (письмо `Mail\OperatorReply` на языке диалога), «Erledigt», «Wieder öffnen». Регистрация: `LunarPanel::panel(fn ($panel) => $panel->plugin(SupportCopilotPlugin::make()))`. В пакете `filament/filament` — в `suggest`.
+- Виджет: кнопка-человечек в шапке, ссылка-подсказка под ответом, форма (e-mail для гостя, заметка), опрос ответов оператора каждые 30 с, пока диалог открыт и handoff активен; «Chat leeren» начинает новый диалог.
+- Тесты: `ConversationTest`, `HandoffTest` (эндпоинты, шифрование e-mail, владелец, очередь Filament через Livewire, письмо), обновлены `AskEndpointTest`, `ChatWidgetTest`.
+- Живая проба (Gemini): уточнения DE/EN («Und in die Schweiz?», «Und mit Kreditkarte?», «Can I pay by invoice too?», «Wer zahlt dann den Rückversand?») поняты верно; гость WH-DE4AY8 «Und wann kommt sie an?» — ответ по тому же заказу; атака в середине диалога заблокирована и не попала в историю; «Quantenphysik…» → `not_found` + подсказка оператора; в браузере: форма handoff → ответ оператора в виджете, письмо в Mailpit. Неудачный случай: «Und nach Österreich?» после ответа, где Австрия уже названа, модель отвечает про возвратную пересылку (flash-lite решает, что спрашивают о другом).
+
+**Следующее действие:** пользователь проверяет шаг 8 и коммитит → PR `step-8-handoff` → шаг 9 (журнал запросов и стоимости, дневной бюджет-лимит, retention).
