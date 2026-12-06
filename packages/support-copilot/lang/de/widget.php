@@ -38,6 +38,20 @@ return [
     'product' => [
         'details' => 'Zum Produkt',
     ],
+    'handoff' => [
+        'open' => 'Mit einem Mitarbeiter sprechen',
+        'suggest' => 'Mit einem Mitarbeiter sprechen?',
+        'title' => 'Persönliche Hilfe anfragen',
+        'intro' => 'Ein Mitarbeiter liest den bisherigen Chat und antwortet dir per E-Mail und hier im Chat, meist innerhalb eines Werktags.',
+        'email' => 'Deine E-Mail-Adresse',
+        'note' => 'Worum geht es? (optional)',
+        'note_required' => 'Worum geht es?',
+        'submit' => 'Anfrage senden',
+        'cancel' => 'Abbrechen',
+        'done' => 'Danke! Deine Anfrage ist bei unserem Team angekommen. Wir antworten dir per E-Mail und hier im Chat.',
+        'operator' => 'Mitarbeiter',
+        'error' => 'Bitte gib eine gültige E-Mail-Adresse an und beschreib kurz dein Anliegen, falls du noch nichts gefragt hast.',
+    ],
     'error' => [
         'network' => 'Die Verbindung ist fehlgeschlagen. Bitte versuch es noch einmal.',
         'rate_limit' => 'Zu viele Anfragen. Bitte warte kurz und versuch es dann noch einmal.',

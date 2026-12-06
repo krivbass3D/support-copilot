@@ -4,6 +4,8 @@ namespace Krivbass3d\SupportCopilot\Answering;
 
 use Closure;
 use Illuminate\Support\Facades\Log;
+use Krivbass3d\SupportCopilot\Conversations\Turn;
+use Krivbass3d\SupportCopilot\Models\Chunk;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 use Krivbass3d\SupportCopilot\Orders\NullOrderGateway;
 use Krivbass3d\SupportCopilot\Orders\NullTrackingProvider;
@@ -27,6 +29,9 @@ use Throwable;
  */
 class AnswerService
 {
+    /** Signal name of a source carried over from the previous answer. */
+    public const HISTORY = 'history';
+
     /**
      * @param  array<string, mixed>  $config  config('support-copilot.answering') plus provider/model and "orders"
      */
@@ -45,8 +50,9 @@ class AnswerService
     /**
      * @param  (Closure(string): void)|null  $progress  called with the stage about to start
      *                                                  (searching, orders, thinking, checking), e.g. for streaming status
+     * @param  list<Turn>  $history  earlier questions and answers of the conversation (masked), oldest first
      */
-    public function ask(string $question, string $locale, ?CustomerContext $customer = null, ?Closure $progress = null): Answer
+    public function ask(string $question, string $locale, ?CustomerContext $customer = null, ?Closure $progress = null, array $history = []): Answer
     {
         // From here on only the masked question is used: search (embeddings), model, debug data.
         $masked = $this->pii?->mask(trim($question)) ?? new MaskedText(trim($question));
@@ -55,6 +61,10 @@ class AnswerService
         $started = microtime(true);
 
         $debug = ['customer' => $this->customerType($customer)];
+
+        if ($history !== []) {
+            $debug['history'] = count($history);
+        }
 
         if ($masked->changed()) {
             $debug['pii'] = $masked->counts;
@@ -71,10 +81,24 @@ class AnswerService
         }
 
         $progress?->__invoke('searching');
-        $results = $this->search->search($question, $locale, (int) ($this->config['max_sources'] ?? 5));
+        $query = $this->searchQuery($question, $history);
+        $results = $this->search->search($query, $locale, (int) ($this->config['max_sources'] ?? 5));
         $relevant = array_values(array_filter($results, fn (SearchResult $result) => $this->isRelevant($result)));
 
         $debug = ['retrieval' => $this->describe($results)] + $debug;
+
+        if ($query !== $question) {
+            $debug['search_query'] = $query;
+
+            // A follow-up usually refers to what the previous answer cited
+            // ("und nach Österreich?" → shipping costs): those sources come first.
+            $carried = $this->carriedSources($history, $locale);
+
+            if ($carried !== []) {
+                $relevant = $this->mergeResults($carried, $relevant);
+                $debug['carried_sources'] = array_map(fn (SearchResult $result) => $result->chunk->url, $carried);
+            }
+        }
 
         // An order number from someone who is not signed in or verified: ask
         // them to verify first, without calling the model.
@@ -108,7 +132,7 @@ class AnswerService
 
         try {
             $response = $this->agent($locale, $toolbox, $nonce)->prompt(
-                $this->prompt($question, $relevant, $nonce),
+                $this->prompt($question, $relevant, $nonce, $history),
                 provider: $this->config['provider'] ?? null,
                 model: $this->config['model'] ?? null,
                 timeout: (int) ($this->config['timeout'] ?? 30),
@@ -149,10 +173,16 @@ class AnswerService
             return $this->productsOnly($named, $locale, $debug + ['reason' => 'no_cited_sentences']);
         }
 
-        $rejected = $this->checkOutput($checked->text, $question, $relevant, $toolbox, $nonce);
+        $rejected = $this->checkOutput($checked->text, $question, $relevant, $toolbox, $nonce, $history);
 
         if ($rejected !== []) {
             return $this->fallback(AnswerStatus::Blocked, $locale, $debug + ['reason' => 'output_guard', 'output' => $rejected]);
+        }
+
+        $lowConfidence = $checked->facts === [] && $this->lowConfidence($relevant);
+
+        if ($lowConfidence) {
+            $debug['low_confidence'] = true;
         }
 
         return new Answer(
@@ -163,6 +193,7 @@ class AnswerService
             products: $this->productFacts([...$checked->citations, ...$named], $locale),
             debug: $debug,
             orders: $this->citedOrders($toolbox, $checked->facts),
+            handoffSuggested: $lowConfidence && $this->handoffEnabled(),
         );
     }
 
@@ -277,7 +308,7 @@ class AnswerService
      */
     private function isRelevant(SearchResult $result): bool
     {
-        if ($result->rank(HybridSearch::FULLTEXT) !== null || $result->rank(HybridSearch::TRIGRAM) !== null) {
+        if ($result->rank(HybridSearch::FULLTEXT) !== null || $result->rank(HybridSearch::TRIGRAM) !== null || $result->rank(self::HISTORY) !== null) {
             return true;
         }
 
@@ -290,9 +321,25 @@ class AnswerService
      * Tag-like text inside them is removed so data cannot close a block.
      *
      * @param  list<SearchResult>  $results
+     * @param  list<Turn>  $history
      */
-    public function prompt(string $question, array $results, string $nonce = 'data'): string
+    public function prompt(string $question, array $results, string $nonce = 'data', array $history = []): string
     {
+        $conversation = '';
+        $label = null;
+
+        if ($history !== []) {
+            $lines = [];
+            foreach ($history as $turn) {
+                $lines[] = 'Customer: '.self::stripTags($turn->question);
+                $lines[] = 'Assistant: '.($turn->answer !== null ? self::stripTags($turn->answer) : '(no answer)');
+            }
+
+            $conversation = "Earlier conversation (only to understand what the question refers to, not a source):\n"
+                ."<history-{$nonce}>\n".implode("\n", $lines)."\n</history-{$nonce}>\n\n";
+            $label = 'Customer question (may be a follow-up to the last customer question above; keep its topic)';
+        }
+
         $blocks = [];
         foreach ($results as $index => $result) {
             $number = $index + 1;
@@ -302,13 +349,110 @@ class AnswerService
 
         $sources = $blocks === [] ? '(no matching help pages)' : implode("\n\n", $blocks);
 
-        return "Sources:\n<sources-{$nonce}>\n".$sources."\n</sources-{$nonce}>\n\n"
-            ."Customer question:\n<question-{$nonce}>\n".self::stripTags($question)."\n</question-{$nonce}>";
+        return $conversation
+            ."Sources:\n<sources-{$nonce}>\n".$sources."\n</sources-{$nonce}>\n\n"
+            .($label ?? 'Customer question').":\n<question-{$nonce}>\n".self::stripTags($question)."\n</question-{$nonce}>";
     }
 
     private static function stripTags(string $text): string
     {
-        return (string) preg_replace('/<\/?\s*(sources?|question)[\w\-]*\s*>/iu', '', $text);
+        return (string) preg_replace('/<\/?\s*(sources?|question|history)[\w\-]*\s*>/iu', '', $text);
+    }
+
+    /**
+     * A short follow-up ("und nach Österreich?") is searched together with
+     * the previous question, so retrieval finds the topic it refers to. The
+     * model still sees the follow-up and the history separately.
+     *
+     * @param  list<Turn>  $history
+     */
+    private function searchQuery(string $question, array $history): string
+    {
+        $previous = $history === [] ? null : $history[array_key_last($history)];
+        $maxWords = (int) ($this->config['conversation']['follow_up_max_words'] ?? 8);
+
+        if ($previous === null || $maxWords <= 0) {
+            return $question;
+        }
+
+        $words = preg_split('/\s+/u', trim($question), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return count($words) <= $maxWords ? $previous->question.' '.$question : $question;
+    }
+
+    /**
+     * Chunks of the sources the previous answer cited (at most 3).
+     *
+     * @param  list<Turn>  $history
+     * @return list<SearchResult>
+     */
+    private function carriedSources(array $history, string $locale): array
+    {
+        $previous = $history === [] ? null : $history[array_key_last($history)];
+        $urls = array_slice(array_values(array_unique($previous->sources ?? [])), 0, 3);
+
+        if ($urls === []) {
+            return [];
+        }
+
+        return Chunk::query()
+            ->where('locale', $locale)
+            ->whereIn('url', $urls)
+            ->orderBy('id')
+            ->limit(3)
+            ->get()
+            ->map(fn (Chunk $chunk) => new SearchResult($chunk, 0.0, [self::HISTORY => 1]))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Carried sources first, then search results, without duplicates.
+     *
+     * @param  list<SearchResult>  $carried
+     * @param  list<SearchResult>  $found
+     * @return list<SearchResult>
+     */
+    private function mergeResults(array $carried, array $found): array
+    {
+        $merged = [];
+        foreach ([...$carried, ...$found] as $result) {
+            $merged[$result->chunk->id] ??= $result;
+        }
+
+        return array_slice(array_values($merged), 0, (int) ($this->config['max_sources'] ?? 5));
+    }
+
+    /**
+     * Answered only from vector neighbours with a modest similarity: no
+     * keyword matched. The widget then offers a human operator.
+     *
+     * @param  list<SearchResult>  $relevant
+     */
+    private function lowConfidence(array $relevant): bool
+    {
+        $threshold = (float) ($this->config['handoff']['low_similarity'] ?? 0);
+
+        if ($threshold <= 0 || $relevant === []) {
+            return false;
+        }
+
+        foreach ($relevant as $result) {
+            if ($result->rank(HybridSearch::FULLTEXT) !== null || $result->rank(HybridSearch::TRIGRAM) !== null || $result->rank(self::HISTORY) !== null) {
+                return false;
+            }
+
+            if (($result->similarity ?? 0) >= $threshold) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function handoffEnabled(): bool
+    {
+        return (bool) ($this->config['handoff']['enabled'] ?? false);
     }
 
     private function agent(string $locale, ?OrderToolbox $toolbox = null, string $nonce = 'data'): AnswerAgent
@@ -325,18 +469,21 @@ class AnswerService
 
     /**
      * @param  list<SearchResult>  $relevant
+     * @param  list<Turn>  $history
      * @return list<string> reasons the answer was rejected
      */
-    private function checkOutput(string $text, string $question, array $relevant, OrderToolbox $toolbox, string $nonce): array
+    private function checkOutput(string $text, string $question, array $relevant, OrderToolbox $toolbox, string $nonce, array $history = []): array
     {
         if ($this->output === null || ! ($this->config['security']['output']['enabled'] ?? true)) {
             return [];
         }
 
-        $context = implode("\n", [$question, ...array_map(fn (SearchResult $result) => $result->chunk->content, $relevant)]);
+        // What the customer wrote earlier may be repeated; earlier answers are not a source.
+        $asked = implode("\n", [$question, ...array_map(fn (Turn $turn) => $turn->question, $history)]);
+        $context = implode("\n", [$asked, ...array_map(fn (SearchResult $result) => $result->chunk->content, $relevant)]);
         $allowed = [
             ...array_map(fn (OrderSummary $order) => $order->reference, $toolbox->orders()),
-            ...($this->orders?->referencesIn($question) ?? []),
+            ...($this->orders?->referencesIn($asked) ?? []),
             ...($toolbox->customer->verifiedReference !== null ? [$toolbox->customer->verifiedReference] : []),
         ];
 
@@ -382,8 +529,10 @@ class AnswerService
     {
         $messages = (array) ($this->config['fallback'][$status->value] ?? []);
         $text = (string) ($messages[$locale] ?? reset($messages) ?: '');
+        $suggest = $this->handoffEnabled()
+            && in_array($status->value, (array) ($this->config['handoff']['suggest_on'] ?? []), true);
 
-        return new Answer($status, $text, $locale, debug: $debug);
+        return new Answer($status, $text, $locale, debug: $debug, handoffSuggested: $suggest);
     }
 
     /**

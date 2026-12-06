@@ -1,10 +1,12 @@
 # State
 
-- **Current step:** 7 — chat widget with streaming, implemented on branch `step-7-widget` (uncommitted), waiting for user review and commit.
-- **Done:** steps 1–6 (skeleton; data + storefront PR #4; indexing PR #5; RAG PR #6; orders + tools PR #7; security PR #8).
-- **Step 7:** `POST /support-copilot/ask/stream` (SSE: `status` searching/orders/thinking/checking → `delta` → `done` = `/ask` JSON, or `error`). Text is streamed only after CitationGuard + OutputGuard checked the full answer. `AnswerService::ask(..., $progress)`; shared `AskRequest` + `CustomerResolver`.
-- **Widget:** vanilla JS in Shadow DOM, served by `GET /support-copilot/widget.js` (ETag); `<x-support-copilot::widget>` in `layouts/shop`; DE/EN strings in package `lang/`; config `widget.enabled|stream_delay_ms`. History in `sessionStorage` only, LLM gets the current question only; guest order check form (order + e-mail kept in page memory).
-- **Live check:** 13 questions via stream → all as expected (2 attacks blocked, PII questions answered, order without check → verification); browser: stream, history restore, guest check with order card.
-- **Checks:** doctor, 316 tests, Pint, Larastan green.
-- **Open:** multi-turn context (follow-up questions) not supported; role-play prompts only "suspicious"; list_my_orders sometimes adds extra order cards; full suite ~390 s; log retention → step 9.
-- **Next:** user review → commit + PR `step-7-widget` → step 8 (handoff + Filament queue).
+- **Current step:** 8 — operator handoff + Filament queue + follow-up questions, implemented on branch `step-8-handoff` (uncommitted), waiting for user review and commit.
+- **Done:** steps 1–7 (… security PR #8, chat widget PR #9).
+- **Conversations:** tables `support_copilot_conversations` / `_messages` (customer text PII-masked, contact e-mail encrypted, widget holds only a random token, DB stores its SHA-256). `ConversationStore` + `Chat`; `/ask` and `/ask/stream` take and return `conversation`.
+- **Follow-ups:** last 3 Q/A pairs go to the LLM in a `<history-nonce>` block; a follow-up of ≤ 8 words is searched with the previous question, and the sources the previous answer cited come first (`carried_sources`).
+- **Handoff:** `POST /support-copilot/handoff` (e-mail required for guests), `POST /support-copilot/conversation` (operator replies, 30/min). Suggested after not_found/unavailable or a vector-only low score (< 0.7). Widget: person button, suggestion link, form, polls replies every 30 s.
+- **Admin:** `SupportCopilotPlugin` in the Lunar panel → "Support-Anfragen" (badge, status filter, transcript, take / reply by e-mail `OperatorReply` / resolve / reopen).
+- **Live check:** 17 questions with Gemini: DE/EN follow-ups understood, guest order follow-up OK, attack blocked and kept out of history, handoff → operator reply in widget + Mailpit.
+- **Checks:** doctor, Pint, Larastan green; 333 tests green (434 s locally; `composer test` hits Composer 300 s timeout, ran via `sail artisan test`).
+- **Open:** "Und nach Österreich?" after an answer that already named Austria → model answers about returns; daily budget limit, request/cost log, retention cleanup → step 9.
+- **Next:** user review → commit + PR `step-8-handoff` → step 9.

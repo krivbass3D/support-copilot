@@ -7,8 +7,12 @@
  * status → delta… → done (or error).
  *
  * All server text is inserted with textContent; links only for http(s)
- * URLs or paths on this site. The conversation is kept in sessionStorage
+ * URLs or paths on this site. The bubbles are kept in sessionStorage
  * (this tab only); order number and e-mail of a guest check stay in memory.
+ * The server keeps the conversation for follow-up questions; the widget
+ * only holds its random token. "Talk to a person" sends a handoff request
+ * (POST {handoffEndpoint}); while it is open, operator replies are fetched
+ * from POST {conversationEndpoint}.
  */
 (() => {
     'use strict';
@@ -29,6 +33,7 @@
     const state = load();
     let guest = null; // {order, email} after a guest check, memory only
     let busy = false;
+    let pollTimer = null;
 
     const CSS = `
         :host { all: initial; }
@@ -85,13 +90,19 @@
         form.verify input { font: inherit; border: 1px solid #d6d3d1; border-radius: .4rem; padding: .35rem .5rem; color: inherit; }
         form.verify .row { display: flex; gap: .6rem; align-items: center; }
         form.verify a { color: #0f766e; }
+        form.verify textarea { max-height: none; min-height: 4rem; resize: vertical; }
+        form.verify p { margin: 0; color: #57534e; }
+        .link-btn { background: transparent; border: 0; padding: 0; color: #0f766e; text-decoration: underline; font-size: .85rem; text-align: left; }
+        .msg.operator { align-self: flex-start; background: #fef3c7; border-bottom-left-radius: .25rem; }
+        .msg .who { display: block; font-size: .75rem; font-weight: 600; color: #92400e; margin-bottom: .15rem; }
         .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         @media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }
     `;
 
     const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>';
     const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-    const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+    const ICON_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+    const ICON_TRASH ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 
     const shadow = root.attachShadow({ mode: 'open' });
     shadow.innerHTML = `<style>${CSS}</style>
@@ -99,6 +110,7 @@
             <div class="panel" role="dialog" aria-labelledby="sc-title" hidden>
                 <header>
                     <div class="titles"><h2 id="sc-title"></h2><p class="subtitle"></p></div>
+                    <button type="button" class="icon-btn person">${ICON_PERSON}</button>
                     <button type="button" class="icon-btn clear">${ICON_TRASH}</button>
                     <button type="button" class="icon-btn close">${ICON_CLOSE}</button>
                 </header>
@@ -128,6 +140,13 @@
     $('.close').title = t.close || 'Close';
     $('.clear').setAttribute('aria-label', t.clear || 'Clear');
     $('.clear').title = t.clear || 'Clear';
+    const person = $('.person');
+    if (config.handoffEndpoint) {
+        person.setAttribute('aria-label', t.handoff?.open || 'Talk to a person');
+        person.title = t.handoff?.open || 'Talk to a person';
+    } else {
+        person.remove();
+    }
     $('label.sr').textContent = t.placeholder || '';
     input.placeholder = t.placeholder || '';
     input.maxLength = config.maxChars || 500;
@@ -147,11 +166,17 @@
         if (busy) return;
         state.messages = [];
         state.pending = null;
+        // A new conversation: the server starts a fresh history.
+        state.conversation = null;
+        state.handoff = null;
+        state.seen = [];
         guest = null;
         save();
         render();
+        stopPolling();
         input.focus();
     });
+    person.addEventListener('click', () => showHandoffForm('button'));
     shadow.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !panel.hidden) toggle(false);
     });
@@ -183,9 +208,141 @@
         if (open) {
             log.scrollTop = log.scrollHeight;
             if (focus) input.focus();
-        } else if (focus) {
-            launcher.focus();
+            startPolling();
+        } else {
+            stopPolling();
+            if (focus) launcher.focus();
         }
+    }
+
+    // While a handoff is open and the panel is visible: fetch operator replies now and every 30 s.
+    function startPolling() {
+        stopPolling();
+        if (!state.conversation || !isHandoffOpen()) return;
+        fetchReplies();
+        pollTimer = setInterval(fetchReplies, 30000);
+    }
+
+    function stopPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = null;
+    }
+
+    function isHandoffOpen() {
+        return state.handoff === 'open' || state.handoff === 'in_progress';
+    }
+
+    async function fetchReplies() {
+        if (!state.conversation || !config.conversationEndpoint) return;
+        try {
+            const response = await fetch(config.conversationEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ conversation: state.conversation }),
+            });
+            if (!response.ok) return;
+            const data = await response.json();
+            state.handoff = data.handoff || null;
+            for (const reply of data.replies || []) {
+                if (state.seen.includes(reply.id)) continue;
+                state.seen.push(reply.id);
+                const message = { role: 'operator', text: String(reply.text || ''), author: reply.author || '' };
+                state.messages.push(message);
+                log.append(operatorBubble(message));
+                scroll();
+            }
+            save();
+            if (!isHandoffOpen()) stopPolling();
+        } catch {
+            // offline: try again on the next tick
+        }
+    }
+
+    function showHandoffForm(reason) {
+        if (!config.handoffEndpoint || busy) return;
+        shadow.querySelector('form.handoff')?.remove();
+        const hasQuestions = state.messages.some((message) => message.role === 'user');
+
+        const el = document.createElement('form');
+        el.className = 'verify handoff';
+        el.noValidate = true;
+        const intro = document.createElement('p');
+        intro.textContent = t.handoff?.intro || '';
+        el.append(strong(t.handoff?.title || ''), intro);
+
+        let email = null;
+        if (!config.signedIn) {
+            email = field(t.handoff?.email, 'email', '', 'email');
+            el.append(email.label);
+        }
+
+        const noteLabel = document.createElement('label');
+        noteLabel.append(document.createTextNode((hasQuestions ? t.handoff?.note : t.handoff?.note_required) || ''));
+        const note = document.createElement('textarea');
+        note.rows = 3;
+        note.maxLength = 1000;
+        noteLabel.append(note);
+        el.append(noteLabel);
+
+        const row = document.createElement('div');
+        row.className = 'row';
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.className = 'send';
+        submit.textContent = t.handoff?.submit || 'Send';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'link-btn';
+        cancel.textContent = t.handoff?.cancel || 'Cancel';
+        cancel.addEventListener('click', () => {
+            el.remove();
+            input.focus();
+        });
+        row.append(submit, cancel);
+        el.append(row);
+
+        el.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (busy) return;
+            const body = { conversation: state.conversation, locale: config.locale, note: note.value.trim(), reason };
+            if (email) body.email = email.input.value.trim();
+            if ((email && !/^\S+@\S+\.\S+$/.test(body.email)) || (!hasQuestions && body.note === '')) {
+                addError(t.handoff?.error);
+                return;
+            }
+            busy = true;
+            submit.disabled = true;
+            try {
+                const response = await fetch(config.handoffEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(body),
+                });
+                if (response.status === 422) throw new WidgetError(t.handoff?.error);
+                if (response.status === 429) throw new WidgetError(t.error?.rate_limit);
+                if (!response.ok) throw new WidgetError(t.error?.network);
+                const data = await response.json();
+                state.conversation = data.conversation || state.conversation;
+                state.handoff = data.handoff || 'open';
+                const answer = { status: 'answered', text: t.handoff?.done || '' };
+                state.messages.push({ role: 'bot', answer });
+                save();
+                el.replaceWith(botBubble(answer));
+                startPolling();
+            } catch (error) {
+                addError(error instanceof WidgetError && error.message ? error.message : t.error?.network);
+            } finally {
+                busy = false;
+                submit.disabled = false;
+                scroll();
+            }
+        });
+
+        log.append(el);
+        scroll();
+        queueMicrotask(() => (email ? email.input : note).focus());
     }
 
     async function ask(question, verification = null) {
@@ -208,6 +365,7 @@
         let answer = null;
 
         const body = { question, locale: config.locale };
+        if (state.conversation) body.conversation = state.conversation;
         const credentials = verification || guest;
         if (credentials && !config.signedIn) Object.assign(body, credentials);
 
@@ -247,6 +405,7 @@
             if (!answer) throw new WidgetError(t.error?.network);
 
             if (verification && answer.status !== 'order_not_found') guest = verification;
+            if (typeof answer.conversation === 'string') state.conversation = answer.conversation;
 
             state.messages.push({ role: 'bot', answer: slim(answer) });
             save();
@@ -302,7 +461,9 @@
         log.replaceChildren();
         log.append(botBubble({ status: 'answered', text: t.greeting || '' }));
         for (const message of state.messages) {
-            log.append(message.role === 'user' ? userBubble(message.text) : botBubble(message.answer));
+            if (message.role === 'user') log.append(userBubble(message.text));
+            else if (message.role === 'operator') log.append(operatorBubble(message));
+            else log.append(botBubble(message.answer));
         }
         if (state.pending && !config.signedIn) log.append(verifyForm(state.pending));
     }
@@ -311,6 +472,16 @@
         const el = document.createElement('div');
         el.className = 'msg user';
         el.textContent = text;
+        return el;
+    }
+
+    function operatorBubble(message) {
+        const el = document.createElement('div');
+        el.className = 'msg operator';
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = [t.handoff?.operator || 'Team', message.author].filter(Boolean).join(' · ');
+        el.append(who, document.createTextNode(message.text || ''));
         return el;
     }
 
@@ -354,6 +525,15 @@
 
         for (const product of answer.products || []) extra.append(productCard(product));
         for (const order of answer.orders || []) extra.append(orderCard(order));
+
+        if (answer.handoff_suggested && config.handoffEndpoint && !isHandoffOpen()) {
+            const offer = document.createElement('button');
+            offer.type = 'button';
+            offer.className = 'link-btn';
+            offer.textContent = t.handoff?.suggest || 'Talk to a person?';
+            offer.addEventListener('click', () => showHandoffForm('suggested'));
+            extra.append(offer);
+        }
 
         if (extra.childElementCount > 0) el.append(extra);
         return el;
@@ -518,22 +698,41 @@
             citations: answer.citations || [],
             products: answer.products || [],
             orders: answer.orders || [],
+            handoff_suggested: !!answer.handoff_suggested,
         };
     }
 
     function load() {
+        const empty = { open: false, messages: [], pending: null, conversation: null, handoff: null, seen: [] };
         try {
             const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-            if (saved && Array.isArray(saved.messages)) return { open: !!saved.open, messages: saved.messages.slice(-40), pending: saved.pending || null };
+            if (saved && Array.isArray(saved.messages)) {
+                return {
+                    ...empty,
+                    open: !!saved.open,
+                    messages: saved.messages.slice(-40),
+                    pending: saved.pending || null,
+                    conversation: typeof saved.conversation === 'string' ? saved.conversation : null,
+                    handoff: typeof saved.handoff === 'string' ? saved.handoff : null,
+                    seen: Array.isArray(saved.seen) ? saved.seen : [],
+                };
+            }
         } catch {
             // storage unavailable or corrupt
         }
-        return { open: false, messages: [], pending: null };
+        return empty;
     }
 
     function save() {
         try {
-            sessionStorage.setItem(storageKey, JSON.stringify({ open: state.open, messages: state.messages.slice(-40), pending: state.pending }));
+            sessionStorage.setItem(storageKey, JSON.stringify({
+                open: state.open,
+                messages: state.messages.slice(-40),
+                pending: state.pending,
+                conversation: state.conversation,
+                handoff: state.handoff,
+                seen: state.seen.slice(-100),
+            }));
         } catch {
             // storage full or disabled: the chat still works for this page
         }

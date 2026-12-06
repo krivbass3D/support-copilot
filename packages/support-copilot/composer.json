@@ -10,6 +10,9 @@
         "illuminate/support": "^12.0",
         "laravel/ai": "^1.5"
     },
+    "suggest": {
+        "filament/filament": "^4.0 for the handoff queue (SupportCopilotPlugin)"
+    },
     "autoload": {
         "psr-4": {
             "Krivbass3d\\SupportCopilot\\": "src/"

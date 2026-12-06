@@ -31,6 +31,9 @@ it('mounts the chat widget on storefront pages in the page language', function (
             ->and($config['strings']['title'])->toBe($title)
             ->and($config['privacyUrl'])->toMatch('#/(datenschutz|privacy)$#')
             ->and($config['loginUrl'])->not->toBeNull()
+            ->and($config['handoffEndpoint'])->toBe(route('support-copilot.handoff'))
+            ->and($config['conversationEndpoint'])->toBe(route('support-copilot.conversation'))
+            ->and($config['strings']['handoff']['open'])->not->toBe('')
             ->and($html)->toContain(route('support-copilot.widget.js', ['v' => WidgetScriptController::version()]));
     }
 });

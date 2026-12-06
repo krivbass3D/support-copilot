@@ -4,7 +4,7 @@ namespace Krivbass3d\SupportCopilot\Http;
 
 use Illuminate\Support\Facades\Log;
 use Krivbass3d\SupportCopilot\Answering\Answer;
-use Krivbass3d\SupportCopilot\Answering\AnswerService;
+use Krivbass3d\SupportCopilot\Conversations\Chat;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -23,21 +23,26 @@ use Throwable;
  */
 class AskStreamController
 {
-    public function __invoke(AskRequest $request, AnswerService $service, CustomerResolver $customers): StreamedResponse
+    public function __invoke(AskRequest $request, Chat $chat, CustomerResolver $customers): StreamedResponse
     {
         $locale = $request->answerLocale();
         $question = $request->question();
         $customer = $customers->resolve($request);
+        $token = $request->conversationToken();
         $debug = (bool) config('app.debug');
 
-        return response()->stream(function () use ($service, $question, $locale, $customer, $debug): void {
+        return response()->stream(function () use ($chat, $question, $locale, $customer, $token, $debug): void {
             try {
-                $answer = $customer === null
-                    ? $service->verificationFailed($locale)
-                    : $service->ask($question, $locale, $customer, fn (string $stage) => $this->send('status', ['stage' => $stage]));
+                [$answer, $token] = $chat->ask(
+                    $question,
+                    $locale,
+                    $customer,
+                    $token,
+                    fn (string $stage) => $this->send('status', ['stage' => $stage]),
+                );
 
                 $this->sendText($answer);
-                $this->send('done', $answer->toArray(withDebug: $debug));
+                $this->send('done', $answer->toArray(withDebug: $debug) + ['conversation' => $token]);
             } catch (Throwable $e) {
                 Log::warning('Support copilot: streaming answer failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
                 $this->send('error', []);

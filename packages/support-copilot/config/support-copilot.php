@@ -212,6 +212,46 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Conversations (follow-up questions)
+    |--------------------------------------------------------------------------
+    |
+    | The widget keeps a random token; questions (personal data masked) and
+    | answers are stored on the server. The model sees the last
+    | "history_turns" question/answer pairs. A follow-up of at most
+    | "follow_up_max_words" words is searched together with the previous
+    | question. Conversations idle longer than "retention_days" are not
+    | continued (automatic cleanup follows with the request log).
+    |
+    */
+    'conversation' => [
+        'history_turns' => (int) env('SUPPORT_COPILOT_HISTORY_TURNS', 3),
+        'follow_up_max_words' => 8,
+        'retention_days' => (int) env('SUPPORT_COPILOT_RETENTION_DAYS', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Handoff to a human operator
+    |--------------------------------------------------------------------------
+    |
+    | The widget always offers "talk to a person"; it suggests it after the
+    | statuses in "suggest_on" and after answers based only on vector
+    | matches below "low_similarity" (no keyword matched). Requests land in
+    | the "Support requests" queue of the Filament admin panel (register
+    | SupportCopilotPlugin); operator replies are e-mailed to the customer
+    | and shown in the widget.
+    |
+    */
+    'handoff' => [
+        'enabled' => (bool) env('SUPPORT_COPILOT_HANDOFF', true),
+        'suggest_on' => ['not_found', 'unavailable'],
+        'low_similarity' => (float) env('SUPPORT_COPILOT_HANDOFF_SIMILARITY', 0.7),
+        'max_note_chars' => 1000,
+        'navigation_group' => 'Support',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Limits for the public demo
     |--------------------------------------------------------------------------
     */

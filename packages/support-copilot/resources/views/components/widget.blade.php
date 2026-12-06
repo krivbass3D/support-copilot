@@ -12,6 +12,8 @@
 
     $widgetConfig = [
         'endpoint' => route('support-copilot.ask.stream'),
+        'handoffEndpoint' => config('support-copilot.handoff.enabled') ? route('support-copilot.handoff') : null,
+        'conversationEndpoint' => route('support-copilot.conversation'),
         'locale' => $locale,
         'signedIn' => auth()->check(),
         'maxChars' => $maxChars,

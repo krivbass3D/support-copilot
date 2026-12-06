@@ -11,6 +11,7 @@ use Krivbass3d\SupportCopilot\Answering\AnswerService;
 use Krivbass3d\SupportCopilot\Answering\CitationGuard;
 use Krivbass3d\SupportCopilot\Answering\NullProductFacts;
 use Krivbass3d\SupportCopilot\Answering\ProductFacts;
+use Krivbass3d\SupportCopilot\Conversations\ConversationStore;
 use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Embeddings\LaravelAiEmbedder;
 use Krivbass3d\SupportCopilot\Embeddings\NullEmbedder;
@@ -70,12 +71,18 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 'model' => config('support-copilot.llm.model'),
                 'orders' => (array) config('support-copilot.orders'),
                 'security' => (array) config('support-copilot.security'),
+                'conversation' => (array) config('support-copilot.conversation'),
+                'handoff' => (array) config('support-copilot.handoff'),
             ],
             $app->make(OrderGateway::class),
             $app->make(TrackingProvider::class),
             $app->make(PiiMasker::class),
             $app->make(InjectionDetector::class),
             $app->make(OutputGuard::class),
+        ));
+        $this->app->bind(ConversationStore::class, fn ($app) => new ConversationStore(
+            $app->make(PiiMasker::class),
+            (array) config('support-copilot.conversation'),
         ));
     }
 
@@ -88,6 +95,9 @@ class SupportCopilotServiceProvider extends ServiceProvider
         RateLimiter::for('support-copilot', fn (Request $request) => Limit::perMinute(
             max(1, (int) config('support-copilot.limits.requests_per_minute', 10))
         )->by((string) $request->ip()));
+        // The widget checks for operator replies while a handoff is open.
+        RateLimiter::for('support-copilot-poll', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
+
         if (config('support-copilot.routes.enabled')) {
             Route::middleware(config('support-copilot.routes.middleware'))
                 ->prefix(config('support-copilot.routes.prefix'))

@@ -23,16 +23,23 @@ beforeEach(function () {
 it('answers a question as JSON without a CSRF token', function () {
     config(['app.debug' => false]);
 
-    $this->postJson('/support-copilot/ask', ['question' => 'Wie lange dauert die Lieferung?', 'locale' => 'de'])
-        ->assertOk()
-        ->assertExactJson([
-            'status' => 'answered',
-            'locale' => 'de',
-            'text' => 'Die Lieferung dauert 1–3 Werktage [1].',
-            'citations' => [['number' => 1, 'title' => 'Lieferzeiten', 'url' => '/de/hilfe/versand#lieferzeiten', 'source' => 'help']],
-            'products' => [],
-            'orders' => [],
-        ]);
+    $response = $this->postJson('/support-copilot/ask', ['question' => 'Wie lange dauert die Lieferung?', 'locale' => 'de'])
+        ->assertOk();
+
+    $token = $response->json('conversation');
+
+    expect($token)->toBeString()->toHaveLength(40);
+
+    $response->assertExactJson([
+        'status' => 'answered',
+        'locale' => 'de',
+        'text' => 'Die Lieferung dauert 1–3 Werktage [1].',
+        'citations' => [['number' => 1, 'title' => 'Lieferzeiten', 'url' => '/de/hilfe/versand#lieferzeiten', 'source' => 'help']],
+        'products' => [],
+        'orders' => [],
+        'handoff_suggested' => false,
+        'conversation' => $token,
+    ]);
 });
 
 it('uses the default locale', function () {
