@@ -20,7 +20,7 @@ class UsageStatsWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $today = RequestLog::query()->today();
+        $today = RequestLog::query()->production()->today();
         $requests = (clone $today)->count();
         $answered = (clone $today)->where('status', AnswerStatus::Answered->value)->count();
         $budget = app(DailyBudget::class);

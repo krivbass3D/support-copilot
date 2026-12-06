@@ -61,6 +61,7 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     services:
       pgsql:
@@ -103,3 +104,11 @@ jobs:
 
       - name: Tests (Pest on PostgreSQL + pgvector)
         run: composer test
+
+      # Offline eval (no API key): attacks blocked, no false blocks, retrieval
+      # recall@5 on the full eval set; report in the job summary.
+      - name: Eval (offline)
+        run: |
+          php artisan migrate:fresh --force --seed
+          php artisan copilot:index
+          php artisan copilot:eval --offline

@@ -16,6 +16,8 @@ use Krivbass3d\SupportCopilot\Conversations\ConversationStore;
 use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Embeddings\LaravelAiEmbedder;
 use Krivbass3d\SupportCopilot\Embeddings\NullEmbedder;
+use Krivbass3d\SupportCopilot\Eval\EvalRunner;
+use Krivbass3d\SupportCopilot\Eval\Scorer;
 use Krivbass3d\SupportCopilot\Indexing\Chunker;
 use Krivbass3d\SupportCopilot\Orders\NullOrderGateway;
 use Krivbass3d\SupportCopilot\Orders\NullTrackingProvider;
@@ -102,6 +104,16 @@ class SupportCopilotServiceProvider extends ServiceProvider
             $app->make(PiiMasker::class),
             (array) config('support-copilot.conversation'),
         ));
+        $this->app->bind(EvalRunner::class, fn ($app) => new EvalRunner(
+            $app->make(AnswerService::class),
+            $app->make(ConversationStore::class),
+            $app->make(RequestLogger::class),
+            $app->make(OrderGateway::class),
+            $app->make(CostCalculator::class),
+            new Scorer,
+            (int) config('support-copilot.eval.delay_ms', 4000),
+            (int) config('support-copilot.eval.retry_delay_ms', 20000),
+        ));
     }
 
     public function boot(): void
@@ -135,6 +147,7 @@ class SupportCopilotServiceProvider extends ServiceProvider
             $this->commands([
                 Console\AskCommand::class,
                 Console\DoctorCommand::class,
+                Console\EvalCommand::class,
                 Console\IndexCommand::class,
                 Console\PruneCommand::class,
                 Console\SearchCommand::class,

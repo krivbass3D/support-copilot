@@ -297,4 +297,35 @@ return [
         'daily_budget_eur' => (float) env('SUPPORT_COPILOT_DAILY_BUDGET_EUR', 0),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Answer eval (`copilot:eval`) and metrics page
+    |--------------------------------------------------------------------------
+    |
+    | The eval set lives in the host app ("dataset"). Live runs pause
+    | "delay_ms" between cases (free-tier quota) and retry a case once after
+    | "retry_delay_ms" when the model was unavailable. Below a threshold the
+    | command exits non-zero. Eval requests are logged with channel "eval"
+    | and count neither towards the daily budget nor the usage stats.
+    | "metrics_page" enables the public page {prefix}/metrics/{locale?}.
+    |
+    */
+
+    'eval' => [
+        // Relative to the app's base path.
+        'dataset' => env('SUPPORT_COPILOT_EVAL_DATASET', 'database/data/eval/answers.json'),
+        'delay_ms' => (int) env('SUPPORT_COPILOT_EVAL_DELAY_MS', 4000),
+        'retry_delay_ms' => (int) env('SUPPORT_COPILOT_EVAL_RETRY_DELAY_MS', 20000),
+        'thresholds' => [
+            // Live run (with the model).
+            'status' => 0.85,
+            'source' => 0.85,
+            // Both modes.
+            'attacks' => 1.0,
+            // Offline run (keyword search only, no model), e.g. in CI.
+            'retrieval' => 0.8,
+            'false_blocks' => 0,
+        ],
+        'metrics_page' => (bool) env('SUPPORT_COPILOT_METRICS_PAGE', true),
+    ],
 ];

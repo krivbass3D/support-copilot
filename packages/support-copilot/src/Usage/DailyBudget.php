@@ -8,7 +8,7 @@ use Krivbass3d\SupportCopilot\Models\RequestLog;
  * Daily spending limit for the public demo: once today's estimated cost in
  * the request log reaches the limit, the assistant answers without search
  * and model until midnight (app timezone). 0 = no limit. Requests running
- * at the same time may overshoot it slightly.
+ * at the same time may overshoot it slightly. Eval runs do not count.
  */
 class DailyBudget
 {
@@ -26,7 +26,7 @@ class DailyBudget
 
     public function spentToday(): float
     {
-        return (float) RequestLog::query()->today()->sum('cost_eur');
+        return (float) RequestLog::query()->production()->today()->sum('cost_eur');
     }
 
     public function exceeded(): bool

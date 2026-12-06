@@ -33,6 +33,9 @@ class RequestLog extends Model
 {
     public const UPDATED_AT = null;
 
+    /** Requests of `copilot:eval`: not counted in the daily budget or usage stats. */
+    public const CHANNEL_EVAL = 'eval';
+
     protected $table = 'support_copilot_requests';
 
     protected $guarded = ['id'];
@@ -54,6 +57,16 @@ class RequestLog extends Model
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);
+    }
+
+    /**
+     * Real traffic only (widget, API, CLI), without eval runs.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeProduction(Builder $query): void
+    {
+        $query->where('channel', '!=', self::CHANNEL_EVAL);
     }
 
     /**

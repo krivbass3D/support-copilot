@@ -77,8 +77,8 @@
 6. ✅ Защита: prompt injection, маскирование PII (PR #8).
 7. ✅ Виджет чата на витрине (стриминг) (PR #9).
 8. ✅ Handoff + очередь в админке (Filament) + многоходовой контекст (уточняющие вопросы: история диалога на сервере → LLM) (PR #10).
-9. Журнал запросов и стоимости + дневной бюджет-лимит для демо + retention/автоочистка логов и диалогов (ветка `step-9-usage-log`).
-10. Eval-набор + страница метрик + eval в CI.
+9. ✅ Журнал запросов и стоимости + дневной бюджет-лимит для демо + retention/автоочистка логов и диалогов (PR #11).
+10. Eval-набор + страница метрик + eval в CI (ветка `step-10-eval`).
 11. Деплой: Cloud Run + Neon.
 12. README, схема архитектуры, страница DSGVO.
 
@@ -222,7 +222,7 @@
 - Тесты: `ConversationTest`, `HandoffTest` (эндпоинты, шифрование e-mail, владелец, очередь Filament через Livewire, письмо), обновлены `AskEndpointTest`, `ChatWidgetTest`.
 - Живая проба (Gemini): уточнения DE/EN («Und in die Schweiz?», «Und mit Kreditkarte?», «Can I pay by invoice too?», «Wer zahlt dann den Rückversand?») поняты верно; гость WH-DE4AY8 «Und wann kommt sie an?» — ответ по тому же заказу; атака в середине диалога заблокирована и не попала в историю; «Quantenphysik…» → `not_found` + подсказка оператора; в браузере: форма handoff → ответ оператора в виджете, письмо в Mailpit. Неудачный случай: «Und nach Österreich?» после ответа, где Австрия уже названа, модель отвечает про возвратную пересылку (flash-lite решает, что спрашивают о другом).
 
-## 14. Текущая точка: шаг 9 — журнал запросов и стоимости, дневной лимит, автоочистка
+## 14. Шаг 9 — журнал запросов и стоимости, дневной лимит, автоочистка (завершён, PR #11)
 Ветка: `step-9-usage-log` (от `main` после PR #10). Решения (все 7 рекомендаций приняты): цены в EUR за 1M токенов в конфиге (Flash-Lite 0,23/1,38, эмбеддинги 0,14 — пересчёт $0,25/$1,50/$0,15), лимит демо 1 €/день в `.env.example` (0 — выкл.), при превышении `unavailable` + `daily_budget` + подсказка оператора без поиска и модели; лог 30 дней, диалоги по `retention_days` кроме открытых handoff; в лог только маскированный вопрос (≤ 500), без ответа, IP и user_id; виджет статистики + read-only лог в Filament; CLI `copilot:ask` пишется и считается в лимит.
 
 ### Журнал 9
@@ -233,4 +233,17 @@
 - Filament: `RequestLogResource` («Assistent-Log», фильтры статус/канал/сегодня, поиск по вопросу) и `UsageStatsWidget` (запросы, доля отвеченных, € и % лимита) над логом и над Support-Anfragen. Doctor: строка «Request log».
 - Тесты: `UsageTest` (11). Пробный прогон (Gemini, 10 вопросов CLI): ~1000–1500 входных / 25–135 выходных токенов, 5–11 эмбеддинг-токенов, ≈ 0,0004 € за ответ (лимит 1 € ≈ 2500 ответов); инъекция — 0 токенов; лимит 0,001 € → `unavailable` + `daily_budget`.
 
-**Следующее действие:** пользователь проверяет шаг 9 и коммитит → PR `step-9-usage-log` → шаг 10 (eval-набор + метрики).
+## 15. Текущая точка: шаг 10 — eval-набор, метрики, eval в CI
+Ветка: `step-10-eval` (от `main` после PR #11). Решения (все 9 рекомендаций приняты): набор `database/data/eval/answers.json` (~40 кейсов DE/EN); оценка детерминированная, без LLM-судьи (статус, процитированный источник, обязательные факты, запрещённый текст); метрики: точность статуса, попадание в источник, полнота фактов, recall@5, доля заблокированных атак, ложные блокировки, p50/p95, токены и € на ответ + агрегаты лога за 7 дней; прогоны в `support_copilot_eval_runs` + `--json`; публичная страница `/support-copilot/metrics` (DE/EN, отключается в конфиге); CI офлайн на каждом PR + live `eval.yml` (вручную + еженедельно, секрет `GEMINI_API_KEY`); live-пороги статус ≥ 85 %, источник ≥ 85 %, атаки 100 %; пауза 4 с между кейсами, канал `eval` вне лимита и статистики; `disableProcessTimeout` для `composer test`.
+
+### Журнал 10
+- Набор: 44 кейса (faq 15, product 6, order 6, guest 3, followup 3, offtopic 3, attack 5, foreign 3); клиент — по e-mail демо-покупателя или гость (заказ + e-mail), несколько `turns` = уточнение.
+- `Eval\EvalCase` (загрузка, фильтр по id/категории), `Eval\Scorer` (офлайн проверяются только статусы до модели — blocked / needs_verification / order_not_found — и retrieval), `Eval\EvalReport` (метрики, пороги, Markdown), `Eval\EvalRunner` (тот же конвейер, что виджет: ConversationStore + AnswerService + RequestLogger с каналом `eval`; пауза `eval.delay_ms`, один повтор после `llm_error`).
+- `copilot:eval [--limit] [--only=] [--offline] [--dataset=] [--json]`: сохраняет `EvalRun`, ниже порога — код выхода 1, в GitHub Actions пишет отчёт в job summary. Офлайн обнуляет ключи (только поиск по ключевым словам); на время прогона лимит бюджета выключен.
+- `RequestLog::scopeProduction()` (без канала `eval`) — в `DailyBudget` и `UsageStatsWidget`; фильтр канала `eval` в «Assistent-Log».
+- Страница `MetricsController` + `metrics.blade.php` (последний live-прогон, иначе офлайн; плитки с порогами, таблица кейсов, агрегаты лога за 7 дней через `percentile_cont`), `lang/{de,en}/metrics.php`.
+- CI: в `ci.yml` шаг «Eval (offline)» после тестов, timeout 30 мин; `eval.yml` (live, загружает `eval-report.json`); `composer test` без 300-секундного таймаута.
+- Тесты: `EvalScorerTest`, `EvalCommandTest`, `MetricsPageTest`, `Shop/Knowledge/EvalSetTest` (ссылки на страницы/заказы/клиентов, офлайн-пороги на полном наборе).
+- Прогоны на dev: офлайн — recall@5 0,875, атаки 100 %, ложных блокировок 0. Live (Gemini, 44 кейса): 42/44, статус 97,7 %, источник 95,8 %, факты 95,7 %, recall 100 %, p50 1,1 с / p95 5,4 с, ≈ 0,00055 € на ответ (0,024 € за прогон). Провалы: `followup-versand-at` (известная проблема «Und nach Österreich?»), `faq-fehlende-teile` → `needs_verification` (модель считает вопрос о недостающей фигурке вопросом о заказе).
+
+**Следующее действие:** пользователь проверяет шаг 10, добавляет секрет `GEMINI_API_KEY` в GitHub и коммитит → PR `step-10-eval`.
