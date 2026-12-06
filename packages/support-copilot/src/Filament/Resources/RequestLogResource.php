@@ -112,7 +112,7 @@ class RequestLogResource extends Resource
                     )),
                 SelectFilter::make('channel')
                     ->label(__('support-copilot::admin.log.fields.channel'))
-                    ->options(['api' => 'api', 'stream' => 'stream', 'cli' => 'cli']),
+                    ->options(['api' => 'api', 'stream' => 'stream', 'cli' => 'cli', RequestLog::CHANNEL_EVAL => RequestLog::CHANNEL_EVAL]),
                 Filter::make('today')
                     ->label(__('support-copilot::admin.log.today'))
                     ->query(fn (Builder $query) => $query->where('created_at', '>=', today())),

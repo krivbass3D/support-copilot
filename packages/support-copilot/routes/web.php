@@ -6,9 +6,15 @@ use Krivbass3d\SupportCopilot\Http\AskController;
 use Krivbass3d\SupportCopilot\Http\AskStreamController;
 use Krivbass3d\SupportCopilot\Http\ConversationController;
 use Krivbass3d\SupportCopilot\Http\HandoffController;
+use Krivbass3d\SupportCopilot\Http\MetricsController;
 use Krivbass3d\SupportCopilot\Http\WidgetScriptController;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']))->name('health');
+
+// Public quality page (eval metrics + request log aggregates); off via support-copilot.eval.metrics_page.
+Route::get('/metrics/{locale?}', MetricsController::class)
+    ->where('locale', implode('|', array_map(fn ($locale) => preg_quote((string) $locale, '/'), (array) config('support-copilot.locales', ['de']))))
+    ->name('metrics');
 
 // Question endpoint: read-only. It reads the signed-in user from the session
 // but changes nothing, and other sites cannot read the JSON response (no CORS),

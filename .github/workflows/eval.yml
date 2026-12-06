@@ -1,0 +1,106 @@
+name: Eval (live)
+
+# Answer eval with the real model (Gemini). Needs the repository secret
+# GEMINI_API_KEY. Manual or weekly; the report lands in the job summary and
+# as the artifact eval-report.json. Fails below the thresholds.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Case ids or categories, comma-separated (empty = all)'
+        required: false
+        default: ''
+      limit:
+        description: 'Run only the first N cases (empty = all)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '0 5 * * 1' # Mondays 05:00 UTC
+
+concurrency:
+  group: eval-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PHP_VERSION: '8.4'
+  PHP_EXTENSIONS: pdo_pgsql, intl, bcmath, gd, exif, zip
+
+jobs:
+  eval:
+    name: eval (live)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      pgsql:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_USER: sail
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sail -d testing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: testing
+      DB_USERNAME: sail
+      DB_PASSWORD: password
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the API key secret
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Repository secret GEMINI_API_KEY is not set."
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - uses: ramsey/composer-install@v4
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Seed demo shop and build the index (with embeddings)
+        run: |
+          php artisan migrate --force --seed
+          php artisan copilot:index
+
+      - name: Eval (live)
+        env:
+          ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          args=()
+          [ -n "$ONLY" ] && args+=(--only="$ONLY")
+          [ -n "$LIMIT" ] && args+=(--limit="$LIMIT")
+          php artisan copilot:eval --json "${args[@]}" > eval-report.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval-report.json
+          if-no-files-found: ignore
