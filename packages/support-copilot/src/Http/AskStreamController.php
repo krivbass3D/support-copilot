@@ -39,6 +39,7 @@ class AskStreamController
                     $customer,
                     $token,
                     fn (string $stage) => $this->send('status', ['stage' => $stage]),
+                    'stream',
                 );
 
                 $this->sendText($answer);
