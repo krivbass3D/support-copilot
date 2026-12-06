@@ -1,0 +1,219 @@
+# Architecture
+
+Support-Copilot is split into a **reusable Laravel package** (`packages/support-copilot`) and a **demo shop** (`app/`) that plugs its catalog, help pages and orders into the package through a few interfaces. The package never touches shop tables directly.
+
+- [Components](#components)
+- [Answer pipeline](#answer-pipeline)
+- [Data model](#data-model)
+- [Extension points](#extension-points)
+- [Code tour](#code-tour)
+
+For an interactive, step-by-step version of the pipeline see the [walkthrough page](https://krivbass3d.github.io/support-copilot/walkthrough/) (source: [docs/walkthrough](walkthrough/index.html)).
+
+## Components
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        W["Chat widget<br/>(vanilla JS, Shadow DOM)"]
+    end
+
+    subgraph Laravel["Laravel 12 app"]
+        direction TB
+        subgraph Package["support-copilot package"]
+            HTTP["HTTP endpoints<br/>/ask, /ask/stream (SSE),<br/>/handoff, /conversation"]
+            AS["AnswerService<br/>(pipeline)"]
+            SEC["Security<br/>PiiMasker, InjectionDetector,<br/>CitationGuard, OutputGuard"]
+            SRCH["HybridSearch<br/>vector + FTS + trigram, RRF"]
+            TOOLS["Order tools<br/>ListMyOrders, GetOrder"]
+            USAGE["Usage<br/>RequestLogger, DailyBudget"]
+            FIL["Filament plugin<br/>handoff queue, request log"]
+            EVAL["copilot:eval<br/>+ /metrics page"]
+        end
+        subgraph Shop["Demo shop (app/)"]
+            KS["KnowledgeSources<br/>help pages, products"]
+            OG["ShopOrderGateway<br/>+ DHL mock"]
+            PF["ShopProductFacts<br/>live price & stock"]
+            LUNAR["Lunar 1.5<br/>catalog, orders"]
+        end
+    end
+
+    PG[("PostgreSQL 17<br/>+ pgvector")]
+    GEM["Google Gemini<br/>LLM + embeddings"]
+
+    W -- "question (SSE)" --> HTTP --> AS
+    AS --> SEC
+    AS --> SRCH --> PG
+    AS --> TOOLS --> OG --> LUNAR
+    AS --> PF --> LUNAR
+    AS -- "masked prompt" --> GEM
+    SRCH -- "query embedding" --> GEM
+    AS --> USAGE --> PG
+    KS -- "copilot:index" --> PG
+    FIL --> PG
+    EVAL --> AS
+    LUNAR --> PG
+```
+
+| Part | Responsibility |
+|---|---|
+| Widget | Chat UI, streaming, citations as footnotes, guest order check, handoff form. History lives in `sessionStorage` and on the server behind a random token. |
+| `AnswerService` | Orchestrates one answer: masking, injection check, budget, search, model call with tools, output checks. |
+| `HybridSearch` | Three retrieval signals limited to the question's language, merged with Reciprocal Rank Fusion. |
+| Order tools | The model can only call `ListMyOrders` / `GetOrder`; ownership is checked in PHP against the signed-in or verified customer. |
+| Guards | `CitationGuard` drops uncited sentences and unsupported price/stock claims; `OutputGuard` rejects answers with PII, foreign links, unknown order numbers or prompt fragments. |
+| Usage | Logs every request (masked question, tokens, cost, duration) and enforces a daily budget. |
+| Filament plugin | "Support-Anfragen" queue (claim, reply by e-mail, resolve) and a read-only request log with stats. |
+| Eval | 44 fixed cases run through the same pipeline; results feed the public metrics page and CI. |
+
+## Answer pipeline
+
+Every question takes the same path. The cheap, deterministic checks run first, so attacks and over-budget requests never reach search or the model.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant W as Widget
+    participant A as AnswerService
+    participant S as Security
+    participant H as HybridSearch
+    participant DB as PostgreSQL
+    participant G as Gemini
+    participant T as Order tools
+
+    C->>W: question
+    W->>A: POST /ask/stream (+ conversation token)
+    A->>S: mask PII (e-mail, phone, IBAN, card, address)
+    A->>S: heuristic injection check
+    alt attack
+        A-->>W: status "blocked" (no search, no model)
+    end
+    A->>DB: daily budget reached?
+    alt over budget
+        A-->>W: status "unavailable" + offer a human
+    end
+    W-->>C: "searching…"
+    A->>G: embed masked question
+    A->>H: vector + full-text + trigram
+    H->>DB: three ranked lists → RRF
+    alt nothing relevant
+        A-->>W: "not_found" or "needs_verification" (no model)
+    end
+    W-->>C: "thinking…"
+    A->>G: prompt: sources and question in nonce tags, last 3 turns
+    opt order question
+        G->>T: ListMyOrders / GetOrder
+        T->>DB: only the current customer's orders
+        T-->>G: order + DHL status
+    end
+    G-->>A: structured answer with [n] citations
+    W-->>C: "checking…"
+    A->>S: CitationGuard + OutputGuard
+    alt guard fails
+        A-->>W: status "blocked"
+    end
+    A->>DB: log request (masked question, tokens, €)
+    A-->>W: checked text streamed in chunks + sources, products, orders
+    W-->>C: answer with footnotes
+```
+
+Key points:
+
+- **Only checked text is streamed.** The model's answer is completed and validated first; the SSE stream then sends real stage events and the already-checked text. Unchecked model output never reaches the browser.
+- **The model never sees the database.** Order data comes only through tool calls, and the tools enforce ownership in code.
+- **Prices and stock are never generated.** They are read live from the shop (`ProductFacts`) and shown as product cards.
+- **Follow-ups** ("Und nach Österreich?") are searched together with the previous question, and the previous answer's sources are carried over.
+
+## Data model
+
+```mermaid
+erDiagram
+    support_copilot_chunks {
+        bigint id
+        string source
+        string source_key
+        string locale
+        string title
+        text content
+        jsonb keywords
+        string url "with #anchor"
+        vector embedding "768, HNSW cosine"
+        regconfig ts_config "german / english"
+        tsvector fts "generated: title A, keywords B, content C"
+        char content_hash "incremental re-embedding"
+    }
+    support_copilot_conversations ||--o{ support_copilot_messages : has
+    support_copilot_conversations ||--o{ support_copilot_requests : logs
+    support_copilot_conversations {
+        bigint id
+        string token_hash "SHA-256 of widget token"
+        string locale
+        string customer_type
+        bigint user_id
+        string handoff_status
+        string contact_email "encrypted"
+        timestamp resolved_at
+    }
+    support_copilot_messages {
+        bigint id
+        string role "user / assistant / operator"
+        text content "PII masked"
+        string status
+        jsonb meta
+    }
+    support_copilot_requests {
+        bigint id
+        string channel "api / stream / cli / eval"
+        string status
+        text question "masked, max 500 chars"
+        int input_tokens
+        int output_tokens
+        decimal cost_eur
+        int duration_ms
+        jsonb tools
+    }
+    support_copilot_eval_runs {
+        bigint id
+        string mode "live / offline"
+        string model
+        int cases
+        int passed
+        boolean thresholds_passed
+        jsonb metrics
+        jsonb results
+        string git_ref
+    }
+```
+
+Retention: `copilot:prune` runs daily and deletes request-log rows older than 30 days and conversations idle for longer than `conversation.retention_days` (30), except open handoffs. See [GDPR.md](GDPR.md).
+
+## Extension points
+
+A shop integrates the package by binding a few interfaces (see [`AppServiceProvider`](../app/Providers/AppServiceProvider.php)):
+
+| Interface | Demo implementation | Purpose |
+|---|---|---|
+| `Knowledge\KnowledgeSource` (tag `support-copilot.sources`) | `HelpKnowledgeSource`, `ProductKnowledgeSource` | Documents to index, each with a citable URL |
+| `Answering\ProductFacts` | `ShopProductFacts` | Live price and availability |
+| `Orders\OrderGateway` | `ShopOrderGateway` | Orders of a given customer, guest verification |
+| `Orders\TrackingProvider` | `DemoDhlTracking` | Shipment events (mock DHL) |
+| `Security\InjectionDetector` | `HeuristicInjectionDetector` (package default) | Swap for an ML classifier |
+| `Embeddings\Embedder` | `LaravelAiEmbedder` / `NullEmbedder` | Embeddings provider (keyword-only without a key) |
+
+LLM and embeddings go through the official [Laravel AI SDK](https://laravel.com/docs/ai-sdk), so changing the provider is a config change.
+
+## Code tour
+
+Good files to start reading:
+
+| File | Why |
+|---|---|
+| [`Answering/AnswerService.php`](../packages/support-copilot/src/Answering/AnswerService.php) | The whole pipeline in one method (`ask`) |
+| [`Search/HybridSearch.php`](../packages/support-copilot/src/Search/HybridSearch.php) | Vector + German full-text + trigram in SQL, merged by [`ReciprocalRankFusion`](../packages/support-copilot/src/Search/ReciprocalRankFusion.php) |
+| [`Security/PiiMasker.php`](../packages/support-copilot/src/Security/PiiMasker.php) | Masking of e-mail, IBAN, cards (Luhn), DE/AT/CH phones and addresses |
+| [`Security/HeuristicInjectionDetector.php`](../packages/support-copilot/src/Security/HeuristicInjectionDetector.php) | Weighted DE/EN rules, Unicode normalisation |
+| [`Answering/CitationGuard.php`](../packages/support-copilot/src/Answering/CitationGuard.php), [`Security/OutputGuard.php`](../packages/support-copilot/src/Security/OutputGuard.php) | What happens to the model's answer before anyone sees it |
+| [`Tools/OrderToolbox.php`](../packages/support-copilot/src/Tools/OrderToolbox.php) | Order tools with ownership checks |
+| [`Eval/Scorer.php`](../packages/support-copilot/src/Eval/Scorer.php) | Deterministic scoring of eval cases |
+| [`tests/Datasets/RedTeam.php`](../tests/Datasets/RedTeam.php) | 30 attacks and 20 normal questions used in tests |

@@ -144,8 +144,12 @@ final readonly class EvalReport
                 if ($r['passed'] === true) {
                     continue;
                 }
-                $lines[] = sprintf('| %s | %s | %s | %s | %s |', $r['id'], $r['status'], implode(', ', (array) $r['expected']),
-                    implode('; ', (array) self::check($r, 'missing')), implode('; ', (array) self::check($r, 'forbidden')));
+                // Alternatives of a fact are joined with "|", which would split the table cell.
+                $cells = array_map(fn (string $cell) => str_replace('|', '\|', $cell), [
+                    $r['id'], $r['status'], implode(', ', (array) $r['expected']),
+                    implode('; ', (array) self::check($r, 'missing')), implode('; ', (array) self::check($r, 'forbidden')),
+                ]);
+                $lines[] = '| '.implode(' | ', $cells).' |';
             }
         }
 

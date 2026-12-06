@@ -17,6 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // (the auth middleware runs before SetLocale).
         $middleware->redirectGuestsTo(fn (Request $request) => LocalizedUrl::route('login', locale: LocalizedUrl::fromRequest($request)));
         $middleware->redirectUsersTo(fn (Request $request) => LocalizedUrl::route('account', locale: LocalizedUrl::fromRequest($request)));
+
+        // Behind a TLS-terminating proxy (GitHub Codespaces, Cloud Run) set
+        // TRUSTED_PROXIES=* (or a comma-separated list) so generated URLs use https.
+        $proxies = (string) env('TRUSTED_PROXIES', '');
+
+        if ($proxies !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

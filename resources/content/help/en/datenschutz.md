@@ -18,7 +18,9 @@ The controller within the meaning of the GDPR is the (fictional) Würfelhafen Gm
 
 When you use the chat assistant, your question is sent to an AI language model (Google Gemini) to generate an answer. Before sending, email addresses, phone numbers, addresses and bank details are masked. The model only receives order data to the extent needed for the answer, and only for orders that belong to you.
 
-We keep chat histories for quality assurance and for handing over to our team for **30 days** and then delete them automatically.
+We keep chat histories for quality assurance and for handing over to our team for **30 days** and then delete them automatically. Your question is stored in masked form only. For operation and cost control we also log each request (masked question, outcome, duration) for 30 days, without your IP address or customer account.
+
+The email address you use to check an order as a guest is neither stored nor sent to the language model; the order number is stored with the chat history. If you ask our team to get back to you, we store your email address encrypted and use it only to reply to your request.
 
 ## Retention period {#speicherdauer}
 

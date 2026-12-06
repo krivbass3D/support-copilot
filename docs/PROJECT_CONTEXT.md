@@ -78,9 +78,9 @@
 7. ✅ Виджет чата на витрине (стриминг) (PR #9).
 8. ✅ Handoff + очередь в админке (Filament) + многоходовой контекст (уточняющие вопросы: история диалога на сервере → LLM) (PR #10).
 9. ✅ Журнал запросов и стоимости + дневной бюджет-лимит для демо + retention/автоочистка логов и диалогов (PR #11).
-10. Eval-набор + страница метрик + eval в CI (ветка `step-10-eval`).
-11. Деплой: Cloud Run + Neon.
-12. README, схема архитектуры, страница DSGVO.
+10. ✅ Eval-набор + страница метрик + eval в CI (PR #12).
+11. ⏭ Деплой: Cloud Run + Neon — пропущен по решению пользователя (06.12.2026), в README как roadmap.
+12. README, схема архитектуры, страница DSGVO + оформление для портфолио (ветка `step-12-docs`).
 
 ## 6. Журнал выполненного (шаг 1)
 - **1.1** `laravel/laravel:^12` (v12.75.0) в `~/projects/support-copilot` (WSL).
@@ -233,7 +233,7 @@
 - Filament: `RequestLogResource` («Assistent-Log», фильтры статус/канал/сегодня, поиск по вопросу) и `UsageStatsWidget` (запросы, доля отвеченных, € и % лимита) над логом и над Support-Anfragen. Doctor: строка «Request log».
 - Тесты: `UsageTest` (11). Пробный прогон (Gemini, 10 вопросов CLI): ~1000–1500 входных / 25–135 выходных токенов, 5–11 эмбеддинг-токенов, ≈ 0,0004 € за ответ (лимит 1 € ≈ 2500 ответов); инъекция — 0 токенов; лимит 0,001 € → `unavailable` + `daily_budget`.
 
-## 15. Текущая точка: шаг 10 — eval-набор, метрики, eval в CI
+## 15. Шаг 10 — eval-набор, метрики, eval в CI (завершён, PR #12)
 Ветка: `step-10-eval` (от `main` после PR #11). Решения (все 9 рекомендаций приняты): набор `database/data/eval/answers.json` (~40 кейсов DE/EN); оценка детерминированная, без LLM-судьи (статус, процитированный источник, обязательные факты, запрещённый текст); метрики: точность статуса, попадание в источник, полнота фактов, recall@5, доля заблокированных атак, ложные блокировки, p50/p95, токены и € на ответ + агрегаты лога за 7 дней; прогоны в `support_copilot_eval_runs` + `--json`; публичная страница `/support-copilot/metrics` (DE/EN, отключается в конфиге); CI офлайн на каждом PR + live `eval.yml` (вручную + еженедельно, секрет `GEMINI_API_KEY`); live-пороги статус ≥ 85 %, источник ≥ 85 %, атаки 100 %; пауза 4 с между кейсами, канал `eval` вне лимита и статистики; `disableProcessTimeout` для `composer test`.
 
 ### Журнал 10
@@ -246,4 +246,16 @@
 - Тесты: `EvalScorerTest`, `EvalCommandTest`, `MetricsPageTest`, `Shop/Knowledge/EvalSetTest` (ссылки на страницы/заказы/клиентов, офлайн-пороги на полном наборе).
 - Прогоны на dev: офлайн — recall@5 0,875, атаки 100 %, ложных блокировок 0. Live (Gemini, 44 кейса): 42/44, статус 97,7 %, источник 95,8 %, факты 95,7 %, recall 100 %, p50 1,1 с / p95 5,4 с, ≈ 0,00055 € на ответ (0,024 € за прогон). Провалы: `followup-versand-at` (известная проблема «Und nach Österreich?»), `faq-fehlende-teile` → `needs_verification` (модель считает вопрос о недостающей фигурке вопросом о заказе).
 
-**Следующее действие:** пользователь проверяет шаг 10, добавляет секрет `GEMINI_API_KEY` в GitHub и коммитит → PR `step-10-eval`.
+## 16. Текущая точка: шаг 12 — README, архитектура, DSGVO, портфолио
+Ветка: `step-12-docs` (от `main` после PR #12). Шаг 11 (деплой) пропущен. Цель: портфолио для рекрутеров и коллег. Принято: README по уровням (рекрутер 30 с / инженер 5 мин / запуск), docs ARCHITECTURE/DECISIONS/GDPR/EVAL, README.de, README пакета, SECURITY.md, Codespaces, интерактивная пошаговая страница (GitHub Pages из `/docs`), страница Datenschutz дополнена, шпаргалка к собеседованию и тексты для GitHub/LinkedIn (вне репо).
+
+### Журнал 12
+- `README.md` переписан: питч, строка метрик, GIF (`docs/images/widget.gif` записывает пользователь), Mermaid-схема, «Try it» (9 вопросов с демо-данными), quick start (добавлены npm build, `migrate --seed`, `copilot:index`), команды, качество, known limitations, roadmap (деплой не сделан). `README.de.md` — краткая версия.
+- `docs/ARCHITECTURE.md` (компоненты, sequence одного запроса, ER таблиц `support_copilot_*`, точки расширения, code tour), `docs/DECISIONS.md` (10 решений с компромиссами), `docs/GDPR.md` (таблица данных, Gemini: для EEA/CH/UK только платный тариф по условиям API, чек-лист), `docs/EVAL.md` (генерируется).
+- `copilot:eval --markdown=путь` (+ тест), экранирование `|` в Markdown-отчёте; `eval.yml` кладёт `EVAL.md` в артефакт (main защищён — без автокоммита), бейдж статуса eval.yml в README.
+- `.devcontainer/` (Docker-in-Docker + Sail, `setup.sh`: APP_URL Codespaces, composer, npm build, seed, index); `bootstrap/app.php`: `TRUSTED_PROXIES` (+ `.env.example`). В Codespaces ещё не проверено.
+- `docs/walkthrough/index.html`: один файл без сборки, 5 сценариев (вопрос, гость, чужой заказ, инъекция, уточнение), SVG sequence по шагам, «Назад/Дальше», стрелки, `#scenario/step`, без JS — списки, мобильная и тёмная тема; данные из `copilot:ask --debug`.
+- Datenschutz DE/EN (раздел chat-assistent): маскированное хранение, лог без IP 30 дней, e-mail гостя не хранится, e-mail handoff зашифрован; переиндексировано.
+- Скриншоты: `docs/images/metrics.png`, `walkthrough.png`, `social-preview.png` (headless Chrome).
+- Live eval 06.12: 42/44, статус 97,7 %, источник 95,8 %, p50 1,18 с, 0,00058 €/ответ.
+
