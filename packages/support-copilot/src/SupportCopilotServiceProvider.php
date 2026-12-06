@@ -3,6 +3,7 @@
 namespace Krivbass3d\SupportCopilot;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -26,12 +27,28 @@ use Krivbass3d\SupportCopilot\Security\HeuristicInjectionDetector;
 use Krivbass3d\SupportCopilot\Security\InjectionDetector;
 use Krivbass3d\SupportCopilot\Security\OutputGuard;
 use Krivbass3d\SupportCopilot\Security\PiiMasker;
+use Krivbass3d\SupportCopilot\Usage\CostCalculator;
+use Krivbass3d\SupportCopilot\Usage\DailyBudget;
+use Krivbass3d\SupportCopilot\Usage\RequestLogger;
+use Krivbass3d\SupportCopilot\Usage\UsageMeter;
 
 class SupportCopilotServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/support-copilot.php', 'support-copilot');
+
+        // One meter per request (or console command): tokens of the current answer.
+        $this->app->scoped(UsageMeter::class);
+        $this->app->bind(CostCalculator::class, fn () => new CostCalculator((array) config('support-copilot.usage.prices')));
+        $this->app->bind(DailyBudget::class, fn () => new DailyBudget((float) config('support-copilot.limits.daily_budget_eur', 0)));
+        $this->app->bind(RequestLogger::class, fn ($app) => new RequestLogger(
+            $app->make(UsageMeter::class),
+            $app->make(CostCalculator::class),
+            // The log always gets the masked question, whatever security.pii says.
+            new PiiMasker,
+            (bool) config('support-copilot.usage.log', true),
+        ));
 
         // Not singletons: the choice depends on config (API key), which tests change.
         $this->app->bind(Embedder::class, fn () => self::embedder());
@@ -79,6 +96,7 @@ class SupportCopilotServiceProvider extends ServiceProvider
             $app->make(PiiMasker::class),
             $app->make(InjectionDetector::class),
             $app->make(OutputGuard::class),
+            $app->make(DailyBudget::class),
         ));
         $this->app->bind(ConversationStore::class, fn ($app) => new ConversationStore(
             $app->make(PiiMasker::class),
@@ -105,11 +123,20 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 ->group(__DIR__.'/../routes/web.php');
         }
 
+        // Retention cleanup; needs `schedule:run` (cron / Cloud Scheduler) in production.
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('copilot:prune')
+                ->dailyAt((string) config('support-copilot.usage.prune_at', '03:00'))
+                ->withoutOverlapping()
+                ->onOneServer();
+        });
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 Console\AskCommand::class,
                 Console\DoctorCommand::class,
                 Console\IndexCommand::class,
+                Console\PruneCommand::class,
                 Console\SearchCommand::class,
             ]);
 
@@ -143,6 +170,7 @@ class SupportCopilotServiceProvider extends ServiceProvider
             queryOptions: (array) ($config['query_options'] ?? []),
             queryCacheSeconds: isset($config['query_cache_seconds']) ? (int) $config['query_cache_seconds'] : null,
             batchDelayMs: (int) ($config['batch_delay_ms'] ?? 15000),
+            meter: app(UsageMeter::class),
         );
     }
 }

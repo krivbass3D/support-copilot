@@ -11,6 +11,7 @@ use Krivbass3d\SupportCopilot\Answering\ProductFact;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 use Krivbass3d\SupportCopilot\Orders\OrderSummary;
+use Krivbass3d\SupportCopilot\Usage\RequestLogger;
 
 class AskCommand extends Command
 {
@@ -25,7 +26,7 @@ class AskCommand extends Command
 
     protected $description = 'Ask the assistant a question (RAG with source links, order tools)';
 
-    public function handle(AnswerService $service, OrderGateway $orders): int
+    public function handle(AnswerService $service, OrderGateway $orders, RequestLogger $logger): int
     {
         $locale = (string) ($this->option('locale') ?: (config('support-copilot.locales')[0] ?? 'de'));
 
@@ -41,9 +42,14 @@ class AskCommand extends Command
             return self::INVALID;
         }
 
+        $logger->begin();
+
         $answer = $customer === null
             ? $service->verificationFailed($locale)
             : $service->ask((string) $this->argument('question'), $locale, $customer);
+
+        // Counts towards the daily budget like widget requests.
+        $logger->record((string) $this->argument('question'), $answer, 'cli');
 
         if ($this->option('json')) {
             $this->line((string) json_encode($answer->toArray((bool) $this->option('debug')), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));

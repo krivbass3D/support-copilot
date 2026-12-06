@@ -55,4 +55,25 @@ return [
         'replied_widget_only' => 'Reply saved (shown in the chat only, no e-mail sent)',
         'resolved' => 'Request resolved',
     ],
+    'usage' => [
+        'requests_today' => 'Assistant requests today',
+        'answered_today' => 'Answered',
+        'cost_today' => 'Estimated cost today',
+        'of_budget' => ':percent % of the daily limit (:limit €)',
+        'no_budget' => 'No daily limit set',
+    ],
+    'log' => [
+        'label' => 'Assistant request',
+        'plural_label' => 'Assistant log',
+        'today' => 'Today only',
+        'tokens_hint' => 'Input / output (LLM) / embeddings',
+        'fields' => [
+            'time' => 'Time',
+            'question' => 'Question (masked)',
+            'channel' => 'Channel',
+            'tokens' => 'Tokens',
+            'cost' => 'Cost',
+            'duration' => 'Duration',
+        ],
+    ],
 ];

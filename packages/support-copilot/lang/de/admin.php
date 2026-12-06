@@ -55,4 +55,25 @@ return [
         'replied_widget_only' => 'Antwort gespeichert (nur im Chat sichtbar, keine E-Mail gesendet)',
         'resolved' => 'Anfrage erledigt',
     ],
+    'usage' => [
+        'requests_today' => 'Anfragen an den Assistenten heute',
+        'answered_today' => 'Davon beantwortet',
+        'cost_today' => 'Geschätzte Kosten heute',
+        'of_budget' => ':percent % vom Tageslimit (:limit €)',
+        'no_budget' => 'Kein Tageslimit gesetzt',
+    ],
+    'log' => [
+        'label' => 'Assistent-Anfrage',
+        'plural_label' => 'Assistent-Log',
+        'today' => 'Nur heute',
+        'tokens_hint' => 'Eingabe / Ausgabe (LLM) / Embeddings',
+        'fields' => [
+            'time' => 'Zeit',
+            'question' => 'Frage (maskiert)',
+            'channel' => 'Kanal',
+            'tokens' => 'Tokens',
+            'cost' => 'Kosten',
+            'duration' => 'Dauer',
+        ],
+    ],
 ];

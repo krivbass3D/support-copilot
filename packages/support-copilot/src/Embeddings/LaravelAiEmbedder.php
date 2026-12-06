@@ -3,6 +3,7 @@
 namespace Krivbass3d\SupportCopilot\Embeddings;
 
 use Illuminate\Support\Sleep;
+use Krivbass3d\SupportCopilot\Usage\UsageMeter;
 use Laravel\Ai\Embeddings;
 use Laravel\Ai\Exceptions\FailoverableException;
 use RuntimeException;
@@ -28,7 +29,11 @@ class LaravelAiEmbedder implements Embedder
         private readonly array $queryOptions = [],
         private readonly ?int $queryCacheSeconds = null,
         private readonly int $batchDelayMs = 0,
+        private readonly ?UsageMeter $meter = null,
     ) {}
+
+    /** Input tokens the provider reported for the last call (0 if it reports none). */
+    private int $lastTokens = 0;
 
     /** When the last document batch was sent (hrtime, ns), for pacing. */
     private ?int $lastBatchAt = null;
@@ -75,7 +80,13 @@ class LaravelAiEmbedder implements Embedder
 
     public function embedQuery(string $text): array
     {
-        return $this->generate([$text], $this->queryOptions, $this->queryCacheSeconds)[0];
+        $vector = $this->generate([$text], $this->queryOptions, $this->queryCacheSeconds)[0];
+
+        // Only questions count towards the request's cost; Gemini may report
+        // no token count, then about four characters make one token.
+        $this->meter?->addEmbedding($this->lastTokens > 0 ? $this->lastTokens : (int) ceil(mb_strlen($text) / 4));
+
+        return $vector;
     }
 
     /**
@@ -97,6 +108,7 @@ class LaravelAiEmbedder implements Embedder
 
                 /** @var list<list<float>> $embeddings */
                 $embeddings = array_values($response->embeddings);
+                $this->lastTokens = $response->usage->inputTokens;
 
                 if (count($embeddings) !== count($texts)) {
                     throw new RuntimeException('Embeddings provider returned '.count($embeddings).' vectors for '.count($texts).' texts.');

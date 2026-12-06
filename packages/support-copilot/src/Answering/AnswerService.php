@@ -19,10 +19,11 @@ use Krivbass3d\SupportCopilot\Security\MaskedText;
 use Krivbass3d\SupportCopilot\Security\OutputGuard;
 use Krivbass3d\SupportCopilot\Security\PiiMasker;
 use Krivbass3d\SupportCopilot\Tools\OrderToolbox;
+use Krivbass3d\SupportCopilot\Usage\DailyBudget;
 use Throwable;
 
 /**
- * Retrieval-augmented answer: PII masking → injection check → hybrid
+ * Retrieval-augmented answer: PII masking → injection check → daily budget → hybrid
  * search → numbered sources in nonce-tagged blocks → Gemini (with order
  * tools for an identified customer) → CitationGuard → OutputGuard → live
  * product facts and order cards from the shop database.
@@ -45,6 +46,7 @@ class AnswerService
         private readonly ?PiiMasker $pii = null,
         private readonly ?InjectionDetector $detector = null,
         private readonly ?OutputGuard $output = null,
+        private readonly ?DailyBudget $budget = null,
     ) {}
 
     /**
@@ -78,6 +80,11 @@ class AnswerService
 
         if ($verdict?->isAttack() && $this->injectionMode() === 'block') {
             return $this->fallback(AnswerStatus::Blocked, $locale, $debug + ['reason' => 'prompt_injection']);
+        }
+
+        // Over today's limit: no search (embeddings) and no model call.
+        if ($this->budget?->exceeded()) {
+            return $this->fallback(AnswerStatus::Unavailable, $locale, $debug + ['reason' => 'daily_budget'], 'daily_budget');
         }
 
         $progress?->__invoke('searching');
@@ -524,10 +531,11 @@ class AnswerService
 
     /**
      * @param  array<string, mixed>  $debug
+     * @param  string|null  $messageKey  key in "fallback" when the text differs from the status (e.g. daily_budget)
      */
-    private function fallback(AnswerStatus $status, string $locale, array $debug): Answer
+    private function fallback(AnswerStatus $status, string $locale, array $debug, ?string $messageKey = null): Answer
     {
-        $messages = (array) ($this->config['fallback'][$status->value] ?? []);
+        $messages = (array) ($this->config['fallback'][$messageKey ?? $status->value] ?? $this->config['fallback'][$status->value] ?? []);
         $text = (string) ($messages[$locale] ?? reset($messages) ?: '');
         $suggest = $this->handoffEnabled()
             && in_array($status->value, (array) ($this->config['handoff']['suggest_on'] ?? []), true);

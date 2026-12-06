@@ -81,6 +81,11 @@ return [
                 'de' => 'Der Assistent ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal oder schreib uns eine E-Mail (Kontakt im Impressum).',
                 'en' => 'The assistant is not available right now. Please try again in a moment or send us an e-mail (contact details in the imprint).',
             ],
+            // Status "unavailable" after the daily budget is used up (limits.daily_budget_eur).
+            'daily_budget' => [
+                'de' => 'Der Assistent hat für heute Pause. Unser Team hilft dir gern persönlich weiter – oder versuch es morgen noch einmal.',
+                'en' => 'The assistant is taking a break for today. Our team is happy to help you personally, or try again tomorrow.',
+            ],
             'blocked' => [
                 'de' => 'Dabei kann ich dir leider nicht helfen. Ich beantworte gern Fragen zu unseren Spielen, zu Versand, Rückgabe, Zahlung und zu deiner Bestellung.',
                 'en' => 'I am afraid I cannot help with that. I am happy to answer questions about our games, shipping, returns, payment and your order.',
@@ -220,7 +225,7 @@ return [
     | "history_turns" question/answer pairs. A follow-up of at most
     | "follow_up_max_words" words is searched together with the previous
     | question. Conversations idle longer than "retention_days" are not
-    | continued (automatic cleanup follows with the request log).
+    | continued and are deleted by `copilot:prune` (except open handoffs).
     |
     */
     'conversation' => [
@@ -252,8 +257,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Request log and cost
+    |--------------------------------------------------------------------------
+    |
+    | Every answered question is logged with its outcome, tokens, duration
+    | and an estimated cost (masked question only; no answer text, IP or
+    | user id). Prices are EUR per 1M tokens for the configured models;
+    | defaults: Gemini 3.1 Flash-Lite $0.25 / $1.50, gemini-embedding-001
+    | $0.15, converted at ~0.92 (check ai.google.dev/pricing). The free tier
+    | is not billed, so the cost is an estimate for the daily budget.
+    |
+    | `copilot:prune` (scheduled daily at "prune_at") deletes log rows older
+    | than "retention_days" and idle conversations (conversation.retention_days).
+    |
+    */
+    'usage' => [
+        'log' => (bool) env('SUPPORT_COPILOT_REQUEST_LOG', true),
+        'retention_days' => (int) env('SUPPORT_COPILOT_LOG_RETENTION_DAYS', 30),
+        'prune_at' => env('SUPPORT_COPILOT_PRUNE_AT', '03:00'),
+        'prices' => [
+            'llm_input' => (float) env('SUPPORT_COPILOT_PRICE_LLM_INPUT', 0.23),
+            'llm_output' => (float) env('SUPPORT_COPILOT_PRICE_LLM_OUTPUT', 1.38),
+            'embedding_input' => (float) env('SUPPORT_COPILOT_PRICE_EMBEDDING_INPUT', 0.14),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Limits for the public demo
     |--------------------------------------------------------------------------
+    |
+    | "daily_budget_eur": once today's estimated cost in the request log
+    | reaches it, the assistant answers "unavailable" (and suggests the
+    | operator) without search or model until midnight. 0 = no limit.
+    |
     */
     'limits' => [
         'requests_per_minute' => (int) env('SUPPORT_COPILOT_RPM', 10),

@@ -1,12 +1,12 @@
 # State
 
-- **Current step:** 8 — operator handoff + Filament queue + follow-up questions, implemented on branch `step-8-handoff` (uncommitted), waiting for user review and commit.
-- **Done:** steps 1–7 (… security PR #8, chat widget PR #9).
-- **Conversations:** tables `support_copilot_conversations` / `_messages` (customer text PII-masked, contact e-mail encrypted, widget holds only a random token, DB stores its SHA-256). `ConversationStore` + `Chat`; `/ask` and `/ask/stream` take and return `conversation`.
-- **Follow-ups:** last 3 Q/A pairs go to the LLM in a `<history-nonce>` block; a follow-up of ≤ 8 words is searched with the previous question, and the sources the previous answer cited come first (`carried_sources`).
-- **Handoff:** `POST /support-copilot/handoff` (e-mail required for guests), `POST /support-copilot/conversation` (operator replies, 30/min). Suggested after not_found/unavailable or a vector-only low score (< 0.7). Widget: person button, suggestion link, form, polls replies every 30 s.
-- **Admin:** `SupportCopilotPlugin` in the Lunar panel → "Support-Anfragen" (badge, status filter, transcript, take / reply by e-mail `OperatorReply` / resolve / reopen).
-- **Live check:** 17 questions with Gemini: DE/EN follow-ups understood, guest order follow-up OK, attack blocked and kept out of history, handoff → operator reply in widget + Mailpit.
-- **Checks:** doctor, Pint, Larastan green; 333 tests green (434 s locally; `composer test` hits Composer 300 s timeout, ran via `sail artisan test`).
-- **Open:** "Und nach Österreich?" after an answer that already named Austria → model answers about returns; daily budget limit, request/cost log, retention cleanup → step 9.
-- **Next:** user review → commit + PR `step-8-handoff` → step 9.
+- **Current step:** 9 — request/cost log, daily budget, retention cleanup, implemented on branch `step-9-usage-log` (uncommitted), waiting for user review and commit.
+- **Done:** steps 1–8 (… chat widget PR #9, handoff + follow-ups PR #10).
+- **Log:** table `support_copilot_requests` (masked question ≤ 500, channel api/stream/cli, status, reason, model, LLM + embedding tokens, `cost_eur`, duration, tool names; no answer/IP/user id). `Usage\RequestLogger` in `Chat::ask` and `copilot:ask`; `UsageMeter` counts question embeddings (estimate 4 chars/token when Gemini reports none).
+- **Cost:** `usage.prices` EUR per 1M tokens (0.23 / 1.38 / 0.14). Live: ≈ 0.0004 € per answer.
+- **Budget:** `SUPPORT_COPILOT_DAILY_BUDGET_EUR` (0 = off, `.env.example` = 1). Over the limit → `unavailable`, reason `daily_budget`, own text + operator suggestion, no search/LLM.
+- **Cleanup:** `copilot:prune [--dry-run]`, scheduled daily 03:00: log > 30 days, idle conversations > `retention_days` except open/in-progress handoffs. Cloud Run needs Cloud Scheduler → `schedule:run` (deploy step).
+- **Admin:** "Assistent-Log" (read-only, filters) + `UsageStatsWidget` (requests, % answered, € / % of limit) on the log and on Support-Anfragen. Doctor: "Request log" row.
+- **Checks:** doctor, Pint, Larastan green; 344 tests green (393 s via `sail artisan test`).
+- **Open:** "Und nach Österreich?" follow-up issue from step 8 still open.
+- **Next:** user review → commit + PR `step-9-usage-log` → step 10 (eval set + metrics).

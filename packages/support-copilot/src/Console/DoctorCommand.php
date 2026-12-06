@@ -8,6 +8,7 @@ use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Models\Chunk;
 use Krivbass3d\SupportCopilot\Security\InjectionDetector;
 use Krivbass3d\SupportCopilot\Security\InjectionVerdict;
+use Krivbass3d\SupportCopilot\Usage\DailyBudget;
 use Throwable;
 
 class DoctorCommand extends Command
@@ -37,6 +38,7 @@ class DoctorCommand extends Command
             $this->checkIndex(),
             $this->checkSecurity(),
             $this->checkIndexInjections(),
+            $this->checkUsage(),
         ];
 
         $icons = [self::OK => '✅', self::WARN => '⚠️', self::FAIL => '❌'];
@@ -186,6 +188,32 @@ class DoctorCommand extends Command
         return $missing > 0 && app(Embedder::class)->enabled()
             ? [self::WARN, 'Retrieval index', "{$details}, run php artisan copilot:index"]
             : [self::OK, 'Retrieval index', $details];
+    }
+
+    /**
+     * Request log and daily budget: the budget is computed from the log.
+     *
+     * @return array{string, string, string}
+     */
+    private function checkUsage(): array
+    {
+        $log = (bool) config('support-copilot.usage.log', true);
+        $budget = app(DailyBudget::class);
+
+        try {
+            $spent = $log ? $budget->spentToday() : 0.0;
+        } catch (Throwable) {
+            return [self::FAIL, 'Request log', 'table missing, run php artisan migrate'];
+        }
+
+        $details = 'log '.($log ? 'on' : 'off').', today '.number_format($spent, 4).' €, budget '
+            .($budget->enabled() ? rtrim(rtrim(number_format($budget->limit(), 4), '0'), '.').' €/day' : 'off');
+
+        return match (true) {
+            $budget->enabled() && ! $log => [self::WARN, 'Request log', "{$details} (the budget needs the log)"],
+            $budget->exceeded() => [self::WARN, 'Request log', "{$details}, exceeded: assistant paused until midnight"],
+            default => [self::OK, 'Request log', $details],
+        };
     }
 
     /** @return array{string, string, string} */
