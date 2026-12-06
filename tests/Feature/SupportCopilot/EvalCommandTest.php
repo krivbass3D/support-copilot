@@ -112,6 +112,22 @@ it('runs offline without the model and prints JSON', function () {
         ->and($run->results[0]['status'])->toBe('unavailable');
 });
 
+it('writes the report as a Markdown file', function () {
+    AnswerAgent::fake()->preventStrayPrompts();
+    $file = tempnam(sys_get_temp_dir(), 'eval').'.md';
+
+    $this->artisan('copilot:eval', ['--dataset' => $this->dataset, '--offline' => true, '--markdown' => $file])
+        ->assertSuccessful();
+
+    expect(file_get_contents($file))
+        ->toStartWith('# Answer eval report')
+        ->toContain('--offline --markdown')
+        ->toContain('## Support copilot eval (offline): passed')
+        ->toContain('| retrieval_recall |');
+
+    unlink($file);
+});
+
 it('rejects a missing dataset', function () {
     $this->artisan('copilot:eval', ['--dataset' => '/nope/answers.json'])->assertExitCode(2);
 });

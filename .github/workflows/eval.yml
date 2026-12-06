@@ -2,7 +2,9 @@ name: Eval (live)
 
 # Answer eval with the real model (Gemini). Needs the repository secret
 # GEMINI_API_KEY. Manual or weekly; the report lands in the job summary and
-# as the artifact eval-report.json. Fails below the thresholds.
+# in the artifact "eval-report" (eval-report.json + EVAL.md, ready to replace
+# docs/EVAL.md). Fails below the thresholds. main is protected, so the
+# workflow does not commit; its status badge is shown in the README.
 
 on:
   workflow_dispatch:
@@ -95,12 +97,14 @@ jobs:
           args=()
           [ -n "$ONLY" ] && args+=(--only="$ONLY")
           [ -n "$LIMIT" ] && args+=(--limit="$LIMIT")
-          php artisan copilot:eval --json "${args[@]}" > eval-report.json
+          php artisan copilot:eval --json --markdown=EVAL.md "${args[@]}" > eval-report.json
 
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eval-report
-          path: eval-report.json
+          path: |
+            eval-report.json
+            EVAL.md
           if-no-files-found: ignore
