@@ -2,7 +2,7 @@
     // GitHub Codespaces: runs the same Laravel Sail stack as local development
     // (PHP 8.4, PostgreSQL 17 + pgvector, Mailpit) via Docker-in-Docker.
     "name": "Support-Copilot",
-    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
     "features": {
         "ghcr.io/devcontainers/features/docker-in-docker:2": {}
     },
