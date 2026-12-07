@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerService;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Answering\Citation;
+use Krivbass3d\SupportCopilot\Http\DebugAccess;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 
@@ -40,6 +42,34 @@ it('answers a question as JSON without a CSRF token', function () {
         'handoff_suggested' => false,
         'conversation' => $token,
     ]);
+});
+
+it('returns debug data only with the flag and for users the gate allows, never for APP_DEBUG alone', function () {
+    $ask = fn () => $this->postJson('/support-copilot/ask', ['question' => 'Wie lange dauert die Lieferung?'])->assertOk();
+    $admin = User::factory()->create();
+    $customer = User::factory()->create();
+
+    config(['app.debug' => true, 'support-copilot.debug_output' => false]);
+    $ask()->assertJsonMissingPath('debug');
+
+    // Flag on, but no gate defined: nobody gets it.
+    config(['support-copilot.debug_output' => true]);
+    $ask()->assertJsonMissingPath('debug');
+
+    Gate::define(DebugAccess::ABILITY, fn (User $user) => $user->is($admin));
+
+    $ask()->assertJsonMissingPath('debug');
+    $this->actingAs($customer);
+    $ask()->assertJsonMissingPath('debug');
+    $this->actingAs($admin);
+    $ask()->assertJsonPath('debug.secret', 'internal');
+
+    $events = $this->post('/support-copilot/ask/stream', ['question' => 'Wie lange dauert die Lieferung?'])->streamedContent();
+    expect($events)->toContain('"debug":{"secret":"internal"}');
+
+    $this->actingAs($customer);
+    $events = $this->post('/support-copilot/ask/stream', ['question' => 'Wie lange dauert die Lieferung?'])->streamedContent();
+    expect($events)->toContain('event: done')->not->toContain('"debug"');
 });
 
 it('uses the default locale', function () {

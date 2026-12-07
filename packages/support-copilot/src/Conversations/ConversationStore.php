@@ -46,6 +46,14 @@ class ConversationStore
             return null;
         }
 
+        // A verified guest's conversation holds order data: it continues only
+        // with the same verified order, never anonymously or with another one.
+        if ($conversation?->user_id === null
+            && $conversation?->order_reference !== null
+            && $conversation->order_reference !== $customer->verifiedReference) {
+            return null;
+        }
+
         return $conversation;
     }
 

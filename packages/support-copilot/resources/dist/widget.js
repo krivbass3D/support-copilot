@@ -232,6 +232,11 @@
         return state.handoff === 'open' || state.handoff === 'in_progress';
     }
 
+    // A verified guest's conversation opens only with the same order again (server rule).
+    function guestCheck() {
+        return guest && !config.signedIn ? { guest: { order: guest.order, email: guest.email } } : {};
+    }
+
     async function fetchReplies() {
         if (!state.conversation || !config.conversationEndpoint) return;
         try {
@@ -239,7 +244,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
                 credentials: 'same-origin',
-                body: JSON.stringify({ conversation: state.conversation }),
+                body: JSON.stringify({ conversation: state.conversation, ...guestCheck() }),
             });
             if (!response.ok) return;
             const data = await response.json();
@@ -305,7 +310,7 @@
         el.addEventListener('submit', async (event) => {
             event.preventDefault();
             if (busy) return;
-            const body = { conversation: state.conversation, locale: config.locale, note: note.value.trim(), reason };
+            const body = { conversation: state.conversation, locale: config.locale, note: note.value.trim(), reason, ...guestCheck() };
             if (email) body.email = email.input.value.trim();
             if ((email && !/^\S+@\S+\.\S+$/.test(body.email)) || (!hasQuestions && body.note === '')) {
                 addError(t.handoff?.error);

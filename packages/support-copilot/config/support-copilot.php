@@ -15,6 +15,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Debug data in HTTP answers
+    |--------------------------------------------------------------------------
+    |
+    | /ask and /ask/stream add "debug" (retrieval, tool calls, raw answer)
+    | only when this flag is on AND the host app allows the ability
+    | "support-copilot.debug" for the current user, e.g.
+    | Gate::define('support-copilot.debug', fn (User $user) => $user->isAdmin()).
+    | APP_DEBUG alone never exposes it. The CLI uses `copilot:ask --debug`.
+    |
+    */
+    'debug_output' => (bool) env('SUPPORT_COPILOT_DEBUG_OUTPUT', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Languages the assistant answers in (first = default)
     |--------------------------------------------------------------------------
     */

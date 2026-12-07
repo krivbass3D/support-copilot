@@ -5,7 +5,6 @@ namespace Krivbass3d\SupportCopilot\Http;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Krivbass3d\SupportCopilot\Conversations\ConversationStore;
-use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 
 /**
  * POST /support-copilot/handoff: the customer asks for a human operator.
@@ -14,13 +13,12 @@ use Krivbass3d\SupportCopilot\Orders\CustomerContext;
  */
 class HandoffController
 {
-    public function __invoke(HandoffRequest $request, ConversationStore $conversations): JsonResponse
+    public function __invoke(HandoffRequest $request, ConversationStore $conversations, CustomerResolver $customers): JsonResponse
     {
         abort_unless((bool) config('support-copilot.handoff.enabled', true), 404);
 
-        $customer = $request->user() !== null
-            ? CustomerContext::user((int) $request->user()->getAuthIdentifier())
-            : CustomerContext::anonymous();
+        // A verified guest's conversation needs the same order again (see ConversationStore::find()).
+        $customer = $customers->resolveGuestPayload($request, (array) ($request->validated('guest') ?? []));
 
         $conversation = $conversations->find($request->conversationToken(), $customer);
         $token = $request->conversationToken();

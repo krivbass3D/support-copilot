@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * {conversation?, locale?, email?, note?, reason?} for a handoff request.
+ * {conversation?, locale?, email?, note?, reason?, guest?: {order, email}} for a handoff request.
  * Signed-in customers need no e-mail (the account's is used); a new
  * conversation needs a note, so the operator knows what it is about.
  */
@@ -23,6 +23,7 @@ class HandoffRequest extends FormRequest
             'email' => [$this->user() === null ? 'required' : 'nullable', 'string', 'email', 'max:255'],
             'note' => ['nullable', 'string', 'max:'.(int) config('support-copilot.handoff.max_note_chars', 1000)],
             'reason' => ['nullable', 'string', Rule::in(['button', 'suggested'])],
+            ...CustomerResolver::guestRules(),
         ];
     }
 
