@@ -5,7 +5,7 @@ namespace Krivbass3d\SupportCopilot\Usage;
 /**
  * Estimated cost in EUR from token counts and the prices per million
  * tokens in config('support-copilot.usage.prices'). An estimate: the free
- * tier is not billed, cached embeddings are counted again.
+ * tier is not billed; cached question embeddings cost nothing.
  */
 class CostCalculator
 {

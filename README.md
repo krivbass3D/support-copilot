@@ -160,7 +160,7 @@ docs/                       architecture, decisions, GDPR note, eval report, wal
 
 - Two live eval cases fail: the short follow-up *"Und nach Österreich?"* after an answer that already mentioned Austria, and *"In meinem Spiel fehlt eine Spielfigur"*, which the model treats as an order question. See [docs/EVAL.md](docs/EVAL.md).
 - The injection detector is heuristic. Creative role-play is only flagged, not blocked; tool-level authorisation and the output guard are the safety net.
-- Answers are validated before streaming, so the first words appear after the full generation (p50 ≈ 1.2 s).
+- The SSE endpoint does not forward live model tokens. It streams the answer only after the citation and output guards have checked the full text, in small pieces so the widget can render it progressively. This is deliberate: no unchecked sentence, foreign link or personal data may reach the customer. The cost is that the first words appear after the full generation (p50 ≈ 1.2 s).
 - Built on the Gemini free tier with synthetic data. A real shop in the EU must use a paid plan; see [docs/GDPR.md](docs/GDPR.md).
 - No public deployment yet; Codespaces is the way to try it.
 

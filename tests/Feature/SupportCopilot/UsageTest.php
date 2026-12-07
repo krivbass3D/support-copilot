@@ -139,6 +139,29 @@ describe('request log', function () {
         $embedder->embedQuery('Was kostet der Versand?'); // 23 chars, no usage from the fake
         expect($meter->embeddingTokens())->toBe(6);
     });
+
+    it('caches question embeddings: a repeated question makes no call and costs nothing', function () {
+        Embeddings::fake();
+        $meter = new UsageMeter;
+        $embedder = new LaravelAiEmbedder('gemini', 'gemini-embedding-001', 8, queryCacheSeconds: 3600, meter: $meter);
+
+        $first = $embedder->embedQuery('Was kostet der Versand?');
+        $again = $embedder->embedQuery("  Was kostet  der\nVersand? ");
+        $other = $embedder->embedQuery('Wie lange dauert der Versand?');
+
+        $calls = 0;
+        // Counts every recorded provider call (the callback sees each one).
+        Embeddings::assertNotGenerated(function () use (&$calls) {
+            $calls++;
+
+            return false;
+        });
+
+        expect($again)->toBe($first)
+            ->and($other)->toHaveCount(8)
+            ->and($calls)->toBe(2)
+            ->and($meter->embeddingTokens())->toBe(6 + 8); // 23 and 29 chars
+    });
 });
 
 describe('daily budget', function () {
@@ -164,6 +187,57 @@ describe('daily budget', function () {
 
         expect(app(DailyBudget::class)->exceeded())->toBeFalse()
             ->and(app(AnswerService::class)->ask('Quantenphysik Raumschiff Teleportation', 'de')->debug['reason'])->toBe('no_relevant_sources');
+    });
+
+    it('reserves atomically, so parallel requests at the limit cannot all pass', function () {
+        usageLogRow(['cost_eur' => 0.5]);
+        // Two requests in flight at once: each has its own instance, the counter is shared.
+        $first = new DailyBudget(1.0, 0.3);
+        $second = new DailyBudget(1.0, 0.3);
+
+        expect($first->reserve())->toBeTrue()
+            ->and($second->reserve())->toBeFalse()
+            ->and($first->heldToday())->toBe(0.3);
+
+        $first->release();
+
+        expect($second->reserve())->toBeTrue()
+            ->and($second->heldToday())->toBe(0.3);
+
+        $second->release();
+        expect($second->heldToday())->toBe(0.0);
+    });
+
+    it('releases the reservation once the request is logged', function () {
+        config([
+            'support-copilot.limits.daily_budget_eur' => 1.0,
+            'support-copilot.limits.budget_reserve_eur' => 0.2,
+        ]);
+        $budget = app(DailyBudget::class);
+        $logger = app(RequestLogger::class);
+
+        $logger->begin();
+        $answer = app(AnswerService::class)->ask('Quantenphysik Raumschiff Teleportation', 'de');
+        expect($budget->heldToday())->toBe(0.2);
+
+        $logger->record('Quantenphysik Raumschiff Teleportation', $answer, 'api');
+        expect($budget->heldToday())->toBe(0.0);
+    });
+
+    it('starts the budget day at midnight in budget_timezone', function () {
+        config(['app.timezone' => 'UTC', 'support-copilot.limits.budget_timezone' => 'Europe/Berlin']);
+        date_default_timezone_set('UTC');
+        Carbon::setTestNow(Carbon::parse('2026-12-07 23:30:00', 'UTC')); // 00:30 on 08.12 in Berlin
+
+        usageLogRow(['cost_eur' => 0.7, 'created_at' => Carbon::parse('2026-12-07 22:30:00', 'UTC')]); // 23:30 Berlin, yesterday
+        usageLogRow(['cost_eur' => 0.1, 'created_at' => Carbon::parse('2026-12-07 23:10:00', 'UTC')]); // 00:10 Berlin, today
+
+        expect(app(DailyBudget::class)->spentToday())->toBe(0.1);
+
+        config(['support-copilot.limits.budget_timezone' => null]);
+        expect(app(DailyBudget::class)->spentToday())->toBe(0.8);
+
+        Carbon::setTestNow();
     });
 });
 

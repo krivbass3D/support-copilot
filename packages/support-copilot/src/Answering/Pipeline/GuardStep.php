@@ -57,8 +57,10 @@ final class GuardStep implements PipelineStep
             return $this->answers->fallback(AnswerStatus::Blocked, $context->locale, $context->debug + ['reason' => 'prompt_injection']);
         }
 
-        // Over today's limit: no search (embeddings) and no model call.
-        if ($this->budget?->exceeded()) {
+        // Over today's limit: no search (embeddings) and no model call. The
+        // reservation is atomic, so parallel requests cannot all slip through;
+        // RequestLogger releases it once the real cost is logged.
+        if ($this->budget !== null && ! $this->budget->reserve()) {
             return $this->answers->fallback(AnswerStatus::Unavailable, $context->locale, $context->debug + ['reason' => 'daily_budget'], 'daily_budget');
         }
 

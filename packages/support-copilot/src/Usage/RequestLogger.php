@@ -25,6 +25,7 @@ class RequestLogger
         private readonly CostCalculator $costs,
         private readonly PiiMasker $pii,
         private readonly bool $enabled = true,
+        private readonly ?DailyBudget $budget = null,
     ) {}
 
     public function enabled(): bool
@@ -39,9 +40,24 @@ class RequestLogger
     {
         $this->startedAt = microtime(true);
         $this->meter->reset();
+        // A reservation left over from an answer that was never recorded.
+        $this->budget?->release();
     }
 
+    /**
+     * Writes the row, then releases the answer's budget reservation: from
+     * now on its real cost counts.
+     */
     public function record(string $question, Answer $answer, string $channel, ?int $conversationId = null): ?RequestLog
+    {
+        try {
+            return $this->write($question, $answer, $channel, $conversationId);
+        } finally {
+            $this->budget?->release();
+        }
+    }
+
+    private function write(string $question, Answer $answer, string $channel, ?int $conversationId): ?RequestLog
     {
         if (! $this->enabled) {
             return null;

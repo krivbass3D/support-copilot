@@ -62,7 +62,7 @@ flowchart LR
 | `HybridSearch` | Three retrieval signals limited to the question's language, merged with Reciprocal Rank Fusion. |
 | Order tools | The model can only call `ListMyOrders` / `GetOrder`; ownership is checked in PHP against the signed-in or verified customer. |
 | Guards | `CitationGuard` drops uncited sentences and unsupported price/stock claims; `OutputGuard` rejects answers with PII, foreign links, unknown order numbers or prompt fragments. |
-| Usage | Logs every request (masked question, tokens, cost, duration) and enforces a daily budget. |
+| Usage | Logs every request (masked question, tokens, cost, duration) and enforces a daily budget. Each request reserves an estimated cost in an atomic cache counter before search, so parallel requests cannot all pass the limit; the reservation is released once the real cost is logged. The budget day starts at midnight in `limits.budget_timezone`. Question embeddings are cached, a repeated question costs nothing. |
 | Filament plugin | "Support-Anfragen" queue (claim, reply by e-mail, resolve) and a read-only request log with stats. |
 | Eval | 44 fixed cases run through the same pipeline; results feed the public metrics page and CI. |
 
@@ -98,7 +98,7 @@ sequenceDiagram
     alt attack
         A-->>W: status "blocked" (no search, no model)
     end
-    A->>DB: daily budget reached?
+    A->>DB: reserve budget (spent today + open reservations ≤ limit?)
     alt over budget
         A-->>W: status "unavailable" + offer a human
     end

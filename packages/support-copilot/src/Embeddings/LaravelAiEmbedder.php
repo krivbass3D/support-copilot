@@ -2,11 +2,14 @@
 
 namespace Krivbass3d\SupportCopilot\Embeddings;
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 use Krivbass3d\SupportCopilot\Usage\UsageMeter;
 use Laravel\Ai\Embeddings;
 use Laravel\Ai\Exceptions\FailoverableException;
 use RuntimeException;
+use Throwable;
 
 /**
  * Embeddings through the Laravel AI SDK, in batches, with retries when the
@@ -78,15 +81,69 @@ class LaravelAiEmbedder implements Embedder
         }
     }
 
+    /**
+     * Question vectors are cached (store from config/ai.php) under model,
+     * options and the question with whitespace collapsed. A cache hit makes
+     * no provider call and costs nothing.
+     */
     public function embedQuery(string $text): array
     {
-        $vector = $this->generate([$text], $this->queryOptions, $this->queryCacheSeconds)[0];
+        $text = (string) preg_replace('/\s+/u', ' ', trim($text));
+        $key = $this->queryCacheKey($text);
+        $cached = $key !== null ? $this->cachedQuery($key) : null;
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $vector = $this->generate([$text], $this->queryOptions)[0];
 
         // Only questions count towards the request's cost; Gemini may report
         // no token count, then about four characters make one token.
         $this->meter?->addEmbedding($this->lastTokens > 0 ? $this->lastTokens : (int) ceil(mb_strlen($text) / 4));
 
+        if ($key !== null) {
+            $this->rememberQuery($key, $vector);
+        }
+
         return $vector;
+    }
+
+    private function queryCacheKey(string $text): ?string
+    {
+        if ($this->queryCacheSeconds === null || $this->queryCacheSeconds <= 0) {
+            return null;
+        }
+
+        return 'support-copilot:query-embedding:'.hash('sha256', (string) json_encode([$this->model(), $this->queryOptions, $text]));
+    }
+
+    /**
+     * @return list<float>|null
+     */
+    private function cachedQuery(string $key): ?array
+    {
+        try {
+            $vector = Cache::store(config('ai.caching.embeddings.store'))->get($key);
+        } catch (Throwable $e) {
+            Log::warning('Support copilot: query embedding cache read failed', ['exception' => $e::class]);
+
+            return null;
+        }
+
+        return is_array($vector) && count($vector) === $this->dimensions ? array_values(array_map('floatval', $vector)) : null;
+    }
+
+    /**
+     * @param  list<float>  $vector
+     */
+    private function rememberQuery(string $key, array $vector): void
+    {
+        try {
+            Cache::store(config('ai.caching.embeddings.store'))->put($key, $vector, (int) $this->queryCacheSeconds);
+        } catch (Throwable $e) {
+            Log::warning('Support copilot: query embedding cache write failed', ['exception' => $e::class]);
+        }
     }
 
     /**
@@ -94,7 +151,7 @@ class LaravelAiEmbedder implements Embedder
      * @param  array<string, mixed>  $options
      * @return list<list<float>>
      */
-    private function generate(array $texts, array $options, ?int $cacheSeconds = null): array
+    private function generate(array $texts, array $options): array
     {
         $attempt = 0;
 
@@ -103,7 +160,6 @@ class LaravelAiEmbedder implements Embedder
                 $response = Embeddings::for($texts)
                     ->dimensions($this->dimensions)
                     ->withProviderOptions($options)
-                    ->when($cacheSeconds !== null, fn ($pending) => $pending->cache($cacheSeconds))
                     ->generate($this->provider, $this->modelName);
 
                 /** @var list<list<float>> $embeddings */

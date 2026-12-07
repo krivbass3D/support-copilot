@@ -43,13 +43,18 @@ class SupportCopilotServiceProvider extends ServiceProvider
         // One meter per request (or console command): tokens of the current answer.
         $this->app->scoped(UsageMeter::class);
         $this->app->bind(CostCalculator::class, fn () => new CostCalculator((array) config('support-copilot.usage.prices')));
-        $this->app->bind(DailyBudget::class, fn () => new DailyBudget((float) config('support-copilot.limits.daily_budget_eur', 0)));
+        // Scoped: the guard reserves, the logger of the same request releases.
+        $this->app->scoped(DailyBudget::class, fn () => new DailyBudget(
+            (float) config('support-copilot.limits.daily_budget_eur', 0),
+            (float) config('support-copilot.limits.budget_reserve_eur', 0),
+        ));
         $this->app->bind(RequestLogger::class, fn ($app) => new RequestLogger(
             $app->make(UsageMeter::class),
             $app->make(CostCalculator::class),
             // The log always gets the masked question, whatever security.pii says.
             new PiiMasker,
             (bool) config('support-copilot.usage.log', true),
+            $app->make(DailyBudget::class),
         ));
 
         // Not singletons: the choice depends on config (API key), which tests change.
