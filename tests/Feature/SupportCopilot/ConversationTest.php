@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerAgent;
 use Krivbass3d\SupportCopilot\Answering\AnswerService;
@@ -8,6 +9,7 @@ use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Conversations\ConversationStore;
 use Krivbass3d\SupportCopilot\Conversations\MessageRole;
 use Krivbass3d\SupportCopilot\Conversations\Turn;
+use Krivbass3d\SupportCopilot\Http\DebugAccess;
 use Krivbass3d\SupportCopilot\Indexing\Indexer;
 use Krivbass3d\SupportCopilot\Knowledge\Document;
 use Krivbass3d\SupportCopilot\Knowledge\KnowledgeSource;
@@ -94,13 +96,33 @@ it('continues a conversation only for its owner and within the retention period'
     expect($store->find($token, CustomerContext::user($user->id)))->toBeNull();
 });
 
+it('continues a verified guest conversation only with the same verified order', function () {
+    $store = app(ConversationStore::class);
+    [$conversation, $token] = $store->open(null, 'de', CustomerContext::guestOrder('SC-1001'));
+
+    expect($conversation->user_id)->toBeNull()
+        ->and($conversation->order_reference)->toBe('SC-1001')
+        ->and($store->find($token, CustomerContext::guestOrder('SC-1001'))?->id)->toBe($conversation->id)
+        ->and($store->find($token, CustomerContext::anonymous()))->toBeNull()
+        ->and($store->find($token, CustomerContext::guestOrder('SC-2002')))->toBeNull();
+
+    // The token alone opens a new, empty conversation instead of the guest's history.
+    [$anonymous, $newToken] = $store->open($token, 'de', CustomerContext::anonymous());
+
+    expect($anonymous->id)->not->toBe($conversation->id)
+        ->and($newToken)->not->toBe($token)
+        ->and($anonymous->order_reference)->toBeNull()
+        ->and($store->history($anonymous))->toBe([]);
+});
+
 it('sends the history to the model and searches a short follow-up with the previous question', function () {
     conversationCorpus();
     AnswerAgent::fake([
         ['answerable' => true, 'answer' => 'Der Versand nach Deutschland kostet 4,90 € [1].', 'needs_order' => false],
         ['answerable' => true, 'answer' => 'Nach Österreich kostet der Versand 9,90 € [1].', 'needs_order' => false],
     ]);
-    config(['app.debug' => true]);
+    config(['support-copilot.debug_output' => true]);
+    Gate::define(DebugAccess::ABILITY, fn (?User $user) => true);
 
     $first = $this->postJson('/support-copilot/ask', ['question' => 'Was kostet der Versand?'])->assertOk();
     $token = $first->json('conversation');

@@ -34,6 +34,16 @@ final readonly class Answer
     }
 
     /**
+     * The same answer with more debug data (e.g. the pipeline "stage").
+     *
+     * @param  array<string, mixed>  $debug
+     */
+    public function withDebug(array $debug): self
+    {
+        return new self($this->status, $this->text, $this->locale, $this->citations, $this->products, $this->debug + $debug, $this->orders, $this->handoffSuggested);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(bool $withDebug = false): array

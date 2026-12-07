@@ -15,6 +15,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Debug data in HTTP answers
+    |--------------------------------------------------------------------------
+    |
+    | /ask and /ask/stream add "debug" (retrieval, tool calls, raw answer)
+    | only when this flag is on AND the host app allows the ability
+    | "support-copilot.debug" for the current user, e.g.
+    | Gate::define('support-copilot.debug', fn (User $user) => $user->isAdmin()).
+    | APP_DEBUG alone never exposes it. The CLI uses `copilot:ask --debug`.
+    |
+    */
+    'debug_output' => (bool) env('SUPPORT_COPILOT_DEBUG_OUTPUT', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Languages the assistant answers in (first = default)
     |--------------------------------------------------------------------------
     */
@@ -291,10 +305,21 @@ return [
     | reaches it, the assistant answers "unavailable" (and suggests the
     | operator) without search or model until midnight. 0 = no limit.
     |
+    | "budget_reserve_eur": each request reserves this much in a counter in
+    | the default cache store before it starts (atomic), and gives it back
+    | once its real cost is logged. Parallel requests therefore cannot all
+    | pass the check at once. Set it a bit above a typical answer's cost
+    | (≈ 0.0006 €; answers with order tools cost more). 0 = plain check.
+    |
+    | "budget_timezone": where "today" starts at midnight (budget, usage
+    | stats, log filter). Empty = app timezone.
+    |
     */
     'limits' => [
         'requests_per_minute' => (int) env('SUPPORT_COPILOT_RPM', 10),
         'daily_budget_eur' => (float) env('SUPPORT_COPILOT_DAILY_BUDGET_EUR', 0),
+        'budget_reserve_eur' => (float) env('SUPPORT_COPILOT_BUDGET_RESERVE_EUR', 0.005),
+        'budget_timezone' => env('SUPPORT_COPILOT_BUDGET_TIMEZONE'),
     ],
 
     /*

@@ -70,12 +70,27 @@ class RequestLog extends Model
     }
 
     /**
-     * Requests since the start of today (app timezone).
+     * Requests since the start of today in limits.budget_timezone. The start
+     * is converted to the app timezone, in which created_at is stored.
      *
      * @param  Builder<self>  $query
      */
     public function scopeToday(Builder $query): void
     {
-        $query->where('created_at', '>=', Carbon::today());
+        $query->where('created_at', '>=', self::startOfToday());
+    }
+
+    /** Midnight in limits.budget_timezone, as a time in the app timezone. */
+    public static function startOfToday(): Carbon
+    {
+        return Carbon::today(self::dayTimezone())->setTimezone((string) config('app.timezone', 'UTC'));
+    }
+
+    /** Timezone in which the daily budget and "today" start at midnight. */
+    public static function dayTimezone(): string
+    {
+        $timezone = config('support-copilot.limits.budget_timezone');
+
+        return is_string($timezone) && $timezone !== '' ? $timezone : (string) config('app.timezone', 'UTC');
     }
 }

@@ -14,6 +14,7 @@ use Krivbass3d\SupportCopilot\Filament\Resources\HandoffResource\Pages\ViewHando
 use Krivbass3d\SupportCopilot\Mail\OperatorReply;
 use Krivbass3d\SupportCopilot\Models\Conversation;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
+use Krivbass3d\SupportCopilot\Orders\OrderGateway;
 use Livewire\Livewire;
 use Lunar\Admin\Models\Staff;
 
@@ -109,6 +110,40 @@ describe('widget endpoints', function () {
         $this->postJson('/support-copilot/conversation', ['conversation' => 'unknown'])
             ->assertOk()
             ->assertExactJson(['handoff' => null, 'replies' => []]);
+    });
+
+    it('gives a verified guest\'s handoff and operator replies only with the same order', function () {
+        $gateway = Mockery::mock(OrderGateway::class);
+        $gateway->allows('verifyGuest')->andReturnUsing(fn (string $order, string $email) => $order === 'WH-AAAAAA' && $email === 'a@example.test' ? 'WH-AAAAAA' : null);
+        app()->instance(OrderGateway::class, $gateway);
+
+        [$conversation, $token] = handoffConversation(CustomerContext::guestOrder('WH-AAAAAA'));
+        $guest = ['order' => 'WH-AAAAAA', 'email' => 'a@example.test'];
+
+        // The token alone: a new conversation, the guest's one stays untouched.
+        $newToken = $this->postJson('/support-copilot/handoff', ['conversation' => $token, 'email' => 'x@example.test', 'note' => 'Hallo'])
+            ->assertOk()
+            ->json('conversation');
+
+        expect($newToken)->not->toBe($token)
+            ->and($conversation->refresh()->handoff_status)->toBeNull();
+
+        $this->postJson('/support-copilot/handoff', ['conversation' => $token, 'email' => 'a@example.test', 'guest' => $guest])
+            ->assertOk()
+            ->assertExactJson(['conversation' => $token, 'handoff' => 'open']);
+
+        app(ConversationStore::class)->reply($conversation->refresh(), 'Deine Bestellung WH-AAAAAA ist unterwegs.', 1, 'Mia');
+
+        $this->postJson('/support-copilot/conversation', ['conversation' => $token])
+            ->assertOk()
+            ->assertExactJson(['handoff' => null, 'replies' => []]);
+        $this->postJson('/support-copilot/conversation', ['conversation' => $token, 'guest' => ['order' => 'WH-AAAAAA', 'email' => 'b@example.test']])
+            ->assertOk()
+            ->assertExactJson(['handoff' => null, 'replies' => []]);
+        $this->postJson('/support-copilot/conversation', ['conversation' => $token, 'guest' => $guest])
+            ->assertOk()
+            ->assertJsonPath('handoff', 'in_progress')
+            ->assertJsonPath('replies.0.text', 'Deine Bestellung WH-AAAAAA ist unterwegs.');
     });
 
     it('can be switched off', function () {

@@ -21,6 +21,6 @@ class AskController
             $request->conversationToken(),
         );
 
-        return response()->json($answer->toArray(withDebug: (bool) config('app.debug')) + ['conversation' => $token]);
+        return response()->json($answer->toArray(withDebug: DebugAccess::allowed($request)) + ['conversation' => $token]);
     }
 }

@@ -29,7 +29,7 @@ class AskStreamController
         $question = $request->question();
         $customer = $customers->resolve($request);
         $token = $request->conversationToken();
-        $debug = (bool) config('app.debug');
+        $debug = DebugAccess::allowed($request);
 
         return response()->stream(function () use ($chat, $question, $locale, $customer, $token, $debug): void {
             try {
