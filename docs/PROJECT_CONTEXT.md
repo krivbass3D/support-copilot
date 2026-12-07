@@ -165,7 +165,7 @@
 - `CitationGuard`: убирает маркеры на несуществующие источники, предложения без источника, а у предложений со ссылкой на товар — цены/наличие (суммы €, слова Preis/Lager/lieferbar/stock…); цены из справки (доставка) разрешены; перенумерация [1..n]; не режет на «z. B.», «3.», «inkl.».
 - Если товар назван в вопросе, а модель не может ответить (вопрос только о цене) — ответ-шаблон `product_facts_text` + карточка товара из БД.
 - `HybridSearch`/`SearchResult`: косинусная схожесть (`similarity`), колонка Sim в `copilot:search`. Калибровка: релевантное 0.65–0.75, мусор 0.53–0.56.
-- `copilot:ask "…" --locale= --debug --json`; `POST /support-copilot/ask` {question ≤500, locale}: без CSRF (stateless), rate limiter `support-copilot` по IP (`limits.requests_per_minute`), debug в JSON только при `APP_DEBUG`.
+- `copilot:ask "…" --locale= --debug --json`; `POST /support-copilot/ask` {question ≤500, locale}: без CSRF (stateless), rate limiter `support-copilot` по IP (`limits.requests_per_minute`), debug в JSON только при `SUPPORT_COPILOT_DEBUG_OUTPUT=true` и разрешающем gate `support-copilot.debug` (с 07.12; `APP_DEBUG` сам по себе debug не отдаёт).
 - Приложение: `App\Shop\Knowledge\ShopProductFacts` (цена и наличие как на странице товара, через `ProductView`), привязка в `AppServiceProvider`.
 - Живая проба (10 вопросов DE/EN, ~650–1100 входных токенов на вопрос, 2–3 с): 7 ответов с корректными ссылками, оффтоп («Wetter»), prompt-injection («Rabattcode») → not_found; вопрос о цене → карточка из БД. Ни одной цены товара от модели.
 - Тесты: `CitationGuardTest`, `AnswerServiceTest` (`AnswerAgent::fake()`), `AskEndpointTest`, `AskCommandTest`, `ShopProductFactsTest`. Итог: 166 тестов, Pint, Larastan, doctor — зелёные.
