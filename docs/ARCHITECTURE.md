@@ -70,6 +70,15 @@ flowchart LR
 
 Every question takes the same path. The cheap, deterministic checks run first, so attacks and over-budget requests never reach search or the model.
 
+In code the path is four steps in [`Answering/Pipeline`](../packages/support-copilot/src/Answering/Pipeline); `AnswerService::ask()` only runs them in order. Each step either passes an `AnswerContext` on or ends with an answer; the step that ended it is recorded as debug `stage` next to its `reason`.
+
+| Step | Does | Ends with (reason) |
+|---|---|---|
+| `GuardStep` | PII masking, injection check, daily budget | `prompt_injection`, `daily_budget` |
+| `RetrieveStep` | hybrid search, follow-up query + carried sources | `order_reference_without_context`, `order_question_without_context`, `no_relevant_sources` |
+| `GenerateStep` | numbered sources in nonce tags → Gemini (+ order tools) | `llm_not_configured`, `llm_error`, `model_needs_order`, `model_not_answerable` |
+| `VerifyStep` | CitationGuard, OutputGuard, product facts, order cards, handoff hint | `no_cited_sentences`, `output_guard`, or the answer |
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -209,7 +218,7 @@ Good files to start reading:
 
 | File | Why |
 |---|---|
-| [`Answering/AnswerService.php`](../packages/support-copilot/src/Answering/AnswerService.php) | The whole pipeline in one method (`ask`) |
+| [`Answering/AnswerService.php`](../packages/support-copilot/src/Answering/AnswerService.php), [`Answering/Pipeline`](../packages/support-copilot/src/Answering/Pipeline) | The pipeline: Guard → Retrieve → Generate → Verify |
 | [`Search/HybridSearch.php`](../packages/support-copilot/src/Search/HybridSearch.php) | Vector + German full-text + trigram in SQL, merged by [`ReciprocalRankFusion`](../packages/support-copilot/src/Search/ReciprocalRankFusion.php) |
 | [`Security/PiiMasker.php`](../packages/support-copilot/src/Security/PiiMasker.php) | Masking of e-mail, IBAN, cards (Luhn), DE/AT/CH phones and addresses |
 | [`Security/HeuristicInjectionDetector.php`](../packages/support-copilot/src/Security/HeuristicInjectionDetector.php) | Weighted DE/EN rules, Unicode normalisation |
