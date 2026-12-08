@@ -73,6 +73,8 @@ The component diagram, the sequence of one request and the data model are in [do
 
 ## Try it
 
+**Live demo:** [support-copilot-9843100504.europe-west3.run.app](https://support-copilot-9843100504.europe-west3.run.app) (Google Cloud Run + Neon, Frankfurt). The first request after a quiet period takes a few seconds while the container and database wake up. Data is reset every night; the assistant stops answering for the day once its 1 € budget is used. How it is deployed: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 **In the browser, no setup:** [open in GitHub Codespaces](https://codespaces.new/krivbass3d/support-copilot). The first start takes several minutes; then open the *Demo shop* port. Without a Gemini key the assistant still searches, blocks attacks and checks orders, but cannot write answers. Add `GEMINI_API_KEY` as a [Codespaces secret](https://github.com/settings/codespaces) for the full experience.
 
 **Locally:** see [Quick start](#quick-start-local).
@@ -162,7 +164,7 @@ docs/                       architecture, decisions, GDPR note, eval report, wal
 - The injection detector is heuristic. Creative role-play is only flagged, not blocked; tool-level authorisation and the output guard are the safety net.
 - The SSE endpoint does not forward live model tokens. It streams the answer only after the citation and output guards have checked the full text, in small pieces so the widget can render it progressively. This is deliberate: no unchecked sentence, foreign link or personal data may reach the customer. The cost is that the first words appear after the full generation (p50 ≈ 1.2 s).
 - Built on the Gemini free tier with synthetic data. A real shop in the EU must use a paid plan; see [docs/GDPR.md](docs/GDPR.md).
-- No public deployment yet; Codespaces is the way to try it.
+- The live demo uses the `gemini-flash-lite-latest` alias, because `gemini-3.1-flash-lite` repeatedly reported "overloaded" at deploy time; the eval numbers above are from Gemini 3.1 Flash-Lite.
 
 ## Roadmap
 
