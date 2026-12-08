@@ -1,0 +1,82 @@
+name: Deploy
+
+# Deploys the live demo to Cloud Run after CI has passed on main, or on demand.
+# Google Cloud access is keyless (Workload Identity Federation, see `deploy/cloudrun.sh ci`):
+# only workflows of this repository running on main can use the deployer account.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: 'Run demo:reset after the deploy (new help pages, products or seeders)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PROJECT_ID: project-97ae6975-56d9-41f7-ab4
+  PROJECT_NUMBER: '9843100504'
+  REGION: europe-west3
+  SERVICE: support-copilot
+  WIF_PROVIDER: projects/9843100504/locations/global/workloadIdentityPools/github/providers/support-copilot
+  DEPLOY_SA: support-copilot-deployer@project-97ae6975-56d9-41f7-ab4.iam.gserviceaccount.com
+
+jobs:
+  deploy:
+    name: Cloud Run
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: demo
+      url: https://support-copilot-9843100504.europe-west3.run.app
+    env:
+      TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build image
+        run: bash deploy/cloudrun.sh build
+
+      - name: Update jobs
+        run: bash deploy/cloudrun.sh jobs
+
+      - name: Migrate
+        run: gcloud run jobs execute "$SERVICE-migrate" --region "$REGION" --project "$PROJECT_ID" --wait
+
+      - name: Deploy service
+        run: bash deploy/cloudrun.sh deploy
+
+      - name: Reset demo data
+        if: inputs.reset
+        run: gcloud run jobs execute "$SERVICE-reset" --region "$REGION" --project "$PROJECT_ID" --wait
+
+      - name: Smoke test
+        run: |
+          url="https://$SERVICE-$PROJECT_NUMBER.$REGION.run.app"
+          for path in /support-copilot/health /de; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 "$url$path")"
+            echo "$path $code"
+            [ "$code" = 200 ] || exit 1
+          done
