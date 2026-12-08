@@ -96,9 +96,12 @@ secrets() {
 }
 
 build() {
+  # Explicit staging dir: with the default one gcloud lists all project buckets to check
+  # ownership, which the deployer account is not allowed to do (it only has this bucket).
   gcloud builds submit --tag "$IMAGE" --project "$PROJECT_ID" --region "$REGION" \
     --service-account "projects/${PROJECT_ID}/serviceAccounts/${BUILD_SA}" \
-    --default-buckets-behavior regional-user-owned-bucket .
+    --default-buckets-behavior regional-user-owned-bucket \
+    --gcs-source-staging-dir "gs://${PROJECT_ID}_${REGION}_cloudbuild/source" .
 }
 
 job() { # name, command, args (comma-separated), timeout
@@ -158,9 +161,11 @@ ci() {
   for role in roles/run.admin roles/cloudbuild.builds.editor roles/serviceusage.serviceUsageConsumer roles/logging.viewer; do
     bind "$DEPLOY_SA" "$role"
   done
-  # Upload build sources to the regional Cloud Build bucket.
+  # Upload build sources to the regional Cloud Build bucket; read build logs to stream them.
   gcloud storage buckets add-iam-policy-binding "gs://${PROJECT_ID}_${REGION}_cloudbuild" \
     --member "serviceAccount:${DEPLOY_SA}" --role roles/storage.admin --project "$PROJECT_ID" >/dev/null
+  gcloud storage buckets add-iam-policy-binding "gs://${number}-${REGION}-cloudbuild-logs" \
+    --member "serviceAccount:${DEPLOY_SA}" --role roles/storage.objectViewer --project "$PROJECT_ID" >/dev/null
   # Act as the runtime and build accounts.
   for sa in "$RUN_SA" "$BUILD_SA"; do
     gcloud iam service-accounts add-iam-policy-binding "$sa" --project "$PROJECT_ID" \
