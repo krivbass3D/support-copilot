@@ -33,6 +33,12 @@ gcloud config set project <project-id>
 
 ## Updating
 
+**Automatic:** [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) runs after a successful CI run on `main` (push): Cloud Build (image tagged with the commit SHA) → jobs → `migrate` job → service → smoke test. It can also be started by hand (*Actions → Deploy → Run workflow*), optionally with `demo:reset` for changed help pages, products or seeders.
+
+GitHub signs in without a key through Workload Identity Federation. `./deploy/cloudrun.sh ci` creates the pool `github`, the provider (accepts only this repository's id and `refs/heads/main`) and the `*-deployer` account (Cloud Run admin, Cloud Build editor, the Cloud Build bucket, act-as the run and build accounts). Nothing to store in GitHub secrets.
+
+**By hand** from an up-to-date `main`:
+
 ```bash
 ./deploy/cloudrun.sh build && ./deploy/cloudrun.sh jobs
 gcloud run jobs execute support-copilot-migrate --region europe-west3 --wait   # only if there are new migrations

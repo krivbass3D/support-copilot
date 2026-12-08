@@ -8,7 +8,8 @@
 #   ./deploy/cloudrun.sh init       # runs the init job once against Neon
 #   ./deploy/cloudrun.sh deploy     # Cloud Run service (public)
 #   ./deploy/cloudrun.sh schedule   # Cloud Scheduler: nightly demo:reset and copilot:prune
-# Redeploy after code changes: build, jobs, deploy.
+#   ./deploy/cloudrun.sh ci         # keyless deploy access for GitHub Actions (.github/workflows/deploy.yml)
+# Redeploy after code changes: build, jobs, deploy (GitHub Actions does this after CI on main).
 set -euo pipefail
 
 PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
@@ -19,19 +20,28 @@ IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}/app:${TAG:-latest}"
 RUN_SA="${SERVICE}-run@${PROJECT_ID}.iam.gserviceaccount.com"
 SCHED_SA="${SERVICE}-scheduler@${PROJECT_ID}.iam.gserviceaccount.com"
 BUILD_SA="${SERVICE}-build@${PROJECT_ID}.iam.gserviceaccount.com"
+DEPLOY_SA="${SERVICE}-deployer@${PROJECT_ID}.iam.gserviceaccount.com"
 TZ_SCHEDULE="${TZ_SCHEDULE:-Europe/Berlin}"
+GITHUB_REPO="${GITHUB_REPO:-krivbass3D/support-copilot}"
+WIF_POOL="${WIF_POOL:-github}"
+WIF_PROVIDER="${WIF_PROVIDER:-support-copilot}"
+
+project_number() { gcloud projects describe "$PROJECT_ID" --format 'value(projectNumber)'; }
 
 # Secret Manager name -> environment variable.
 SECRETS="APP_KEY=app-key:latest,DB_URL=db-url:latest,GEMINI_API_KEY=gemini-api-key:latest,DEMO_ADMIN_PASSWORD=demo-admin-password:latest"
 
-# Non-secret runtime settings (APP_URL is added by `deploy` once the URL is known).
-ENV_VARS="APP_ENV=production,APP_DEBUG=false,APP_TIMEZONE=Europe/Berlin,DB_CONNECTION=pgsql,\
+die() { echo "Error: $*" >&2; exit 1; }
+[ -n "$PROJECT_ID" ] || die "no project: run 'gcloud config set project <id>' or set PROJECT_ID"
+
+# Deterministic service URL: https://<service>-<project number>.<region>.run.app
+APP_URL="${APP_URL:-https://${SERVICE}-${PROJECT_NUMBER:-$(project_number)}.${REGION}.run.app}"
+
+# Non-secret runtime settings.
+ENV_VARS="APP_URL=${APP_URL},APP_ENV=production,APP_DEBUG=false,APP_TIMEZONE=Europe/Berlin,DB_CONNECTION=pgsql,\
 LOG_CHANNEL=stderr,LOG_LEVEL=info,QUEUE_CONNECTION=sync,SESSION_DRIVER=database,SESSION_SECURE_COOKIE=true,\
 CACHE_STORE=database,MAIL_MAILER=log,TRUSTED_PROXIES=*,SUPPORT_COPILOT_DEBUG_OUTPUT=false,\
 SUPPORT_COPILOT_LLM_MODEL=${LLM_MODEL:-gemini-flash-lite-latest},SUPPORT_COPILOT_DAILY_BUDGET_EUR=1,SUPPORT_COPILOT_BUDGET_TIMEZONE=Europe/Berlin,DEMO_ADMIN_EMAIL=admin@support-copilot.test"
-
-die() { echo "Error: $*" >&2; exit 1; }
-[ -n "$PROJECT_ID" ] || die "no project: run 'gcloud config set project <id>' or set PROJECT_ID"
 
 setup() {
   gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com \
@@ -116,11 +126,53 @@ deploy() {
     --service-account "$RUN_SA" --allow-unauthenticated --port 8080 \
     --min-instances 0 --max-instances 2 --concurrency 40 --memory 512Mi --cpu 1 --cpu-boost \
     --set-env-vars "$ENV_VARS" --set-secrets "$SECRETS"
-  local url
-  url="$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT_ID" --format 'value(status.url)')"
-  gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT_ID" \
-    --update-env-vars "APP_URL=${url}" >/dev/null
-  echo "live: ${url}"
+  echo "live: ${APP_URL}"
+}
+
+ci() {
+  # GitHub Actions signs in through Workload Identity Federation: no key file, and only
+  # workflows of $GITHUB_REPO on main can impersonate the deployer account.
+  local number repo_id pool provider
+  number="$(project_number)"
+  repo_id="$(curl -fsS "https://api.github.com/repos/${GITHUB_REPO}" | sed -n 's/^  "id": \([0-9]*\),$/\1/p')"
+  [ -n "$repo_id" ] || die "could not read the GitHub repository id of ${GITHUB_REPO}"
+  pool="projects/${number}/locations/global/workloadIdentityPools/${WIF_POOL}"
+
+  gcloud services enable iamcredentials.googleapis.com sts.googleapis.com --project "$PROJECT_ID"
+  gcloud iam workload-identity-pools describe "$WIF_POOL" --location global --project "$PROJECT_ID" >/dev/null 2>&1 \
+    || gcloud iam workload-identity-pools create "$WIF_POOL" --location global --project "$PROJECT_ID" \
+         --display-name "GitHub Actions"
+  provider=(--location global --workload-identity-pool "$WIF_POOL" --project "$PROJECT_ID"
+    --issuer-uri https://token.actions.githubusercontent.com
+    --attribute-mapping "google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.ref=assertion.ref"
+    --attribute-condition "assertion.repository_id=='${repo_id}' && assertion.ref=='refs/heads/main'")
+  if gcloud iam workload-identity-pools providers describe "$WIF_PROVIDER" --location global \
+       --workload-identity-pool "$WIF_POOL" --project "$PROJECT_ID" >/dev/null 2>&1; then
+    gcloud iam workload-identity-pools providers update-oidc "$WIF_PROVIDER" "${provider[@]}"
+  else
+    gcloud iam workload-identity-pools providers create-oidc "$WIF_PROVIDER" "${provider[@]}"
+  fi
+
+  gcloud iam service-accounts describe "$DEPLOY_SA" --project "$PROJECT_ID" >/dev/null 2>&1 \
+    || gcloud iam service-accounts create "${SERVICE}-deployer" --project "$PROJECT_ID"
+  for role in roles/run.admin roles/cloudbuild.builds.editor roles/serviceusage.serviceUsageConsumer roles/logging.viewer; do
+    bind "$DEPLOY_SA" "$role"
+  done
+  # Upload build sources to the regional Cloud Build bucket.
+  gcloud storage buckets add-iam-policy-binding "gs://${PROJECT_ID}_${REGION}_cloudbuild" \
+    --member "serviceAccount:${DEPLOY_SA}" --role roles/storage.admin --project "$PROJECT_ID" >/dev/null
+  # Act as the runtime and build accounts.
+  for sa in "$RUN_SA" "$BUILD_SA"; do
+    gcloud iam service-accounts add-iam-policy-binding "$sa" --project "$PROJECT_ID" \
+      --member "serviceAccount:${DEPLOY_SA}" --role roles/iam.serviceAccountUser >/dev/null
+  done
+  # Let the repository's workflows impersonate the deployer.
+  gcloud iam service-accounts add-iam-policy-binding "$DEPLOY_SA" --project "$PROJECT_ID" \
+    --member "principalSet://iam.googleapis.com/${pool}/attribute.repository_id/${repo_id}" \
+    --role roles/iam.workloadIdentityUser >/dev/null
+
+  echo "workload_identity_provider: ${pool}/providers/${WIF_PROVIDER}"
+  echo "service_account:            ${DEPLOY_SA}"
 }
 
 schedule_job() { # scheduler name, cron, job name
@@ -138,6 +190,6 @@ schedule() {
 }
 
 case "${1:-}" in
-  setup|secrets|build|jobs|init|deploy|schedule) "$1" ;;
-  *) sed -n '2,12p' "$0"; exit 1 ;;
+  setup|secrets|build|jobs|init|deploy|schedule|ci) "$1" ;;
+  *) sed -n '2,13p' "$0"; exit 1 ;;
 esac
