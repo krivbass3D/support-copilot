@@ -22,6 +22,7 @@ Welche Daten an Google Gemini gehen, was maskiert und was verschlüsselt wird un
 
 ## Ausprobieren
 
+- Live-Demo: [support-copilot-9843100504.europe-west3.run.app](https://support-copilot-9843100504.europe-west3.run.app) (Cloud Run + Neon, Frankfurt; Daten werden jede Nacht zurückgesetzt)
 - Im Browser ohne Installation: [GitHub Codespaces](https://codespaces.new/krivbass3d/support-copilot)
 - Lokal mit Docker: [Quick start](README.md#quick-start-local)
 - Beispielfragen: [Try it](README.md#try-it)
