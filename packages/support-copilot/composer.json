@@ -20,7 +20,7 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/krivbass3d/support-copilot/issues",
+        "issues": "https://github.com/krivbass3d/laravel-support-copilot/issues",
         "source": "https://github.com/krivbass3d/laravel-support-copilot"
     },
     "require": {
