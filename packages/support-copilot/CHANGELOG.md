@@ -6,7 +6,12 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ### Added
 
+- One-line widget embed: a script tag pointing at `widget.js` (`data-locale`, `data-privacy-url`, `data-login-url`); the config comes from the new `GET /support-copilot/widget/config`.
 - Questions per visitor and day (`SUPPORT_COPILOT_VISITOR_DAILY_QUESTIONS`, signed-in user by id, others by IP), so one visitor cannot use up the shared daily budget.
+
+### Changed
+
+- Widget source is now TypeScript (`resources/js`), built with Vite into the same `resources/dist/widget.js`; browser tests with Playwright.
 
 ## [1.0.0] - 2026-12-10
 

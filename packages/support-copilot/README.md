@@ -139,6 +139,14 @@ Add the Blade component to your layout:
 
 It loads `/support-copilot/widget.js` (no build step) and talks to `/support-copilot/ask/stream` via Server-Sent Events.
 
+Pages that are not Blade views (a static page, another frontend on the same domain) can embed it with one line; the widget then loads its config from `/support-copilot/widget/config`:
+
+```html
+<script src="/support-copilot/widget.js" data-locale="de" data-privacy-url="/datenschutz" data-login-url="/login" defer></script>
+```
+
+The widget source is TypeScript in `resources/js`; the built `resources/dist/widget.js` ships with the package, so you need no Node. To change it: `npm ci && npm run build` (type check + Vite), browser tests: `npx playwright test`.
+
 ## Admin panel (Filament)
 
 ```php

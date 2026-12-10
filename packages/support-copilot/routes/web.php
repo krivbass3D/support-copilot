@@ -8,6 +8,7 @@ use Krivbass3d\SupportCopilot\Http\ConversationController;
 use Krivbass3d\SupportCopilot\Http\FeedbackController;
 use Krivbass3d\SupportCopilot\Http\HandoffController;
 use Krivbass3d\SupportCopilot\Http\MetricsController;
+use Krivbass3d\SupportCopilot\Http\WidgetConfigController;
 use Krivbass3d\SupportCopilot\Http\WidgetScriptController;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']))->name('health');
@@ -32,8 +33,12 @@ Route::post('/ask/stream', AskStreamController::class)
     ->withoutMiddleware(ValidateCsrfToken::class)
     ->name('ask.stream');
 
-// Chat widget script (no build step in the host app).
+// Chat widget script (no build step in the host app) and, for the one-line
+// embed without the Blade component, its config.
 Route::get('/widget.js', WidgetScriptController::class)->name('widget.js');
+Route::get('/widget/config', WidgetConfigController::class)
+    ->middleware('throttle:support-copilot-poll')
+    ->name('widget.config');
 
 // Handoff to a human operator. Changes only the conversation behind the
 // random token the widget holds (another site cannot know it), so CSRF is
