@@ -54,6 +54,24 @@ it('drops English stock claims about products', function () {
     expect($result->text)->toBe('')->and($result->citations)->toBe([]);
 });
 
+it('drops Russian price and stock claims about products but keeps help prices', function () {
+    $result = (new CitationGuard)->check(
+        'Мюленбаумайстер — семейная игра для 2–4 игроков [2]. Цена игры 34,99 евро [2]. '
+        .'Сейчас игра есть в наличии [2]. Игра стоит недорого [2]. Доставка по Германии занимает 1–3 рабочих дня [3].',
+        guardSources(),
+    );
+
+    expect($result->text)->toBe('Мюленбаумайстер — семейная игра для 2–4 игроков [1]. Доставка по Германии занимает 1–3 рабочих дня [2].')
+        ->and(array_column($result->removed, 'reason'))
+        ->toBe([CitationGuard::PRICE_OR_STOCK, CitationGuard::PRICE_OR_STOCK, CitationGuard::PRICE_OR_STOCK]);
+});
+
+it('does not treat Russian words containing "цен" as prices', function () {
+    $result = (new CitationGuard)->check('У игры высокая оценка и красивая сцена на коробке [2].', guardSources());
+
+    expect($result->removed)->toBe([]);
+});
+
 it('moves markers placed after the full stop and splits grouped markers', function () {
     $result = (new CitationGuard)->check('Die Lieferung dauert 1–3 Werktage. [3, 1] Mehr gibt es nicht.', guardSources());
 
