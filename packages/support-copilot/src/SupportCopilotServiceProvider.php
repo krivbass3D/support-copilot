@@ -154,6 +154,8 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 Console\DoctorCommand::class,
                 Console\EvalCommand::class,
                 Console\IndexCommand::class,
+                Console\InstallCommand::class,
+                Console\MakeOrderGatewayCommand::class,
                 Console\PruneCommand::class,
                 Console\SearchCommand::class,
             ]);

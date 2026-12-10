@@ -1,0 +1,59 @@
+<?php
+
+namespace {{ namespace }};
+
+use Krivbass3d\SupportCopilot\Orders\CustomerContext;
+use Krivbass3d\SupportCopilot\Orders\OrderGateway;
+use Krivbass3d\SupportCopilot\Orders\OrderSummary;
+
+/**
+ * Read access to your orders for the assistant. Security rule: find() and
+ * recent() must return only orders of the given customer. The model never
+ * decides this.
+ */
+class {{ class }} implements OrderGateway
+{
+    /** TODO: adjust to your order numbers. */
+    private const REFERENCE = '/\bORD-?\d{4,}\b/i';
+
+    public function normalizeReference(string $reference): ?string
+    {
+        return $this->referencesIn($reference)[0] ?? null;
+    }
+
+    public function referencesIn(string $text): array
+    {
+        preg_match_all(self::REFERENCE, $text, $matches);
+
+        return array_values(array_unique(array_map('strtoupper', $matches[0])));
+    }
+
+    public function verifyGuest(string $reference, string $email): ?string
+    {
+        // TODO: return the normalized number only if number AND e-mail belong
+        // to the same order. Never tell which of the two was wrong.
+        return null;
+    }
+
+    public function find(string $reference, CustomerContext $customer, string $locale): ?OrderSummary
+    {
+        if ($customer->isAnonymous()) {
+            return null;
+        }
+
+        // TODO: signed-in customer: restrict by $customer->userId. Guest:
+        // $reference must equal $customer->verifiedReference. Then map your
+        // order to an OrderSummary (no names, addresses or e-mails in it).
+        return null;
+    }
+
+    public function recent(CustomerContext $customer, int $limit, string $locale): array
+    {
+        if (! $customer->isUser()) {
+            return [];
+        }
+
+        // TODO: the latest $limit orders of $customer->userId as OrderSummary.
+        return [];
+    }
+}

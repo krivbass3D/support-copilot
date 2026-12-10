@@ -6,6 +6,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Krivbass3d\SupportCopilot\Events\BudgetExceeded;
 use Krivbass3d\SupportCopilot\Models\RequestLog;
 use Throwable;
 
@@ -123,6 +124,20 @@ class DailyBudget
         } catch (Throwable $e) {
             Log::warning('Support copilot: budget release failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Fires BudgetExceeded for the first refused question of the day.
+     */
+    public function announceExceeded(): void
+    {
+        rescue(function () {
+            $end = Carbon::now(RequestLog::dayTimezone())->endOfDay();
+
+            if ($this->store()->add('support-copilot:budget:announced:'.$this->day(), true, $end)) {
+                event(new BudgetExceeded($this->limitEur));
+            }
+        });
     }
 
     /** Open reservations of today in EUR (all requests). */

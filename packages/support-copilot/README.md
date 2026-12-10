@@ -15,11 +15,30 @@ This package is developed together with a demo shop in the [support-copilot](../
 
 ```bash
 composer require krivbass3d/support-copilot
-php artisan vendor:publish --tag=support-copilot-config   # optional
-php artisan migrate
+php artisan copilot:install
 ```
 
+`copilot:install` checks that Postgres offers `vector` and `pg_trgm`, publishes the config, adds `GEMINI_API_KEY` to `.env`, runs the migrations and sets up the operator panel: your existing Filament panel, a separate one at `/support-admin`, or none. It never overwrites existing files or values, so it is safe to run again. Without questions: `--admin=existing|standalone|none --demo --no-migrate --no-interaction`.
+
+**Demo mode without an API key:** `SUPPORT_COPILOT_LLM_PROVIDER=fake` (offered by the installer). Search is keyword-only and the answer quotes the best source; no model is called. Do not use it with real customers.
+
+## Help pages without code
+
+Put Markdown files into `resources/support-copilot/{locale}/` (e.g. `de/versand.md`), then run `php artisan copilot:index`. Every `## Heading` becomes one citable section; `## Heading {#anchor}` sets the anchor. Set `SUPPORT_COPILOT_KB_URL=/{locale}/help/{page}` to make citations clickable, `SUPPORT_COPILOT_KB_PATH` for another folder.
+
+## Events
+
+| Event | When | Payload |
+|---|---|---|
+| `Events\AnswerGiven` | a customer got an answer (not for eval runs) | `answer`, masked `question`, `channel`, `conversationId` |
+| `Events\HandoffCreated` | a conversation entered the operator queue | `conversation` |
+| `Events\BudgetExceeded` | first question refused over the daily budget, once a day | `limitEur` |
+
+A listener that throws is reported and does not break the answer. Queue slow listeners (`ShouldQueue`).
+
 ## Connect your shop
+
+For order questions start with a skeleton: `php artisan copilot:make-order-gateway`.
 
 The package knows nothing about your shop. Bind these interfaces in a service provider:
 

@@ -4,6 +4,7 @@ namespace Krivbass3d\SupportCopilot\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
+use Krivbass3d\SupportCopilot\Answering\FakeLlm;
 use Krivbass3d\SupportCopilot\Eval\EvalCase;
 use Krivbass3d\SupportCopilot\Eval\EvalReport;
 use Krivbass3d\SupportCopilot\Eval\EvalRunner;
@@ -58,7 +59,7 @@ class EvalCommand extends Command
         // the run (its requests are logged as "eval" and do not count anyway).
         config(['support-copilot.limits.daily_budget_eur' => 0]);
 
-        if ($live && blank(config('ai.providers.'.(config('support-copilot.llm.provider') ?? config('ai.default')).'.key'))) {
+        if ($live && config('support-copilot.llm.provider') !== FakeLlm::PROVIDER && blank(config('ai.providers.'.(config('support-copilot.llm.provider') ?? config('ai.default')).'.key'))) {
             $this->components->warn('No API key for the model: answers will be "unavailable". Use --offline for the keyword-only checks.');
         }
 

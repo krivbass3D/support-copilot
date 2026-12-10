@@ -6,8 +6,9 @@ use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
 /**
- * Collects knowledge sources from config ("support-copilot.indexing.sources")
- * and from the container tag "support-copilot.sources".
+ * Collects knowledge sources from config ("support-copilot.indexing.sources"),
+ * from the container tag "support-copilot.sources" and the markdown folder
+ * ("support-copilot.indexing.markdown"), if it exists.
  */
 class SourceRegistry
 {
@@ -22,6 +23,10 @@ class SourceRegistry
     {
         $sources = [];
 
+        if (($markdown = $this->markdown()) !== null) {
+            $sources[$markdown->name()] = $markdown;
+        }
+
         /** @var list<class-string> $classes */
         $classes = (array) config('support-copilot.indexing.sources', []);
 
@@ -34,6 +39,28 @@ class SourceRegistry
         }
 
         return $sources;
+    }
+
+    private function markdown(): ?MarkdownKnowledgeSource
+    {
+        $path = (string) config('support-copilot.indexing.markdown.path', 'resources/support-copilot');
+
+        if ($path === '') {
+            return null;
+        }
+
+        // Relative paths start at the app's base path.
+        if (preg_match('#^([/\\\\]|[a-z]:)#i', $path) !== 1) {
+            $path = base_path($path);
+        }
+
+        return is_dir($path)
+            ? new MarkdownKnowledgeSource(
+                $path,
+                config('support-copilot.indexing.markdown.url'),
+                (string) (config('support-copilot.locales')[0] ?? 'de'),
+            )
+            : null;
     }
 
     public function get(string $name): KnowledgeSource
