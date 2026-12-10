@@ -19,15 +19,16 @@ Route::get('/metrics/{locale?}', MetricsController::class)
 
 // Question endpoint: read-only. It reads the signed-in user from the session
 // but changes nothing, and other sites cannot read the JSON response (no CORS),
-// so CSRF is not needed; abuse is limited by the "support-copilot" rate limiter.
+// so CSRF is not needed; abuse is limited by the "support-copilot" rate limiter
+// (per minute) and "support-copilot-daily" (questions per visitor and day).
 Route::post('/ask', AskController::class)
-    ->middleware('throttle:support-copilot')
+    ->middleware(['throttle:support-copilot', 'throttle:support-copilot-daily'])
     ->withoutMiddleware(ValidateCsrfToken::class)
     ->name('ask');
 
 // The same answer as Server-Sent Events, for the chat widget.
 Route::post('/ask/stream', AskStreamController::class)
-    ->middleware('throttle:support-copilot')
+    ->middleware(['throttle:support-copilot', 'throttle:support-copilot-daily'])
     ->withoutMiddleware(ValidateCsrfToken::class)
     ->name('ask.stream');
 

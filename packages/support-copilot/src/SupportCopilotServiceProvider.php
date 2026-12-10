@@ -130,6 +130,23 @@ class SupportCopilotServiceProvider extends ServiceProvider
         RateLimiter::for('support-copilot', fn (Request $request) => Limit::perMinute(
             max(1, (int) config('support-copilot.limits.requests_per_minute', 10))
         )->by((string) $request->ip()));
+        // Questions per visitor and day, so one visitor cannot use up the shared daily budget.
+        RateLimiter::for('support-copilot-daily', function (Request $request) {
+            $max = (int) config('support-copilot.limits.visitor_questions_per_day', 0);
+
+            if ($max <= 0) {
+                return Limit::none();
+            }
+
+            $user = $request->user()?->getAuthIdentifier();
+
+            return Limit::perDay($max)
+                ->by($user !== null ? 'user:'.$user : 'ip:'.$request->ip())
+                ->response(fn (Request $request, array $headers) => response()->json([
+                    'message' => 'Daily question limit reached.',
+                    'code' => 'daily_limit',
+                ], 429, $headers));
+        });
         // The widget checks for operator replies while a handoff is open.
         RateLimiter::for('support-copilot-poll', fn (Request $request) => Limit::perMinute(30)->by((string) $request->ip()));
 

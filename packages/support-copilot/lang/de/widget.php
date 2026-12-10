@@ -63,6 +63,7 @@ return [
     'error' => [
         'network' => 'Die Verbindung ist fehlgeschlagen. Bitte versuch es noch einmal.',
         'rate_limit' => 'Zu viele Anfragen. Bitte warte kurz und versuch es dann noch einmal.',
+        'daily_limit' => 'Du hast heute schon viele Fragen gestellt. Bitte komm morgen wieder oder wende dich an unseren Kundenservice.',
         'validation' => 'Bitte stell eine Frage mit mindestens 3 und höchstens :max Zeichen.',
         'verify' => 'Bitte gib Bestellnummer und E-Mail-Adresse an.',
     ],

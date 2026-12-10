@@ -63,6 +63,7 @@ return [
     'error' => [
         'network' => 'The connection failed. Please try again.',
         'rate_limit' => 'Too many requests. Please wait a moment and try again.',
+        'daily_limit' => 'You have reached today\'s question limit. Please come back tomorrow or contact our support team.',
         'validation' => 'Please ask a question with at least 3 and at most :max characters.',
         'verify' => 'Please enter your order number and e-mail address.',
     ],

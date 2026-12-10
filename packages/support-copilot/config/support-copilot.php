@@ -369,12 +369,19 @@ return [
     | "budget_timezone": where "today" starts at midnight (budget, usage
     | stats, log filter). Empty = app timezone.
     |
+    | "visitor_questions_per_day": questions one visitor may ask in 24 hours
+    | (signed-in user by id, everyone else by IP), so a single visitor
+    | cannot use up the daily budget for all. Over it the widget shows a
+    | "come back tomorrow" note (HTTP 429). 0 = no limit. Behind a proxy set
+    | TRUSTED_PROXIES, or every visitor shares the proxy's IP.
+    |
     */
     'limits' => [
         'requests_per_minute' => (int) env('SUPPORT_COPILOT_RPM', 10),
         'daily_budget_eur' => (float) env('SUPPORT_COPILOT_DAILY_BUDGET_EUR', 0),
         'budget_reserve_eur' => (float) env('SUPPORT_COPILOT_BUDGET_RESERVE_EUR', 0.005),
         'budget_timezone' => env('SUPPORT_COPILOT_BUDGET_TIMEZONE'),
+        'visitor_questions_per_day' => (int) env('SUPPORT_COPILOT_VISITOR_DAILY_QUESTIONS', 0),
     ],
 
     /*

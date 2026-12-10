@@ -41,7 +41,7 @@ APP_URL="${APP_URL:-https://${SERVICE}-${PROJECT_NUMBER:-$(project_number)}.${RE
 ENV_VARS="APP_URL=${APP_URL},APP_ENV=production,APP_DEBUG=false,APP_TIMEZONE=Europe/Berlin,DB_CONNECTION=pgsql,\
 LOG_CHANNEL=stderr,LOG_LEVEL=info,QUEUE_CONNECTION=sync,SESSION_DRIVER=database,SESSION_SECURE_COOKIE=true,\
 CACHE_STORE=database,MAIL_MAILER=log,TRUSTED_PROXIES=*,SUPPORT_COPILOT_DEBUG_OUTPUT=false,\
-SUPPORT_COPILOT_LLM_MODEL=${LLM_MODEL:-gemini-flash-lite-latest},SUPPORT_COPILOT_DAILY_BUDGET_EUR=1,SUPPORT_COPILOT_BUDGET_TIMEZONE=Europe/Berlin,DEMO_ADMIN_EMAIL=admin@support-copilot.test"
+SUPPORT_COPILOT_LLM_MODEL=${LLM_MODEL:-gemini-flash-lite-latest},SUPPORT_COPILOT_DAILY_BUDGET_EUR=1,SUPPORT_COPILOT_VISITOR_DAILY_QUESTIONS=30,SUPPORT_COPILOT_BUDGET_TIMEZONE=Europe/Berlin,DEMO_ADMIN_EMAIL=admin@support-copilot.test"
 
 setup() {
   gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com \
