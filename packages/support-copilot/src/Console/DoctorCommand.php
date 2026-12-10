@@ -4,6 +4,7 @@ namespace Krivbass3d\SupportCopilot\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Krivbass3d\SupportCopilot\Answering\FakeLlm;
 use Krivbass3d\SupportCopilot\Embeddings\Embedder;
 use Krivbass3d\SupportCopilot\Models\Chunk;
 use Krivbass3d\SupportCopilot\Security\InjectionDetector;
@@ -91,7 +92,9 @@ class DoctorCommand extends Command
 
             return $version
                 ? [self::OK, 'pgvector extension', "vector {$version}"]
-                : [self::FAIL, 'pgvector extension', 'not enabled, run php artisan migrate'];
+                : [self::FAIL, 'pgvector extension', DB::table('pg_available_extensions')->where('name', 'vector')->exists()
+                    ? 'not enabled, run php artisan migrate'
+                    : 'not installed on this Postgres server, install pgvector first'];
         } catch (Throwable $e) {
             return [self::FAIL, 'pgvector extension', $e->getMessage()];
         }
@@ -136,6 +139,10 @@ class DoctorCommand extends Command
     /** @return array{string, string, string} */
     private function checkLlmKey(): array
     {
+        if (config('support-copilot.llm.provider') === FakeLlm::PROVIDER) {
+            return [self::WARN, 'LLM', 'demo mode (provider "fake"): answers quote the sources, no model is called'];
+        }
+
         return filled(config('support-copilot.llm.api_key'))
             ? [self::OK, 'GEMINI_API_KEY', 'set']
             : [self::WARN, 'GEMINI_API_KEY', 'not set yet (needed for embeddings and from step 4)'];

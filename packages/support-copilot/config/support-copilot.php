@@ -42,6 +42,9 @@ return [
     | Requests go through the Laravel AI SDK (keys in config/ai.php). The
     | flash-lite model has the most generous free-tier limits.
     |
+    | Provider "fake" is the demo mode without a key: answers quote the best
+    | source and no model is called. Do not use it with real customers.
+    |
     */
     'llm' => [
         'provider' => env('SUPPORT_COPILOT_LLM_PROVIDER', 'gemini'),
@@ -191,9 +194,17 @@ return [
     | Sources are classes implementing KnowledgeSource. List them here or
     | tag them in the container with "support-copilot.sources".
     |
+    | "markdown": without any code, put help pages into this folder
+    | ({locale}/*.md, one document per "## Heading"). It is used only if it
+    | exists. "url" makes citations clickable, e.g. "/{locale}/help/{page}".
+    |
     */
     'indexing' => [
         'sources' => [],
+        'markdown' => [
+            'path' => env('SUPPORT_COPILOT_KB_PATH', 'resources/support-copilot'),
+            'url' => env('SUPPORT_COPILOT_KB_URL'),
+        ],
         'max_chunk_chars' => 1500,
     ],
 

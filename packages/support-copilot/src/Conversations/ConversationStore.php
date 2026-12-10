@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
+use Krivbass3d\SupportCopilot\Events\HandoffCreated;
 use Krivbass3d\SupportCopilot\Models\Conversation;
 use Krivbass3d\SupportCopilot\Models\Message;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
@@ -194,6 +195,8 @@ class ConversationStore
             'resolved_at' => null,
             'last_message_at' => now(),
         ])->save();
+
+        rescue(fn () => event(new HandoffCreated($conversation)));
     }
 
     /**

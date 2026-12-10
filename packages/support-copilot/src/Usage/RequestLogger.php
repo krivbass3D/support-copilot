@@ -5,6 +5,7 @@ namespace Krivbass3d\SupportCopilot\Usage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Krivbass3d\SupportCopilot\Answering\Answer;
+use Krivbass3d\SupportCopilot\Events\AnswerGiven;
 use Krivbass3d\SupportCopilot\Models\RequestLog;
 use Krivbass3d\SupportCopilot\Security\PiiMasker;
 use Throwable;
@@ -54,7 +55,18 @@ class RequestLogger
             return $this->write($question, $answer, $channel, $conversationId);
         } finally {
             $this->budget?->release();
+            $this->announce($question, $answer, $channel, $conversationId);
         }
+    }
+
+    private function announce(string $question, Answer $answer, string $channel, ?int $conversationId): void
+    {
+        if ($channel === RequestLog::CHANNEL_EVAL) {
+            return;
+        }
+
+        // A failing listener is reported, but never breaks the answer.
+        rescue(fn () => event(new AnswerGiven($answer, $this->pii->mask(trim($question))->text, $channel, $conversationId)));
     }
 
     private function write(string $question, Answer $answer, string $channel, ?int $conversationId): ?RequestLog

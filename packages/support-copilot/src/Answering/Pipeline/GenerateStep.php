@@ -7,6 +7,7 @@ use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerAgent;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Answering\Citation;
+use Krivbass3d\SupportCopilot\Answering\FakeLlm;
 use Krivbass3d\SupportCopilot\Conversations\Turn;
 use Krivbass3d\SupportCopilot\Orders\NullOrderGateway;
 use Krivbass3d\SupportCopilot\Orders\NullTrackingProvider;
@@ -57,24 +58,33 @@ final class GenerateStep implements PipelineStep
 
         $context->progress($context->customer->isAnonymous() ? 'thinking' : 'orders');
 
-        try {
-            $response = $this->agent($context->locale, $toolbox, $context->nonce)->prompt(
-                $this->prompt($context->question, $context->relevant, $context->nonce, $context->history),
-                provider: $this->config['provider'] ?? null,
-                model: $this->config['model'] ?? null,
-                timeout: (int) ($this->config['timeout'] ?? 30),
-            );
-        } catch (Throwable $e) {
-            Log::warning('Support copilot: LLM request failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
+        if ($this->provider() === FakeLlm::PROVIDER) {
+            $structured = (new FakeLlm)->answer($context->relevant);
+            $meta = ['model' => FakeLlm::PROVIDER, 'usage' => ['input' => 0, 'output' => 0]];
+        } else {
+            try {
+                $response = $this->agent($context->locale, $toolbox, $context->nonce)->prompt(
+                    $this->prompt($context->question, $context->relevant, $context->nonce, $context->history),
+                    provider: $this->config['provider'] ?? null,
+                    model: $this->config['model'] ?? null,
+                    timeout: (int) ($this->config['timeout'] ?? 30),
+                );
+            } catch (Throwable $e) {
+                Log::warning('Support copilot: LLM request failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
 
-            return $this->stop($context, AnswerStatus::Unavailable, ['reason' => 'llm_error', 'error' => $e::class, 'tools' => $toolbox->log()]);
+                return $this->stop($context, AnswerStatus::Unavailable, ['reason' => 'llm_error', 'error' => $e::class, 'tools' => $toolbox->log()]);
+            }
+
+            $structured = (array) $response->structured;
+            $meta = [
+                'model' => $response->meta->model,
+                'usage' => ['input' => $response->usage->inputTokens, 'output' => $response->usage->outputTokens],
+            ];
         }
 
-        $context->structured = $structured = (array) $response->structured;
+        $context->structured = $structured;
 
-        $context->debug += [
-            'model' => $response->meta->model,
-            'usage' => ['input' => $response->usage->inputTokens, 'output' => $response->usage->outputTokens],
+        $context->debug += $meta + [
             'tools' => $toolbox->log(),
             'raw_answer' => $this->answers->mask((string) ($structured['answer'] ?? '')),
         ];
@@ -147,9 +157,14 @@ final class GenerateStep implements PipelineStep
 
     private function llmConfigured(): bool
     {
-        $provider = (string) ($this->config['provider'] ?? config('ai.default'));
+        $provider = $this->provider();
 
-        return filled(config("ai.providers.{$provider}.key"));
+        return $provider === FakeLlm::PROVIDER || filled(config("ai.providers.{$provider}.key"));
+    }
+
+    private function provider(): string
+    {
+        return (string) ($this->config['provider'] ?? config('ai.default'));
     }
 
     private function toolbox(AnswerContext $context): OrderToolbox

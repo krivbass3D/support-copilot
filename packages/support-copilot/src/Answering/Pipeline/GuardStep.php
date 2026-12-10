@@ -61,6 +61,8 @@ final class GuardStep implements PipelineStep
         // reservation is atomic, so parallel requests cannot all slip through;
         // RequestLogger releases it once the real cost is logged.
         if ($this->budget !== null && ! $this->budget->reserve()) {
+            $this->budget->announceExceeded();
+
             return $this->answers->fallback(AnswerStatus::Unavailable, $context->locale, $context->debug + ['reason' => 'daily_budget'], 'daily_budget');
         }
 
