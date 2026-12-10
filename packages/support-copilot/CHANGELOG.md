@@ -4,6 +4,10 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Questions per visitor and day (`SUPPORT_COPILOT_VISITOR_DAILY_QUESTIONS`, signed-in user by id, others by IP), so one visitor cannot use up the shared daily budget.
+
 ## [1.0.0] - 2026-12-10
 
 First public release. Supports PHP 8.3+ and Laravel 12 or 13.

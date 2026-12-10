@@ -168,6 +168,7 @@ See [`config/support-copilot.php`](config/support-copilot.php); every option is 
 |---|---|---|
 | `SUPPORT_COPILOT_LLM_MODEL` | `gemini-3.1-flash-lite` | Answer model |
 | `SUPPORT_COPILOT_DAILY_BUDGET_EUR` | `0` (off) | Stop answering once today's estimated cost is reached |
+| `SUPPORT_COPILOT_VISITOR_DAILY_QUESTIONS` | `0` (off) | Questions per visitor (user id or IP) in 24 h, so one visitor cannot use up the daily budget |
 | `SUPPORT_COPILOT_RETENTION_DAYS` | `30` | Conversation retention |
 | `SUPPORT_COPILOT_LOG_RETENTION_DAYS` | `30` | Request-log retention |
 | `SUPPORT_COPILOT_WIDGET` | `true` | Widget on/off |

@@ -398,7 +398,10 @@
                 body: JSON.stringify(body),
             });
 
-            if (response.status === 429) throw new WidgetError(t.error?.rate_limit);
+            if (response.status === 429) {
+                const { code } = await response.json().catch(() => ({}));
+                throw new WidgetError(code === 'daily_limit' ? t.error?.daily_limit : t.error?.rate_limit);
+            }
             if (response.status === 422) {
                 const fields = Object.keys((await response.json().catch(() => ({}))).errors || {});
                 throw new WidgetError(fields.some((f) => f === 'order' || f === 'email') ? t.error?.verify : format(t.error?.validation));
