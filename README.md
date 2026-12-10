@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/krivbass3d/support-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/krivbass3d/support-copilot/actions/workflows/ci.yml)
 [![Answer eval (live)](https://github.com/krivbass3d/support-copilot/actions/workflows/eval.yml/badge.svg)](docs/EVAL.md)
+[![Packagist](https://img.shields.io/packagist/v/krivbass3d/support-copilot)](https://packagist.org/packages/krivbass3d/support-copilot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Open in GitHub Codespaces](https://img.shields.io/badge/Open%20in-Codespaces-black?logo=github)](https://codespaces.new/krivbass3d/support-copilot)
 
