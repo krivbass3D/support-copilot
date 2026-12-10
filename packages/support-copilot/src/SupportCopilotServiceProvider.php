@@ -146,6 +146,15 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 ->dailyAt((string) config('support-copilot.usage.prune_at', '03:00'))
                 ->withoutOverlapping()
                 ->onOneServer();
+
+            // Auto-reindex: only sources whose content changed are synced.
+            $cron = (string) config('support-copilot.indexing.auto_reindex.cron', '');
+            if (config('support-copilot.indexing.auto_reindex.enabled') && $cron !== '') {
+                $schedule->command('copilot:index --changed')
+                    ->cron($cron)
+                    ->withoutOverlapping()
+                    ->onOneServer();
+            }
         });
 
         if ($this->app->runningInConsole()) {
@@ -154,6 +163,8 @@ class SupportCopilotServiceProvider extends ServiceProvider
                 Console\DoctorCommand::class,
                 Console\EvalCommand::class,
                 Console\FeedbackExportCommand::class,
+                Console\GdprDeleteCommand::class,
+                Console\GdprExportCommand::class,
                 Console\IndexCommand::class,
                 Console\InstallCommand::class,
                 Console\MakeOrderGatewayCommand::class,

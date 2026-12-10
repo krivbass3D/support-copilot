@@ -1,8 +1,11 @@
 <?php
 
 use Carbon\CarbonInterval;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Sleep;
+use Krivbass3d\SupportCopilot\Events\KnowledgeReindexed;
 use Krivbass3d\SupportCopilot\Indexing\Indexer;
 use Krivbass3d\SupportCopilot\Knowledge\Document;
 use Krivbass3d\SupportCopilot\Knowledge\KnowledgeSource;
@@ -207,4 +210,39 @@ it('embeds chunks that were indexed before the key was set', function () {
 
     expect($rows[0])->toMatchArray(['unchanged' => 1, 'embedded' => 1])
         ->and(Chunk::query()->whereNull('embedding')->count())->toBe(0);
+});
+
+it('skips unchanged sources with onlyChanged and syncs them again once their content changes', function () {
+    Event::fake([KnowledgeReindexed::class]);
+    $source = indexerSource(['de' => [indexerDoc('a', 'Versand dauert 1–3 Tage.')]]);
+    indexerRun();
+    Event::assertDispatchedTimes(KnowledgeReindexed::class, 1);
+
+    $report = app(Indexer::class)->run(['faq'], ['de'], onlyChanged: true);
+    expect($report->skipped())->toBe(['faq.de'])
+        ->and($report->total('unchanged'))->toBe(1);
+    Event::assertDispatchedTimes(KnowledgeReindexed::class, 1);
+
+    $source->documents = ['de' => [indexerDoc('a', 'Versand dauert 2–4 Tage.')]];
+    $report = app(Indexer::class)->run(['faq'], ['de'], onlyChanged: true);
+    expect($report->skipped())->toBe([])
+        ->and($report->total('updated'))->toBe(1)
+        ->and(Chunk::query()->value('content'))->toContain('2–4');
+    Event::assertDispatchedTimes(KnowledgeReindexed::class, 2);
+});
+
+it('does not skip with onlyChanged when chunks went missing from the table', function () {
+    indexerSource(['de' => [indexerDoc('a', 'Versand dauert 1–3 Tage.')]]);
+    indexerRun();
+    Chunk::query()->delete();
+
+    $report = app(Indexer::class)->run(['faq'], ['de'], onlyChanged: true);
+
+    expect($report->skipped())->toBe([])->and(Chunk::query()->count())->toBe(1);
+});
+
+it('schedules the auto-reindex of changed sources', function () {
+    $commands = collect(app(Schedule::class)->events())->map(fn ($event) => (string) $event->command);
+
+    expect($commands->contains(fn (string $command) => str_contains($command, 'copilot:index --changed')))->toBeTrue();
 });

@@ -23,6 +23,7 @@ use Krivbass3d\SupportCopilot\Conversations\HandoffStatus;
  * @property string|null $handoff_reason
  * @property string|null $handoff_note
  * @property string|null $contact_email
+ * @property string|null $contact_email_hash
  * @property Carbon|null $handoff_requested_at
  * @property int|null $assignee_id
  * @property string|null $assignee_name
@@ -37,7 +38,7 @@ class Conversation extends Model
 
     protected $guarded = ['id'];
 
-    protected $hidden = ['token_hash', 'contact_email'];
+    protected $hidden = ['token_hash', 'contact_email', 'contact_email_hash'];
 
     protected function casts(): array
     {
@@ -52,9 +53,28 @@ class Conversation extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Keeps the searchable hash in step with the encrypted address.
+        static::saving(function (self $conversation) {
+            if ($conversation->isDirty('contact_email')) {
+                $email = $conversation->contact_email;
+                $conversation->contact_email_hash = $email === null || $email === '' ? null : self::hashEmail($email);
+            }
+        });
+    }
+
     public static function hashToken(string $token): string
     {
         return hash('sha256', $token);
+    }
+
+    /**
+     * Keyed hash of a normalised e-mail address (GDPR lookup without clear text).
+     */
+    public static function hashEmail(string $email): string
+    {
+        return hash_hmac('sha256', mb_strtolower(trim($email)), (string) config('app.key'));
     }
 
     /**

@@ -2,7 +2,9 @@
 
 namespace Krivbass3d\SupportCopilot\Indexing;
 
+use Illuminate\Support\Facades\Cache;
 use Krivbass3d\SupportCopilot\Embeddings\Embedder;
+use Krivbass3d\SupportCopilot\Events\KnowledgeReindexed;
 use Krivbass3d\SupportCopilot\Knowledge\Document;
 use Krivbass3d\SupportCopilot\Knowledge\KnowledgeSource;
 use Krivbass3d\SupportCopilot\Knowledge\SourceRegistry;
@@ -15,6 +17,10 @@ use Krivbass3d\SupportCopilot\Models\Chunk;
  * chunks whose document disappeared are deleted. Chunks without an
  * embedding (e.g. indexed before an API key was set) are embedded on the
  * next run.
+ *
+ * Each source and locale leaves a fingerprint (hash of all its chunks) in
+ * the cache. With $onlyChanged a source whose fingerprint and chunk count
+ * did not change is skipped (scheduled auto-reindex).
  */
 class Indexer
 {
@@ -27,8 +33,9 @@ class Indexer
     /**
      * @param  list<string>|null  $sourceNames  null = all registered sources
      * @param  list<string>|null  $locales  null = all assistant locales
+     * @param  bool  $onlyChanged  skip sources unchanged since the last run
      */
-    public function run(?array $sourceNames = null, ?array $locales = null, bool $fresh = false, bool $dryRun = false): IndexReport
+    public function run(?array $sourceNames = null, ?array $locales = null, bool $fresh = false, bool $dryRun = false, bool $onlyChanged = false): IndexReport
     {
         $report = new IndexReport($dryRun, $this->embedder->enabled());
         $sources = $sourceNames === null
@@ -40,14 +47,23 @@ class Indexer
 
         foreach ($sources as $source) {
             foreach ($locales ?? $allLocales as $locale) {
-                $this->sync($source, $locale, $fresh, $dryRun, $report);
+                $this->sync($source, $locale, $fresh, $dryRun, $onlyChanged && ! $fresh, $report);
             }
+        }
+
+        if (! $dryRun && $report->total('created') + $report->total('updated') + $report->total('deleted') > 0) {
+            rescue(fn () => event(new KnowledgeReindexed($report)));
         }
 
         return $report;
     }
 
-    private function sync(KnowledgeSource $source, string $locale, bool $fresh, bool $dryRun, IndexReport $report): void
+    public static function fingerprintKey(string $source, string $locale): string
+    {
+        return "support-copilot:index-fingerprint:{$source}:{$locale}";
+    }
+
+    private function sync(KnowledgeSource $source, string $locale, bool $fresh, bool $dryRun, bool $onlyChanged, IndexReport $report): void
     {
         $wanted = [];
         $documents = 0;
@@ -60,6 +76,21 @@ class Indexer
         }
 
         $query = Chunk::query()->where('source', $source->name())->where('locale', $locale);
+        $fingerprint = hash('sha256', (string) json_encode(array_map(fn (array $attributes) => $attributes['content_hash'], $wanted)));
+        $fingerprintKey = self::fingerprintKey($source->name(), $locale);
+
+        if ($onlyChanged
+            && Cache::get($fingerprintKey) === $fingerprint
+            && (clone $query)->count() === count($wanted)) {
+            $report->add($source->name(), $locale, [
+                'documents' => $documents,
+                'unchanged' => count($wanted),
+                'embedded' => $dryRun ? 0 : $this->embedMissing($source->name(), $locale),
+            ]);
+            $report->markSkipped($source->name(), $locale);
+
+            return;
+        }
 
         if ($fresh && ! $dryRun) {
             (clone $query)->delete();
@@ -105,6 +136,7 @@ class Indexer
 
         if (! $dryRun) {
             $counts['embedded'] = $this->embedMissing($source->name(), $locale);
+            Cache::forever($fingerprintKey, $fingerprint);
         }
 
         $report->add($source->name(), $locale, $counts);

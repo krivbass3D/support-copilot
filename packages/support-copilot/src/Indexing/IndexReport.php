@@ -10,6 +10,9 @@ final class IndexReport
     /** @var array<string, array{source: string, locale: string, documents: int, created: int, updated: int, unchanged: int, deleted: int, embedded: int}> */
     private array $rows = [];
 
+    /** @var list<string> "source.locale" left alone because nothing changed */
+    private array $skipped = [];
+
     public function __construct(public readonly bool $dryRun = false, public readonly bool $embeddingsEnabled = false) {}
 
     /**
@@ -33,6 +36,19 @@ final class IndexReport
     public function rows(): array
     {
         return array_values($this->rows);
+    }
+
+    public function markSkipped(string $source, string $locale): void
+    {
+        $this->skipped[] = "{$source}.{$locale}";
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function skipped(): array
+    {
+        return $this->skipped;
     }
 
     public function total(string $counter): int

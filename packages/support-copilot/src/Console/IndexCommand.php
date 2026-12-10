@@ -13,7 +13,8 @@ class IndexCommand extends Command
         {--source=* : Only these sources (default: all)}
         {--locale=* : Only these locales (default: all assistant locales)}
         {--fresh : Delete existing chunks first and rebuild (re-embeds everything)}
-        {--dry-run : Show what would change without writing or embedding}';
+        {--dry-run : Show what would change without writing or embedding}
+        {--changed : Skip sources unchanged since the last run (used by the scheduled auto-reindex)}';
 
     protected $description = 'Build or update the retrieval index (chunks, full-text, embeddings)';
 
@@ -30,6 +31,7 @@ class IndexCommand extends Command
                 $locales === [] ? null : $locales,
                 (bool) $this->option('fresh'),
                 (bool) $this->option('dry-run'),
+                (bool) $this->option('changed'),
             );
         } catch (FailoverableException $e) {
             // Rate limit, quota or overload even after retries. Embedded batches are saved.
@@ -53,6 +55,10 @@ class IndexCommand extends Command
             ['Source', 'Locale', 'Documents', 'Created', 'Updated', 'Unchanged', 'Deleted', 'Embedded'],
             $report->rows(),
         );
+
+        if ($report->skipped() !== []) {
+            $this->components->twoColumnDetail('Unchanged since last run', implode(', ', $report->skipped()));
+        }
 
         if ($report->dryRun) {
             $this->components->info('Dry run: nothing was written.');

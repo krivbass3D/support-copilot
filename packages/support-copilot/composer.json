@@ -3,17 +3,36 @@
     "description": "AI support assistant for Laravel shops: grounded answers with sources, order status and tracking, human handoff, evals and DSGVO-aware logging.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["laravel", "lunar", "rag", "pgvector", "support", "chatbot", "dsgvo"],
+    "keywords": [
+        "laravel",
+        "lunar",
+        "rag",
+        "pgvector",
+        "support",
+        "chatbot",
+        "dsgvo"
+    ],
+    "homepage": "https://github.com/krivbass3d/laravel-support-copilot",
+    "authors": [
+        {
+            "name": "krivbass3d",
+            "homepage": "https://github.com/krivbass3d"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/krivbass3d/support-copilot/issues",
+        "source": "https://github.com/krivbass3d/laravel-support-copilot"
+    },
     "require": {
         "php": "^8.3",
-        "illuminate/database": "^12.0",
-        "illuminate/support": "^12.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
         "laravel/ai": "^1.5"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.0",
-        "pestphp/pest": "^3.8",
-        "pestphp/pest-plugin-laravel": "^3.2"
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.8|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.2|^4.0"
     },
     "suggest": {
         "filament/filament": "^4.0 for the handoff queue (SupportCopilotPlugin)"
