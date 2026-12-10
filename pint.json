@@ -4,6 +4,7 @@
         "vendor",
         "storage",
         "bootstrap/cache",
-        "public"
+        "public",
+        "packages/support-copilot/vendor"
     ]
 }

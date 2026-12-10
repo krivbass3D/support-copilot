@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerAgent;
@@ -16,6 +15,7 @@ use Krivbass3d\SupportCopilot\Knowledge\KnowledgeSource;
 use Krivbass3d\SupportCopilot\Knowledge\SourceRegistry;
 use Krivbass3d\SupportCopilot\Models\Conversation;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
+use Krivbass3d\SupportCopilot\Tests\Fixtures\User;
 use Laravel\Ai\Prompts\AgentPrompt;
 
 /**
