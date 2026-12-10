@@ -33,7 +33,7 @@
 - Health пакета: http://localhost/support-copilot/health.
 
 ## Стек (зафиксированные версии)
-Laravel 12.75 · PHP 8.4 · Lunar 1.5.0 (`lunarphp/lunar`, админка на Filament 4.17) · Livewire 3.8 · PostgreSQL 17 + pgvector 0.8.7 · Gemini (LLM + embeddings, бесплатный тариф) · Pest 3.8 · Larastan 3.16 (level 6) · Pint (preset laravel) · хостинг: Google Cloud Run + Neon.
+Laravel 12.76 · PHP 8.4 · Lunar 1.5.0 (`lunarphp/lunar`, админка на Filament 4.17) · Livewire 3.8 · PostgreSQL 17 + pgvector 0.8.7 · Gemini (LLM + embeddings, бесплатный тариф) · Pest 3.8 · Larastan 3.16 (level 6) · Pint (preset laravel) · хостинг: Google Cloud Run + Neon.
 
 ## Структура
 ```
