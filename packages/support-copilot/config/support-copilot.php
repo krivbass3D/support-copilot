@@ -309,6 +309,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Answer feedback
+    |--------------------------------------------------------------------------
+    |
+    | Thumbs up / down under each widget answer (needs the request log);
+    | a thumbs down asks for an optional comment (masked, at most
+    | "max_comment_chars"). Ratings are deleted with their log row.
+    | `copilot:feedback-export` writes thumbs-down answers as eval case
+    | drafts to "export_path" (in the host app); review them before
+    | copying them into the eval set.
+    |
+    */
+    'feedback' => [
+        'enabled' => (bool) env('SUPPORT_COPILOT_FEEDBACK', true),
+        'max_comment_chars' => 500,
+        'export_path' => 'database/data/eval/feedback-candidates.json',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Limits for the public demo
     |--------------------------------------------------------------------------
     |

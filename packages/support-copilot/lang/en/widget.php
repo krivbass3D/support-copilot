@@ -52,6 +52,14 @@ return [
         'operator' => 'Team',
         'error' => 'Please enter a valid e-mail address and briefly describe your request if you have not asked anything yet.',
     ],
+    'feedback' => [
+        'question' => 'Helpful?',
+        'up' => 'Helpful',
+        'down' => 'Not helpful',
+        'thanks' => 'Thank you for your feedback!',
+        'comment' => 'What was missing or wrong? (optional)',
+        'send' => 'Send',
+    ],
     'error' => [
         'network' => 'The connection failed. Please try again.',
         'rate_limit' => 'Too many requests. Please wait a moment and try again.',

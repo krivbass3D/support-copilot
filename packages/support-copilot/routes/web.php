@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Krivbass3d\SupportCopilot\Http\AskController;
 use Krivbass3d\SupportCopilot\Http\AskStreamController;
 use Krivbass3d\SupportCopilot\Http\ConversationController;
+use Krivbass3d\SupportCopilot\Http\FeedbackController;
 use Krivbass3d\SupportCopilot\Http\HandoffController;
 use Krivbass3d\SupportCopilot\Http\MetricsController;
 use Krivbass3d\SupportCopilot\Http\WidgetScriptController;
@@ -40,6 +41,14 @@ Route::post('/handoff', HandoffController::class)
     ->middleware('throttle:support-copilot')
     ->withoutMiddleware(ValidateCsrfToken::class)
     ->name('handoff');
+
+// Thumbs up / down on an answer. Like the handoff, it changes only data
+// behind the conversation token, so CSRF is not needed. Uses the poll
+// limiter, so ratings never eat into the question quota.
+Route::post('/feedback', FeedbackController::class)
+    ->middleware('throttle:support-copilot-poll')
+    ->withoutMiddleware(ValidateCsrfToken::class)
+    ->name('feedback');
 
 // Handoff status and operator replies for the widget (token in the body, not the URL).
 Route::post('/conversation', ConversationController::class)

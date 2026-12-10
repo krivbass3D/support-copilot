@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\App;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Models\EvalRun;
 use Krivbass3d\SupportCopilot\Models\RequestLog;
+use Krivbass3d\SupportCopilot\Usage\QualityStats;
 
 /**
  * Public quality page: the latest eval run (metrics, thresholds, cases)
@@ -17,7 +18,7 @@ class MetricsController
 {
     public const LOG_DAYS = 7;
 
-    public function __invoke(?string $locale = null): View
+    public function __invoke(QualityStats $quality, ?string $locale = null): View
     {
         abort_unless((bool) config('support-copilot.eval.metrics_page', true), 404);
 
@@ -30,6 +31,7 @@ class MetricsController
             'locales' => $locales,
             'run' => EvalRun::latestForDisplay(),
             'log' => $this->logStats(),
+            'quality' => $quality->last(self::LOG_DAYS),
             'days' => self::LOG_DAYS,
         ]);
     }

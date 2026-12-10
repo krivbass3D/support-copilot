@@ -4,6 +4,7 @@ namespace Krivbass3d\SupportCopilot\Filament\Resources\RequestLogResource\Pages;
 
 use Filament\Resources\Pages\ListRecords;
 use Krivbass3d\SupportCopilot\Filament\Resources\RequestLogResource;
+use Krivbass3d\SupportCopilot\Filament\Widgets\QualityStatsWidget;
 use Krivbass3d\SupportCopilot\Filament\Widgets\UsageStatsWidget;
 
 class ListRequestLogs extends ListRecords
@@ -12,6 +13,6 @@ class ListRequestLogs extends ListRecords
 
     protected function getHeaderWidgets(): array
     {
-        return [UsageStatsWidget::class];
+        return [UsageStatsWidget::class, QualityStatsWidget::class];
     }
 }

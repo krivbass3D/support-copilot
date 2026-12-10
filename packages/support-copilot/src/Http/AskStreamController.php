@@ -13,7 +13,7 @@ use Throwable;
  *
  *   status {stage}  searching | orders | thinking | checking (real pipeline progress)
  *   delta  {text}   the answer text in small pieces
- *   done   {...}    the whole answer as /ask returns it (text, citations, products, orders)
+ *   done   {...}    the whole answer as /ask returns it (text, citations, products, orders, request id)
  *   error  {}       something failed after the stream started
  *
  * The text is sent only after CitationGuard and OutputGuard checked the
@@ -33,7 +33,7 @@ class AskStreamController
 
         return response()->stream(function () use ($chat, $question, $locale, $customer, $token, $debug): void {
             try {
-                [$answer, $token] = $chat->ask(
+                [$answer, $token, $requestId] = $chat->ask(
                     $question,
                     $locale,
                     $customer,
@@ -43,7 +43,7 @@ class AskStreamController
                 );
 
                 $this->sendText($answer);
-                $this->send('done', $answer->toArray(withDebug: $debug) + ['conversation' => $token]);
+                $this->send('done', $answer->toArray(withDebug: $debug) + ['conversation' => $token, 'request' => $requestId]);
             } catch (Throwable $e) {
                 Log::warning('Support copilot: streaming answer failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
                 $this->send('error', []);
