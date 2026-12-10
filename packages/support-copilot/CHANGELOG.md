@@ -6,6 +6,7 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ### Added
 
+- Operator assist in the handoff queue: *reply with draft* prepares a summary, the customer's orders, sources and a cited reply draft (`OperatorAssistant`); logged with channel `operator`.
 - One-line widget embed: a script tag pointing at `widget.js` (`data-locale`, `data-privacy-url`, `data-login-url`); the config comes from the new `GET /support-copilot/widget/config`.
 - Questions per visitor and day (`SUPPORT_COPILOT_VISITOR_DAILY_QUESTIONS`, signed-in user by id, others by IP), so one visitor cannot use up the shared daily budget.
 

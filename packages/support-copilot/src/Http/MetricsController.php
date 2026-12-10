@@ -42,7 +42,7 @@ class MetricsController
     private function logStats(): array
     {
         $since = Carbon::today()->subDays(self::LOG_DAYS - 1);
-        $query = fn () => RequestLog::query()->production()->where('created_at', '>=', $since);
+        $query = fn () => RequestLog::query()->customerFacing()->where('created_at', '>=', $since);
 
         $requests = $query()->count();
 

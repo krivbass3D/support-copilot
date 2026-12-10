@@ -119,7 +119,7 @@ class RequestLogResource extends Resource
                     )),
                 SelectFilter::make('channel')
                     ->label(__('support-copilot::admin.log.fields.channel'))
-                    ->options(['api' => 'api', 'stream' => 'stream', 'cli' => 'cli', RequestLog::CHANNEL_EVAL => RequestLog::CHANNEL_EVAL]),
+                    ->options(['api' => 'api', 'stream' => 'stream', 'cli' => 'cli', RequestLog::CHANNEL_EVAL => RequestLog::CHANNEL_EVAL, RequestLog::CHANNEL_OPERATOR => RequestLog::CHANNEL_OPERATOR]),
                 SelectFilter::make('rating')
                     ->label(__('support-copilot::admin.log.fields.rating'))
                     ->options([

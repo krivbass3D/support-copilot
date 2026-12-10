@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
+use Krivbass3d\SupportCopilot\Answering\Citation;
+use Krivbass3d\SupportCopilot\Assist\OperatorAssistant;
+use Krivbass3d\SupportCopilot\Assist\OperatorDraft;
 use Krivbass3d\SupportCopilot\Conversations\ConversationStore;
 use Krivbass3d\SupportCopilot\Conversations\HandoffStatus;
 use Krivbass3d\SupportCopilot\Conversations\MessageRole;
@@ -174,6 +177,33 @@ describe('admin queue', function () {
             ->assertDontSee('0151 23456789');
 
         Livewire::test(ListHandoffs::class)->assertCanSeeTableRecords([$conversation])->assertCountTableRecords(1);
+    });
+
+    it('prefills the reply with the copilot draft and sends it without markers', function () {
+        Mail::fake();
+        [$conversation] = handoffConversation();
+        app(ConversationStore::class)->requestHandoff($conversation, 'kunde@example.test', null, 'button');
+
+        $assistant = Mockery::mock(OperatorAssistant::class);
+        $assistant->expects('draft')->andReturn(new OperatorDraft(
+            'Paket beschädigt, Ersatz offen.',
+            'Wir schicken dir kostenlos Ersatz [1].',
+            [new Citation(1, 'Beschädigte Ware', '/de/hilfe/retouren#schaden', 'help', 'retouren#schaden')],
+        ));
+        app()->instance(OperatorAssistant::class, $assistant);
+
+        Livewire::test(ViewHandoff::class, ['record' => $conversation->getRouteKey()])
+            ->mountAction('draft')
+            ->assertActionDataSet(['text' => 'Wir schicken dir kostenlos Ersatz.'])
+            ->assertSet('draft.summary', 'Paket beschädigt, Ersatz offen.')
+            ->assertSet('draft.cited', 'Wir schicken dir kostenlos Ersatz [1].')
+            ->assertSet('draft.sources', ['[1] Beschädigte Ware (/de/hilfe/retouren#schaden)'])
+            ->setActionData(['text' => 'Wir schicken dir kostenlos Ersatz, sorry!'])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        expect($conversation->messages()->where('role', MessageRole::Operator->value)->sole()->content)->toBe('Wir schicken dir kostenlos Ersatz, sorry!');
+        Mail::assertSent(OperatorReply::class);
     });
 
     it('takes, replies by e-mail and resolves a request', function () {
