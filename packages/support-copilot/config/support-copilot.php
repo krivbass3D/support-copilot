@@ -198,6 +198,11 @@ return [
     | ({locale}/*.md, one document per "## Heading"). It is used only if it
     | exists. "url" makes citations clickable, e.g. "/{locale}/help/{page}".
     |
+    | "auto_reindex": the scheduler runs `copilot:index --changed` on this
+    | cron expression. Sources whose content did not change since the last
+    | run are skipped; only changed chunks are re-embedded. Needs
+    | `schedule:run` (cron / Cloud Scheduler).
+    |
     */
     'indexing' => [
         'sources' => [],
@@ -206,6 +211,26 @@ return [
             'url' => env('SUPPORT_COPILOT_KB_URL'),
         ],
         'max_chunk_chars' => 1500,
+        'auto_reindex' => [
+            'enabled' => (bool) env('SUPPORT_COPILOT_AUTO_REINDEX', true),
+            'cron' => env('SUPPORT_COPILOT_REINDEX_CRON', '15 * * * *'),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Privacy (GDPR export / delete)
+    |--------------------------------------------------------------------------
+    |
+    | `copilot:gdpr-export {email}` and `copilot:gdpr-delete {email}` find a
+    | customer by the handoff contact e-mail and by shop accounts with that
+    | e-mail: "user_model" (default: the auth "users" provider model) and
+    | its "user_email_column". Delete is a dry run without --force.
+    |
+    */
+    'privacy' => [
+        'user_model' => null,
+        'user_email_column' => 'email',
     ],
 
     /*

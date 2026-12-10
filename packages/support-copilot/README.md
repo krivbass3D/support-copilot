@@ -26,6 +26,18 @@ php artisan copilot:install
 
 Put Markdown files into `resources/support-copilot/{locale}/` (e.g. `de/versand.md`), then run `php artisan copilot:index`. Every `## Heading` becomes one citable section; `## Heading {#anchor}` sets the anchor. Set `SUPPORT_COPILOT_KB_URL=/{locale}/help/{page}` to make citations clickable, `SUPPORT_COPILOT_KB_PATH` for another folder.
 
+The scheduler runs `copilot:index --changed` hourly (`SUPPORT_COPILOT_REINDEX_CRON`, off with `SUPPORT_COPILOT_AUTO_REINDEX=false`): sources whose content did not change are skipped, only changed chunks are re-embedded. Needs `schedule:run`.
+
+## Privacy (GDPR)
+
+```bash
+php artisan copilot:gdpr-export max@example.com      # JSON to storage/app/support-copilot/
+php artisan copilot:gdpr-delete max@example.com      # dry run: only counts
+php artisan copilot:gdpr-delete max@example.com --force   # asks, then deletes in one transaction
+```
+
+A customer is found by the handoff contact e-mail (stored encrypted plus a keyed hash) and by shop accounts with that e-mail (`privacy.user_model`, default the auth `users` model; add ids with `--user=`). Covered: conversations, messages, handoffs, request log rows of those conversations and their feedback. Request log rows without a conversation (CLI) cannot be linked to a person. With `--no-interaction`, `--force` deletes without asking.
+
 ## Events
 
 | Event | When | Payload |
@@ -33,6 +45,8 @@ Put Markdown files into `resources/support-copilot/{locale}/` (e.g. `de/versand.
 | `Events\AnswerGiven` | a customer got an answer (not for eval runs) | `answer`, masked `question`, `channel`, `conversationId` |
 | `Events\HandoffCreated` | a conversation entered the operator queue | `conversation` |
 | `Events\BudgetExceeded` | first question refused over the daily budget, once a day | `limitEur` |
+| `Events\KnowledgeReindexed` | an indexing run created, updated or deleted chunks | `report` |
+| `Events\CustomerDataErased` | `copilot:gdpr-delete --force` deleted a customer's data | `emailHash`, `userIds`, `counts` |
 
 A listener that throws is reported and does not break the answer. Queue slow listeners (`ShouldQueue`).
 
@@ -124,7 +138,7 @@ See [`config/support-copilot.php`](config/support-copilot.php); every option is 
 
 ## Commands
 
-`copilot:doctor`, `copilot:index`, `copilot:search`, `copilot:ask`, `copilot:eval`, `copilot:prune`. See the [main README](../../README.md#commands).
+`copilot:doctor`, `copilot:index`, `copilot:search`, `copilot:ask`, `copilot:eval`, `copilot:prune`, `copilot:gdpr-export`, `copilot:gdpr-delete`. See the [main README](../../README.md#commands).
 
 ## License
 
