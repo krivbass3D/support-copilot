@@ -20,12 +20,17 @@ final class CitationGuard
 
     public const PRICE_OR_STOCK = 'price_or_stock';
 
-    /** Money amounts: "54,99 €", "€54.99", "20 EUR", "10 Euro". */
-    private const MONEY = '/\d[\d.,]*\s*(?:€|eur\b|euro)|€\s*\d/iu';
+    /** Money amounts: "54,99 €", "€54.99", "20 EUR", "10 Euro", "10 евро". */
+    private const MONEY = '/\d[\d.,]*\s*(?:€|eur\b|euro|евро)|€\s*\d/iu';
 
-    /** Price and stock words, matched as substrings so German compounds count too. */
+    /**
+     * Price and stock words (German, English, Russian), matched as substrings
+     * so German compounds and Russian word endings count too.
+     */
     private const PRICE_OR_STOCK_WORDS = '/preis|kostet|kosten |günstig|rabatt|reduziert|lager|vorrätig|verfügbar|lieferbar|ausverkauft|vergriffen|vorbestell'
-        .'|\bprice|\bcosts?\b|\bcheap|discount|\bsale\b|in stock|out of stock|sold out|\bavailab|pre-?order/iu';
+        .'|\bprice|\bcosts?\b|\bcheap|discount|\bsale\b|in stock|out of stock|sold out|\bavailab|pre-?order'
+        .'|(?<!\p{L})цен(?:а|ы|у|е|ой|ам|ами|ах)?(?!\p{L})|стоит|стоят|стоимост|скидк|дешев|дёшев|распрода'
+        .'|в наличии|наличие|на складе|(?<!\p{L})доступ(?:ен|на|но|ны)(?!\p{L})|предзаказ/iu';
 
     /** A dot after a short word, a number or a common abbreviation. */
     private const ABBREVIATION = '/(?:(?<![\p{L}\d])\p{L}{1,2}|(?<![\p{L}\d])\d+|bzw|ca|inkl|zzgl|evtl|ggf|usw|etc|vgl|nr|std|max|min)\.$/iu';
