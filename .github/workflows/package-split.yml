@@ -1,0 +1,57 @@
+name: Package split
+
+# Mirrors packages/support-copilot into its own repository, which Packagist reads.
+#   push to main          -> main of the package repository
+#   tag package-vX.Y.Z    -> tag vX.Y.Z of the package repository
+# Needs the secret PACKAGE_SPLIT_TOKEN: fine-grained PAT, "Contents: read and write"
+# on the package repository only.
+on:
+  push:
+    branches: [main]
+    tags: ['package-v*']
+    # Not evaluated for tag pushes.
+    paths:
+      - 'packages/support-copilot/**'
+      - '.github/workflows/package-split.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: package-split
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE_REPOSITORY: krivbass3d/laravel-support-copilot
+
+jobs:
+  split:
+    name: split
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/package-v')
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # Otherwise the workflow token overrides the one in the push URL.
+          persist-credentials: false
+
+      - name: Split and push
+        env:
+          TOKEN: ${{ secrets.PACKAGE_SPLIT_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Secret PACKAGE_SPLIT_TOKEN is not set"
+            exit 1
+          fi
+
+          sha="$(git subtree split --prefix=packages/support-copilot)"
+          remote="https://x-access-token:${TOKEN}@github.com/${PACKAGE_REPOSITORY}.git"
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            git push "$remote" "${sha}:refs/tags/${GITHUB_REF_NAME#package-}"
+          else
+            git push "$remote" "${sha}:refs/heads/main"
+          fi

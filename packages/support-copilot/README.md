@@ -1,12 +1,49 @@
-# krivbass3d/support-copilot
+# Support-Copilot for Laravel shops
+
+[![Packagist](https://img.shields.io/packagist/v/krivbass3d/support-copilot)](https://packagist.org/packages/krivbass3d/support-copilot)
+[![Tests](https://github.com/krivbass3d/support-copilot/actions/workflows/package.yml/badge.svg)](https://github.com/krivbass3d/support-copilot/actions/workflows/package.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 AI support assistant for Laravel shops: answers with sources, order status and tracking for the customer's own orders, prompt-injection and PII protection, human handoff, an eval command and request/cost logging.
 
-This package is developed together with a demo shop in the [support-copilot](../../README.md) repository. It is not on Packagist yet; install it as a Composer path or VCS repository.
+![Chat widget: a cited answer, a guest order check and a blocked prompt injection](https://raw.githubusercontent.com/krivbass3d/support-copilot/main/docs/images/widget-en.gif)
+
+**[Live demo](https://support-copilot-9843100504.europe-west3.run.app)** · [Interactive walkthrough](https://krivbass3d.github.io/support-copilot/walkthrough/) · [Changelog](CHANGELOG.md)
+
+> This repository is a read-only split of `packages/support-copilot` from the [support-copilot](https://github.com/krivbass3d/support-copilot) monorepo, which also holds the demo shop. Please open issues and pull requests there.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Q["Question"] --> M["Mask PII"] --> D{"Injection?"}
+    D -- attack --> B["Blocked<br/>(no model call)"]
+    D -- ok --> BU{"Daily budget<br/>left?"}
+    BU -- no --> U["Unavailable +<br/>offer a human"]
+    BU -- yes --> S["Hybrid search<br/>vector + FTS + trigram"]
+    S -- nothing relevant --> NF["Not found /<br/>verify order"]
+    S --> L["LLM<br/>+ order tools"]
+    L --> G["Citation and<br/>output guards"]
+    G -- fail --> B
+    G -- ok --> A["Streamed answer<br/>with sources"]
+```
+
+## Design decisions
+
+| Decision | Why | Trade-off |
+|---|---|---|
+| Answer with sources or not at all; prices and stock are read live | A confident wrong answer is worse than "I don't know" | Answers are shorter |
+| Orders only through tool calls, ownership checked in PHP | Authorization must not depend on the model obeying a prompt | Guests have to verify |
+| Hybrid search: pgvector + full-text + trigram, merged with RRF | Handles German compounds and typos, works without an API key | PostgreSQL only |
+| PII masking and injection heuristics before the model, guards after it | Deterministic, testable, no extra quota | Creative role-play can slip past the first layer |
+| Only checked text is streamed | Raw tokens could show what a guard would remove | First word arrives after full generation |
+| Fixed eval set with rule-based scoring, no LLM judge | Cheap and reproducible | Answer style is not measured |
+
+Full reasoning: [DECISIONS.md](https://github.com/krivbass3d/support-copilot/blob/main/docs/DECISIONS.md) · [ARCHITECTURE.md](https://github.com/krivbass3d/support-copilot/blob/main/docs/ARCHITECTURE.md) · [GDPR note](https://github.com/krivbass3d/support-copilot/blob/main/docs/GDPR.md) · [eval results](https://github.com/krivbass3d/support-copilot/blob/main/docs/EVAL.md)
 
 ## Requirements
 
-- PHP 8.3+, Laravel 12
+- PHP 8.3+, Laravel 12 or 13
 - PostgreSQL with the `vector` (pgvector) and `pg_trgm` extensions (migrations enable them)
 - [Laravel AI SDK](https://laravel.com/docs/ai-sdk) (`laravel/ai`, installed as a dependency), configured with a provider key, e.g. `GEMINI_API_KEY`
 - Optional: Filament 4 for the handoff queue and the request log
@@ -83,7 +120,7 @@ public function register(): void
 | `Orders\OrderGateway` | `normalizeReference`, `referencesIn`, `verifyGuest`, `find`, `recent`; `find`/`recent` receive a `CustomerContext` and must return only that customer's orders |
 | `Orders\TrackingProvider` | `events(ShipmentSummary $shipment)` |
 
-Without order bindings the assistant answers knowledge questions only. The demo shop's implementations are in [`app/Shop`](../../app/Shop).
+Without order bindings the assistant answers knowledge questions only. The demo shop's implementations are in [`app/Shop`](https://github.com/krivbass3d/support-copilot/tree/main/app/Shop).
 
 Then build the index:
 
@@ -138,8 +175,22 @@ See [`config/support-copilot.php`](config/support-copilot.php); every option is 
 
 ## Commands
 
-`copilot:doctor`, `copilot:index`, `copilot:search`, `copilot:ask`, `copilot:eval`, `copilot:prune`, `copilot:gdpr-export`, `copilot:gdpr-delete`. See the [main README](../../README.md#commands).
+| Command | Purpose |
+|---|---|
+| `copilot:install` | Set up the package |
+| `copilot:doctor` | Check the environment |
+| `copilot:index` (`--changed`) | Build or refresh the search index |
+| `copilot:search`, `copilot:ask` | Try retrieval and answers from the console |
+| `copilot:eval` (`--offline`) | Run the eval set |
+| `copilot:feedback-export` | Turn rated answers into eval drafts |
+| `copilot:make-order-gateway` | Generate an order gateway skeleton |
+| `copilot:gdpr-export`, `copilot:gdpr-delete` | Customer data export and deletion |
+| `copilot:prune` | Delete data past retention |
+
+## Versioning
+
+[Semantic Versioning](https://semver.org). The public API is the interfaces and events listed above, the config keys and environment variables, the console commands, the HTTP routes and the Blade widget component. A breaking change to any of them means a new major version.
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

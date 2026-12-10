@@ -21,7 +21,7 @@ The key decisions behind Support-Copilot, with the reasoning and the trade-offs 
 
 **Why.** A real shop would install the assistant, not fork a demo. It also forces clean boundaries: the package has no idea what Lunar is.
 
-**Trade-off.** More interfaces and wiring than a single app would need; the package is a Composer path repository in a monorepo and not yet on Packagist.
+**Trade-off.** More interfaces and wiring than a single app would need; the package is developed as a path repository in a monorepo and released from a read-only split repository, so releases need a prefixed tag (`package-v1.0.0`).
 
 ## 2. Lunar as the shop engine
 
