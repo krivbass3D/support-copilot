@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerService;
@@ -9,6 +8,7 @@ use Krivbass3d\SupportCopilot\Answering\Citation;
 use Krivbass3d\SupportCopilot\Http\DebugAccess;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 use Krivbass3d\SupportCopilot\Orders\OrderGateway;
+use Krivbass3d\SupportCopilot\Tests\Fixtures\User;
 
 beforeEach(function () {
     $service = Mockery::mock(AnswerService::class);

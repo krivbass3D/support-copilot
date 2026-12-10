@@ -34,9 +34,9 @@ it('indexes all registered sources and warns that embeddings are disabled', func
         ->expectsOutputToContain('keyword search only')
         ->assertSuccessful();
 
-    // The test source plus the shop's help pages (registered in AppServiceProvider).
+    // Bare package: the test source is the only one registered.
     expect(Chunk::query()->where('source', 'notes')->count())->toBe(2)
-        ->and(Chunk::query()->where('source', 'help')->count())->toBeGreaterThan(0);
+        ->and(Chunk::query()->count())->toBe(2);
 });
 
 it('limits indexing to a source and locale and supports dry runs', function () {
@@ -57,11 +57,7 @@ it('fails for an unknown source', function () {
 });
 
 it('warns when no sources are registered', function () {
-    // The shop registers its sources; simulate a bare install.
-    $registry = Mockery::mock(SourceRegistry::class);
-    $registry->shouldReceive('all')->andReturn([]);
-    app()->instance(SourceRegistry::class, $registry);
-
+    // Bare install: nothing is tagged as a knowledge source.
     $this->artisan('copilot:index')
         ->expectsOutputToContain('No knowledge sources registered')
         ->assertSuccessful();

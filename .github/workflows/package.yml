@@ -1,0 +1,77 @@
+name: Package
+
+# Tests packages/support-copilot on its own (Orchestra Testbench, no demo shop).
+# Separate from CI on purpose: deploy.yml listens only to the "CI" workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/support-copilot/**'
+      - '.github/workflows/package.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/support-copilot/**'
+      - '.github/workflows/package.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+
+    defaults:
+      run:
+        working-directory: packages/support-copilot
+
+    services:
+      pgsql:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_USER: sail
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sail -d testing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: testing
+      DB_USERNAME: sail
+      DB_PASSWORD: password
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_pgsql, intl, bcmath
+          coverage: none
+
+      - uses: ramsey/composer-install@v4
+        with:
+          working-directory: packages/support-copilot
+          dependency-versions: highest
+
+      - name: Tests (Pest on Testbench, PostgreSQL + pgvector)
+        run: vendor/bin/pest --compact

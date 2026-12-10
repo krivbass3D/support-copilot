@@ -48,7 +48,7 @@ function indexerDoc(string $key, string $content, string $locale = 'de', array $
 
 function indexerRun(bool $fresh = false, bool $dryRun = false): array
 {
-    // Only the test source: the shop registers its own sources as well.
+    // Only the test source: a host app may register its own sources as well.
     return app(Indexer::class)->run(['faq'], fresh: $fresh, dryRun: $dryRun)->rows();
 }
 

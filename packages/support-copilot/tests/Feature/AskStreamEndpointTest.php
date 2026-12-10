@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\User;
 use Krivbass3d\SupportCopilot\Answering\Answer;
 use Krivbass3d\SupportCopilot\Answering\AnswerService;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Answering\Citation;
 use Krivbass3d\SupportCopilot\Orders\CustomerContext;
 use Krivbass3d\SupportCopilot\Orders\OrderGateway;
+use Krivbass3d\SupportCopilot\Tests\Fixtures\User;
 
 /**
  * Splits an SSE body into [event, data] pairs.
