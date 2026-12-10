@@ -155,6 +155,8 @@ $panel->plugin(\Krivbass3d\SupportCopilot\Filament\SupportCopilotPlugin::make())
 
 Adds the *Support-Anfragen* handoff queue, the *Assistent-Log* and a usage widget.
 
+In a request of the queue, *Antwort mit Entwurf* (reply with draft) lets the copilot prepare the answer: a short summary of the conversation, the customer's own orders (signed-in user or verified guest order, the same rule as in the chat), help sources for the open question and a reply draft whose sentences cite them ([1], [O1]). The operator edits it and sends it like any reply, without the markers. Drafts count towards the daily budget and appear in the log with channel `operator`, not in the quality stats.
+
 ## Endpoints
 
 | Route | Purpose |

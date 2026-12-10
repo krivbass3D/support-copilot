@@ -28,7 +28,7 @@ class QualityStats
     public function last(int $days): array
     {
         $since = self::since($days);
-        $requests = fn () => RequestLog::query()->production()->where('created_at', '>=', $since);
+        $requests = fn () => RequestLog::query()->customerFacing()->where('created_at', '>=', $since);
 
         $total = $requests()->count();
         $unanswered = $requests()->whereIn('status', array_map(fn (AnswerStatus $status) => $status->value, self::UNANSWERED))->count();

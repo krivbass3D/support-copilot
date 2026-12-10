@@ -37,6 +37,9 @@ class RequestLog extends Model
     /** Requests of `copilot:eval`: not counted in the daily budget or usage stats. */
     public const CHANNEL_EVAL = 'eval';
 
+    /** Reply drafts for operators: cost counts, but not in the customer-facing quality stats. */
+    public const CHANNEL_OPERATOR = 'operator';
+
     protected $table = 'support_copilot_requests';
 
     protected $guarded = ['id'];
@@ -76,6 +79,16 @@ class RequestLog extends Model
     public function scopeProduction(Builder $query): void
     {
         $query->where('channel', '!=', self::CHANNEL_EVAL);
+    }
+
+    /**
+     * Questions of customers (no eval runs, no operator drafts).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeCustomerFacing(Builder $query): void
+    {
+        $query->whereNotIn('channel', [self::CHANNEL_EVAL, self::CHANNEL_OPERATOR]);
     }
 
     /**

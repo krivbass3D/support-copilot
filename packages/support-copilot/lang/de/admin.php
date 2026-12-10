@@ -44,11 +44,26 @@ return [
     'actions' => [
         'take' => 'Übernehmen',
         'reply' => 'Antworten',
+        'draft' => 'Antwort mit Entwurf',
         'resolve' => 'Erledigt',
         'reopen' => 'Wieder öffnen',
     ],
     'reply_hint' => 'Die Antwort geht per E-Mail an :email und erscheint im Chat des Kunden.',
     'reply_hint_no_email' => 'Keine Kontakt-E-Mail: die Antwort erscheint nur im Chat des Kunden.',
+    'draft' => [
+        'summary' => 'Zusammenfassung',
+        'orders' => 'Bestellungen des Kunden',
+        'sources' => 'Quellen des Entwurfs',
+        'cited' => 'Entwurf mit Markern ([1] = Quelle, [O1] = Bestellung)',
+        'none' => '—',
+        'hint' => 'Vom Assistenten vorbereitet. Bitte prüfen und anpassen: die Antwort geht so an den Kunden, wie du sie sendest, ohne Marker.',
+        'notice' => [
+            'fake' => 'Demo-Modus ohne Modell: der Entwurf stammt aus der besten Quelle.',
+            'no_model' => 'Kein Modell konfiguriert: kein Entwurf.',
+            'budget' => 'Das Tagesbudget ist aufgebraucht: kein Entwurf.',
+            'error' => 'Das Modell hat nicht geantwortet: kein Entwurf.',
+        ],
+    ],
     'notifications' => [
         'taken' => 'Anfrage übernommen',
         'replied' => 'Antwort gesendet',

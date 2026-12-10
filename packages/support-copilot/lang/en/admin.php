@@ -44,11 +44,26 @@ return [
     'actions' => [
         'take' => 'Take',
         'reply' => 'Reply',
+        'draft' => 'Reply with draft',
         'resolve' => 'Resolve',
         'reopen' => 'Reopen',
     ],
     'reply_hint' => 'The reply is e-mailed to :email and shown in the customer\'s chat.',
     'reply_hint_no_email' => 'No contact e-mail: the reply is only shown in the customer\'s chat.',
+    'draft' => [
+        'summary' => 'Summary',
+        'orders' => 'Customer orders',
+        'sources' => 'Sources of the draft',
+        'cited' => 'Draft with markers ([1] = source, [O1] = order)',
+        'none' => '—',
+        'hint' => 'Prepared by the assistant. Check it and edit it before you send it: the reply goes to the customer as you send it, without markers.',
+        'notice' => [
+            'fake' => 'Demo mode without a model: the draft is taken from the best source.',
+            'no_model' => 'No model configured: no draft.',
+            'budget' => 'Today\'s budget is used up: no draft.',
+            'error' => 'The model did not answer: no draft.',
+        ],
+    ],
     'notifications' => [
         'taken' => 'Request taken',
         'replied' => 'Reply sent',
