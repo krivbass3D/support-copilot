@@ -80,3 +80,34 @@ jobs:
 
       - name: Tests (Pest on Testbench, PostgreSQL + pgvector)
         run: vendor/bin/pest --compact
+
+  widget:
+    name: widget (TypeScript build, Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: packages/support-copilot
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/support-copilot/package-lock.json
+
+      - run: npm ci
+
+      - name: Type check and build
+        run: npm run build
+
+      - name: Built widget.js is committed
+        run: git diff --exit-code -- resources/dist/widget.js
+
+      - name: Browser tests
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
