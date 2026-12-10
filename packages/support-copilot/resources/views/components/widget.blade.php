@@ -14,6 +14,9 @@
         'endpoint' => route('support-copilot.ask.stream'),
         'handoffEndpoint' => config('support-copilot.handoff.enabled') ? route('support-copilot.handoff') : null,
         'conversationEndpoint' => route('support-copilot.conversation'),
+        // Ratings hang on request log rows: no log, no thumbs.
+        'feedbackEndpoint' => config('support-copilot.feedback.enabled') && config('support-copilot.usage.log') ? route('support-copilot.feedback') : null,
+        'feedbackMaxChars' => (int) config('support-copilot.feedback.max_comment_chars', 500),
         'locale' => $locale,
         'signedIn' => auth()->check(),
         'maxChars' => $maxChars,

@@ -41,7 +41,10 @@ it('answers a question as JSON without a CSRF token', function () {
         'orders' => [],
         'handoff_suggested' => false,
         'conversation' => $token,
+        'request' => $response->json('request'),
     ]);
+
+    expect($response->json('request'))->toBeInt();
 });
 
 it('returns debug data only with the flag and for users the gate allows, never for APP_DEBUG alone', function () {

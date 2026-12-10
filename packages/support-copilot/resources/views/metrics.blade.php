@@ -134,6 +134,9 @@
             <div class="tile"><div class="label">{{ $t('log.handoff') }}</div><div class="value">{{ $percent($log['handoff']) }}</div></div>
             <div class="tile"><div class="label">{{ $t('log.latency') }}</div><div class="value">{{ $log['p50'] ?? '–' }} / {{ $log['p95'] ?? '–' }} ms</div></div>
             <div class="tile"><div class="label">{{ $t('log.cost') }}</div><div class="value">{{ $euro($log['total_cost']) }}</div><div class="goal muted">{{ $euro($log['avg_cost']) }}</div></div>
+            <div class="tile"><div class="label">{{ $t('log.deflection') }}</div><div class="value">{{ $percent($quality['deflection']) }}</div></div>
+            <div class="tile"><div class="label">{{ $t('log.unanswered') }}</div><div class="value">{{ $percent($quality['unanswered']) }}</div></div>
+            <div class="tile"><div class="label">{{ $t('log.satisfaction') }}</div><div class="value">{{ $percent($quality['satisfaction']) }}</div><div class="goal muted">👍 {{ $quality['up'] }} · 👎 {{ $quality['down'] }}</div></div>
         </div>
         <h2>{{ $t('log.statuses') }}</h2>
         <div class="table-wrap">

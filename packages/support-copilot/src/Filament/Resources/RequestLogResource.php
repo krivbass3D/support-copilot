@@ -12,6 +12,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Krivbass3d\SupportCopilot\Answering\AnswerStatus;
 use Krivbass3d\SupportCopilot\Filament\Resources\RequestLogResource\Pages\ListRequestLogs;
+use Krivbass3d\SupportCopilot\Models\Feedback;
 use Krivbass3d\SupportCopilot\Models\RequestLog;
 use UnitEnum;
 
@@ -55,6 +56,7 @@ class RequestLogResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('feedback'))
             ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('created_at')
@@ -75,6 +77,11 @@ class RequestLogResource extends Resource
                     ->tooltip(fn (RequestLog $record) => $record->question)
                     ->searchable()
                     ->wrap(),
+                TextColumn::make('feedback.rating')
+                    ->label(__('support-copilot::admin.log.fields.rating'))
+                    ->formatStateUsing(fn (string $state) => $state === Feedback::UP ? '👍' : '👎')
+                    ->tooltip(fn (RequestLog $record) => $record->feedback?->comment)
+                    ->placeholder('—'),
                 TextColumn::make('channel')
                     ->label(__('support-copilot::admin.log.fields.channel'))
                     ->badge()
@@ -113,6 +120,18 @@ class RequestLogResource extends Resource
                 SelectFilter::make('channel')
                     ->label(__('support-copilot::admin.log.fields.channel'))
                     ->options(['api' => 'api', 'stream' => 'stream', 'cli' => 'cli', RequestLog::CHANNEL_EVAL => RequestLog::CHANNEL_EVAL]),
+                SelectFilter::make('rating')
+                    ->label(__('support-copilot::admin.log.fields.rating'))
+                    ->options([
+                        Feedback::UP => '👍',
+                        Feedback::DOWN => '👎',
+                        'none' => __('support-copilot::admin.log.unrated'),
+                    ])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        Feedback::UP, Feedback::DOWN => $query->whereHas('feedback', fn (Builder $feedback) => $feedback->where('rating', $data['value'])),
+                        'none' => $query->whereDoesntHave('feedback'),
+                        default => $query,
+                    }),
                 Filter::make('today')
                     ->label(__('support-copilot::admin.log.today'))
                     ->query(fn (Builder $query) => $query->where('created_at', '>=', RequestLog::startOfToday())),

@@ -5,6 +5,7 @@ namespace Krivbass3d\SupportCopilot\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -57,6 +58,14 @@ class RequestLog extends Model
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);
+    }
+
+    /**
+     * @return HasOne<Feedback, $this>
+     */
+    public function feedback(): HasOne
+    {
+        return $this->hasOne(Feedback::class, 'request_id');
     }
 
     /**

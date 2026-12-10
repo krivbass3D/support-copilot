@@ -12,7 +12,8 @@
  * The server keeps the conversation for follow-up questions; the widget
  * only holds its random token. "Talk to a person" sends a handoff request
  * (POST {handoffEndpoint}); while it is open, operator replies are fetched
- * from POST {conversationEndpoint}.
+ * from POST {conversationEndpoint}. Thumbs up / down under an answer goes
+ * to POST {feedbackEndpoint}; a thumbs down offers an optional comment.
  */
 (() => {
     'use strict';
@@ -95,6 +96,16 @@
         .link-btn { background: transparent; border: 0; padding: 0; color: #0f766e; text-decoration: underline; font-size: .85rem; text-align: left; }
         .msg.operator { align-self: flex-start; background: #fef3c7; border-bottom-left-radius: .25rem; }
         .msg .who { display: block; font-size: .75rem; font-weight: 600; color: #92400e; margin-bottom: .15rem; }
+        .rating { display: flex; flex-direction: column; gap: .3rem; }
+        .rate { display: flex; gap: .25rem; align-items: center; font-size: .8rem; color: #57534e; }
+        .rate button { background: transparent; border: 1px solid transparent; border-radius: .4rem; padding: .1rem .3rem; line-height: 1;
+            color: #78716c; }
+        .rate button:hover { border-color: #d6d3d1; }
+        .rate button[aria-pressed="true"] { color: #0f766e; border-color: #0f766e; background: #f0fdfa; }
+        .rate button svg { width: 1rem; height: 1rem; display: block; }
+        form.comment { display: flex; gap: .4rem; align-items: flex-end; }
+        form.comment textarea { min-height: 2.2rem; font-size: .85rem; }
+        form.comment .send { padding: .4rem .7rem; font-size: .85rem; }
         .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         @media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }
     `;
@@ -103,6 +114,11 @@
     const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     const ICON_PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
     const ICON_TRASH ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+    const ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 10v11H3V10h4Zm0 0 4-7a3 3 0 0 1 3 3v3h5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 17.6 21H7"/></svg>';
+    const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 14V3h4v11h-4Zm0 0-4 7a3 3 0 0 1-3-3v-3H5a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 6.4 3H17"/></svg>';
+    // Answers worth rating: not the greeting, not verification prompts or errors.
+    const RATEABLE = ['answered', 'not_found'];
 
     const shadow = root.attachShadow({ mode: 'open' });
     shadow.innerHTML = `<style>${CSS}</style>
@@ -412,10 +428,12 @@
             if (verification && answer.status !== 'order_not_found') guest = verification;
             if (typeof answer.conversation === 'string') state.conversation = answer.conversation;
 
-            state.messages.push({ role: 'bot', answer: slim(answer) });
+            // The stored copy is what the bubble shows and what a rating updates.
+            const stored = slim(answer);
+            state.messages.push({ role: 'bot', answer: stored });
             save();
             status.remove();
-            bubble.replaceWith(botBubble(answer));
+            bubble.replaceWith(botBubble(stored));
 
             if (needsVerification(answer)) {
                 state.pending = question;
@@ -540,8 +558,92 @@
             extra.append(offer);
         }
 
+        if (config.feedbackEndpoint && Number.isInteger(answer.request) && RATEABLE.includes(answer.status)) {
+            extra.append(rating(answer));
+        }
+
         if (extra.childElementCount > 0) el.append(extra);
         return el;
+    }
+
+    // Thumbs up / down; a thumbs down then offers an optional comment.
+    function rating(answer) {
+        const box = document.createElement('div');
+        box.className = 'rating';
+        const row = document.createElement('div');
+        row.className = 'rate';
+        const label = document.createElement('span');
+        label.textContent = answer.rating ? (t.feedback?.thanks || 'Thank you!') : (t.feedback?.question || 'Helpful?');
+        const buttons = {};
+        for (const [value, icon, text] of [['up', ICON_UP, t.feedback?.up || 'Helpful'], ['down', ICON_DOWN, t.feedback?.down || 'Not helpful']]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.innerHTML = icon;
+            button.title = text;
+            button.setAttribute('aria-label', text);
+            button.setAttribute('aria-pressed', String(answer.rating === value));
+            button.addEventListener('click', () => rate(value));
+            buttons[value] = button;
+        }
+        row.append(label, buttons.up, buttons.down);
+        box.append(row);
+
+        async function rate(value, comment = null) {
+            const ok = await sendFeedback(answer, value, comment);
+            if (!ok) {
+                label.textContent = t.error?.network || 'The connection failed.';
+                return;
+            }
+            answer.rating = value;
+            save();
+            label.textContent = t.feedback?.thanks || 'Thank you!';
+            for (const [key, button] of Object.entries(buttons)) button.setAttribute('aria-pressed', String(key === value));
+            box.querySelector('form.comment')?.remove();
+            if (value === 'down' && comment === null) box.append(commentForm((text) => rate('down', text)));
+            scroll();
+        }
+
+        return box;
+    }
+
+    function commentForm(onSubmit) {
+        const form = document.createElement('form');
+        form.className = 'comment';
+        const area = document.createElement('textarea');
+        area.rows = 1;
+        area.maxLength = config.feedbackMaxChars || 500;
+        area.placeholder = t.feedback?.comment || 'What was wrong? (optional)';
+        area.setAttribute('aria-label', area.placeholder);
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.className = 'send';
+        submit.textContent = t.feedback?.send || 'Send';
+        form.append(area, submit);
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (area.value.trim() === '') {
+                form.remove();
+                return;
+            }
+            submit.disabled = true;
+            onSubmit(area.value.trim());
+        });
+        return form;
+    }
+
+    async function sendFeedback(answer, value, comment) {
+        if (!state.conversation) return false;
+        try {
+            const response = await fetch(config.feedbackEndpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ conversation: state.conversation, request: answer.request, rating: value, comment, ...guestCheck() }),
+            });
+            return response.ok;
+        } catch {
+            return false;
+        }
     }
 
     function productCard(product) {
@@ -704,6 +806,8 @@
             products: answer.products || [],
             orders: answer.orders || [],
             handoff_suggested: !!answer.handoff_suggested,
+            request: Number.isInteger(answer.request) ? answer.request : null,
+            rating: answer.rating === 'up' || answer.rating === 'down' ? answer.rating : null,
         };
     }
 

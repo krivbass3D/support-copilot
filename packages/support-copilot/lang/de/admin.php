@@ -62,10 +62,20 @@ return [
         'of_budget' => ':percent % vom Tageslimit (:limit €)',
         'no_budget' => 'Kein Tageslimit gesetzt',
     ],
+    'quality' => [
+        'heading' => 'Qualität des Assistenten, letzte :days Tage',
+        'deflection' => 'Ohne Mitarbeiter gelöst',
+        'unanswered' => 'Nicht beantwortet',
+        'cost' => 'Kosten pro Antwort',
+        'satisfaction' => 'Positive Bewertungen',
+        'long' => ':days Tage: :value',
+        'ratings' => '👍 :up · 👎 :down · :rated der Antworten bewertet',
+    ],
     'log' => [
         'label' => 'Assistent-Anfrage',
         'plural_label' => 'Assistent-Log',
         'today' => 'Nur heute',
+        'unrated' => 'Nicht bewertet',
         'tokens_hint' => 'Eingabe / Ausgabe (LLM) / Embeddings',
         'fields' => [
             'time' => 'Zeit',
@@ -74,6 +84,7 @@ return [
             'tokens' => 'Tokens',
             'cost' => 'Kosten',
             'duration' => 'Dauer',
+            'rating' => 'Bewertung',
         ],
     ],
 ];

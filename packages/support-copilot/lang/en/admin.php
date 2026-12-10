@@ -62,10 +62,20 @@ return [
         'of_budget' => ':percent % of the daily limit (:limit €)',
         'no_budget' => 'No daily limit set',
     ],
+    'quality' => [
+        'heading' => 'Assistant quality, last :days days',
+        'deflection' => 'Solved without an operator',
+        'unanswered' => 'Not answered',
+        'cost' => 'Cost per answer',
+        'satisfaction' => 'Positive ratings',
+        'long' => ':days days: :value',
+        'ratings' => '👍 :up · 👎 :down · :rated of answers rated',
+    ],
     'log' => [
         'label' => 'Assistant request',
         'plural_label' => 'Assistant log',
         'today' => 'Today only',
+        'unrated' => 'Not rated',
         'tokens_hint' => 'Input / output (LLM) / embeddings',
         'fields' => [
             'time' => 'Time',
@@ -74,6 +84,7 @@ return [
             'tokens' => 'Tokens',
             'cost' => 'Cost',
             'duration' => 'Duration',
+            'rating' => 'Rating',
         ],
     ],
 ];

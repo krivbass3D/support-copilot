@@ -24,7 +24,8 @@ class Chat
      * @param  CustomerContext|null  $customer  null when a guest's order check failed
      * @param  (Closure(string): void)|null  $progress
      * @param  string  $channel  "api" or "stream", for the request log
-     * @return array{0: Answer, 1: string} the answer and the conversation token
+     * @return array{0: Answer, 1: string, 2: int|null} the answer, the conversation token and the
+     *                                                  request log id (for feedback; null when logging is off)
      */
     public function ask(string $question, string $locale, ?CustomerContext $customer, ?string $token, ?Closure $progress = null, string $channel = 'api'): array
     {
@@ -37,8 +38,8 @@ class Chat
             : $this->answers->ask($question, $locale, $customer, $progress, $this->conversations->history($conversation));
 
         $this->conversations->record($conversation, $question, $answer);
-        $this->logger->record($question, $answer, $channel, $conversation->id);
+        $log = $this->logger->record($question, $answer, $channel, $conversation->id);
 
-        return [$answer, $token];
+        return [$answer, $token, $log?->id];
     }
 }

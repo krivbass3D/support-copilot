@@ -52,6 +52,14 @@ return [
         'operator' => 'Mitarbeiter',
         'error' => 'Bitte gib eine gültige E-Mail-Adresse an und beschreib kurz dein Anliegen, falls du noch nichts gefragt hast.',
     ],
+    'feedback' => [
+        'question' => 'Hilfreich?',
+        'up' => 'Hilfreich',
+        'down' => 'Nicht hilfreich',
+        'thanks' => 'Danke für dein Feedback!',
+        'comment' => 'Was hat gefehlt oder war falsch? (optional)',
+        'send' => 'Senden',
+    ],
     'error' => [
         'network' => 'Die Verbindung ist fehlgeschlagen. Bitte versuch es noch einmal.',
         'rate_limit' => 'Zu viele Anfragen. Bitte warte kurz und versuch es dann noch einmal.',
