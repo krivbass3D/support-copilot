@@ -2,13 +2,40 @@
 
 Support-Copilot is split into a **reusable Laravel package** (`packages/support-copilot`) and a **demo shop** (`app/`) that plugs its catalog, help pages and orders into the package through a few interfaces. The package never touches shop tables directly.
 
+- [System context](#system-context)
 - [Components](#components)
 - [Answer pipeline](#answer-pipeline)
 - [Data model](#data-model)
 - [Extension points](#extension-points)
 - [Code tour](#code-tour)
 
+Why it is built this way: [Architecture Decision Records](adr/README.md).
+
 For an interactive, step-by-step version of the pipeline see the [walkthrough page](https://krivbass3d.github.io/support-copilot/walkthrough/) (source: [docs/walkthrough](walkthrough/index.html)).
+
+## System context
+
+Who talks to the system. The copilot sits inside the shop and reaches the outside world only through Gemini, the carrier and e-mail. Gemini never sees the database: it gets only the masked question and the sources that were found.
+
+```mermaid
+flowchart LR
+  customer(["Customer<br/>guest or signed in"])
+  operator(["Shop operator"])
+  subgraph shop["Laravel shop"]
+    copilot["Support-Copilot<br/>package"]
+    core["Shop core<br/>catalog, orders"]
+  end
+  gemini["Google Gemini<br/>answers + embeddings"]
+  carrier["Carrier tracking<br/>DHL mock"]
+  mail["E-mail"]
+  customer -- "asks in the chat widget" --> copilot
+  copilot -- "masked question + sources" --> gemini
+  copilot -- "products, prices, orders<br/>via interfaces" --> core
+  core -- "shipment events" --> carrier
+  operator -- "works the handoff queue" --> copilot
+  copilot -- "operator reply" --> mail
+  mail --> customer
+```
 
 ## Components
 
@@ -209,6 +236,37 @@ A shop integrates the package by binding a few interfaces (see [`AppServiceProvi
 | `Orders\TrackingProvider` | `DemoDhlTracking` | Shipment events (mock DHL) |
 | `Security\InjectionDetector` | `HeuristicInjectionDetector` (package default) | Swap for an ML classifier |
 | `Embeddings\Embedder` | `LaravelAiEmbedder` / `NullEmbedder` | Embeddings provider (keyword-only without a key) |
+
+How the pieces fit together in any Laravel shop: left, what a shop writes or configures; right, what it gets from Composer. Arrows from the package point at interfaces the shop implements.
+
+```mermaid
+flowchart LR
+  subgraph yours["Any Laravel shop: what you add"]
+    kb["Markdown help pages<br/>resources/support-copilot/de/*.md"]
+    src["Your KnowledgeSource<br/>products, CMS pages"]
+    facts["Your ProductFacts<br/>live price + stock"]
+    gw["Your OrderGateway<br/>from copilot:make-order-gateway"]
+    track["Your TrackingProvider"]
+    listeners["Your listeners<br/>Slack, CRM, analytics"]
+    layout["Blade layout<br/>x-support-copilot::widget"]
+    panel["Filament panel<br/>SupportCopilotPlugin"]
+  end
+  subgraph pkg["Package krivbass3d/support-copilot"]
+    install["copilot:install<br/>config, .env, migrations, admin"]
+    core["Answer pipeline<br/>search, guards, tools, budget"]
+    events["Events<br/>AnswerGiven, HandoffCreated,<br/>BudgetExceeded, FeedbackGiven,<br/>KnowledgeReindexed, CustomerDataErased"]
+  end
+  install -. "one-time setup" .-> core
+  kb -- "copilot:index" --> core
+  src -- "tagged support-copilot.sources" --> core
+  core -- "asks" --> facts
+  core -- "asks with CustomerContext" --> gw
+  gw --> track
+  core -- "dispatches" --> events
+  events --> listeners
+  layout -- "widget.js + SSE" --> core
+  panel -- "queue, log, drafts" --> core
+```
 
 LLM and embeddings go through the official [Laravel AI SDK](https://laravel.com/docs/ai-sdk), so changing the provider is a config change.
 
