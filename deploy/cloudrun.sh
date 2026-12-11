@@ -4,10 +4,10 @@
 #   ./deploy/cloudrun.sh setup      # APIs, Artifact Registry, service accounts
 #   ./deploy/cloudrun.sh secrets    # asks for values, stores them in Secret Manager (nothing is printed)
 #   ./deploy/cloudrun.sh build      # Cloud Build -> Artifact Registry
-#   ./deploy/cloudrun.sh jobs       # Cloud Run Jobs: init (migrate+seed+index), reset (demo:reset), prune
+#   ./deploy/cloudrun.sh jobs       # Cloud Run Jobs: init (migrate+seed+index), reset (demo:reset), prune, reindex
 #   ./deploy/cloudrun.sh init       # runs the init job once against Neon
 #   ./deploy/cloudrun.sh deploy     # Cloud Run service (public)
-#   ./deploy/cloudrun.sh schedule   # Cloud Scheduler: nightly demo:reset and copilot:prune
+#   ./deploy/cloudrun.sh schedule   # Cloud Scheduler: nightly demo:reset, copilot:index --changed, copilot:prune
 #   ./deploy/cloudrun.sh ci         # keyless deploy access for GitHub Actions (.github/workflows/deploy.yml)
 # Redeploy after code changes: build, jobs, deploy (GitHub Actions does this after CI on main).
 set -euo pipefail
@@ -118,6 +118,7 @@ jobs() {
   job "${SERVICE}-migrate" php "artisan,migrate,--force" 600s
   job "${SERVICE}-reset" php "artisan,demo:reset,--force" 900s
   job "${SERVICE}-prune" php "artisan,copilot:prune" 300s
+  job "${SERVICE}-reindex" php "artisan,copilot:index,--changed" 900s
 }
 
 init() {
@@ -191,6 +192,7 @@ schedule_job() { # scheduler name, cron, job name
 
 schedule() {
   schedule_job "${SERVICE}-nightly-reset" "0 3 * * *" "${SERVICE}-reset"
+  schedule_job "${SERVICE}-nightly-reindex" "15 3 * * *" "${SERVICE}-reindex"
   schedule_job "${SERVICE}-nightly-prune" "30 3 * * *" "${SERVICE}-prune"
 }
 

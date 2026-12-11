@@ -72,6 +72,9 @@ jobs:
         if: inputs.reset
         run: gcloud run jobs execute "$SERVICE-reset" --region "$REGION" --project "$PROJECT_ID" --wait
 
+      - name: Reindex changed help pages
+        run: gcloud run jobs execute "$SERVICE-reindex" --region "$REGION" --project "$PROJECT_ID" --wait
+
       - name: Smoke test
         run: |
           url="https://$SERVICE-$PROJECT_NUMBER.$REGION.run.app"
