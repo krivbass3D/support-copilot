@@ -9,8 +9,8 @@ The public demo runs as one container on **Cloud Run** (`europe-west3`, Frankfur
 | Image | [`Dockerfile`](../Dockerfile) on `serversideup/php:8.4-fpm-nginx` | multi-stage: Composer `--no-dev`, Vite build, nginx + PHP-FPM on port 8080, non-root |
 | Build | Cloud Build → Artifact Registry | own build service account (`*-build`) |
 | Service | Cloud Run `support-copilot` | public, min 0 / max 2 instances, 512 MiB, startup CPU boost |
-| Jobs | Cloud Run Jobs from the same image | `init` (migrate, seed, index), `migrate`, `reset` (`demo:reset`), `prune` (`copilot:prune`) |
-| Schedule | Cloud Scheduler | `demo:reset` 03:00 and `copilot:prune` 03:30 Europe/Berlin |
+| Jobs | Cloud Run Jobs from the same image | `init` (migrate, seed, index), `migrate`, `reset` (`demo:reset`), `prune` (`copilot:prune`), `reindex` (`copilot:index --changed`) |
+| Schedule | Cloud Scheduler | `demo:reset` 03:00, `copilot:index --changed` 03:15 and `copilot:prune` 03:30 Europe/Berlin |
 | Secrets | Secret Manager | `app-key`, `db-url`, `gemini-api-key`, `demo-admin-password`; read only by the `*-run` account |
 | Database | Neon, direct connection (no pooler) | at most 2 instances, so pooling is not needed |
 
