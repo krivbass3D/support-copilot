@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support-Copilot one-pager</title>
+<meta name="claude:search" content="One-page case study of Support-Copilot, an AI support assistant for online shops built as a Laravel package. It summarises the problem, the four-step answer pipeline, key engineering decisions, honest quality and cost metrics, the tech stack and links to the live demo, code and package. Resume-style portfolio sheet that prints to one A4 page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeeb);--mute:light-dark(#555,#b8aca6);--red:#ff4a1c;--line:light-dark(#e3e3e3,#3a2c27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:22px;margin-bottom:10px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{font-size:18px;margin:14px 0 0;max-width:60ch}
+.role{color:var(--mute);margin:0 0 8px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-weight:600}
+.pipe{background:var(--red);color:#120d0b;padding:22px;border-radius:2px}
+.pipe p{margin:0 0 12px;font-weight:600}
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid #120d0b55;padding-top:8px}
+.step b{font-family:"Sofia Sans Condensed",sans-serif;font-size:22px;font-weight:800}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;border-block:2px solid var(--ink);padding:18px 0}
+.big{font-size:38px}
+.big.r{color:var(--red)}
+.nums span{display:block;color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:36px;margin-top:28px}
+ul{margin:0;padding-left:1.1em}li{margin-bottom:7px}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--mute)}dd{margin:0}
+.limits{margin-top:22px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media(max-width:760px){header,.cols{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ @page{size:A4;margin:11mm}
+ :root{color-scheme:light}body{font-size:11.5px;line-height:1.38}
+ .band{padding:0 0 9px}h1{font-size:32px}h2{font-size:16px;margin-bottom:5px}.lede{font-size:13px;margin-top:8px}
+ header{gap:16px}.pipe{padding:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.step b{font-size:15px}
+ .big{font-size:24px}.nums{padding:9px 0;gap:10px}.nums span{font-size:10.5px}.note,footer{font-size:10px}
+ .cols{margin-top:12px;gap:20px}li{margin-bottom:3px}.limits{margin-top:10px}
+}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<header>
+ <div>
+  <p class="role">Portfolio case study · AI / LLM engineering</p>
+  <h1>Support-Copilot: an AI support assistant a real shop could trust</h1>
+  <p class="lede">A reusable Laravel package that answers customer questions for German online shops. Every sentence cites a source, customers see only their own orders, prompt injection is blocked, personal data is masked, and quality and cost are measured on every release.</p>
+  <div class="links">
+   <a href="https://support-copilot-9843100504.europe-west3.run.app">Live demo</a>
+   <a href="https://github.com/krivbass3d/support-copilot">Code on GitHub</a>
+   <a href="https://packagist.org/packages/krivbass3d/support-copilot">Packagist package</a>
+   <a href="https://krivbass3d.github.io/support-copilot/walkthrough/">Architecture walkthrough</a>
+  </div>
+ </div>
+ <div class="pipe" aria-label="Answer pipeline">
+  <p>Each question runs through four steps. Cheap checks first, the paid model call only when there is something to cite.</p>
+  <div class="steps">
+   <div class="step"><b>Guard</b><span>Blocks injection and off-topic requests, masks personal data</span></div>
+   <div class="step"><b>Retrieve</b><span>Hybrid search: pgvector + German full-text + trigrams, fused with RRF</span></div>
+   <div class="step"><b>Generate</b><span>Gemini answers; orders only via tools with ownership checked in PHP</span></div>
+   <div class="step"><b>Verify</b><span>Uncited sentences are removed; prices and stock read live from the shop</span></div>
+  </div>
+ </div>
+</header>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+<div class="nums">
+ <div><div class="big">97.7 %</div><span>correct answer status</span></div>
+ <div><div class="big">95.8 %</div><span>correct source cited</span></div>
+ <div><div class="big r">100 %</div><span>attacks blocked, 0 false blocks</span></div>
+ <div><div class="big">≈ 0.0006 €</div><span>model cost per answer</span></div>
+ <div><div class="big">1.2 s</div><span>median latency (p95 5.2 s)</span></div>
+</div>
+<p class="note">Live eval, 44 fixed DE/EN cases, Gemini 3.1 Flash-Lite, 6 Dec 2026: 42 of 44 pass. Scored by deterministic rules, not an LLM judge. In the public demo about 27 % of visitor questions currently get no answer, mostly because of errors from the model API; the assistant then says so instead of guessing.</p>
+
+<div class="cols">
+ <section>
+  <h2>Engineering decisions</h2>
+  <ul>
+   <li><b>Grounded or silent.</b> An answer without a citable source is not sent; hallucinated prices are impossible because they never come from the model.</li>
+   <li><b>The model never touches the database.</b> Order data comes only from authorised tools; architecture tests keep the package independent of the shop.</li>
+   <li><b>Three cheap security layers</b> before any paid call, and the stream shows only text that has already passed checks.</li>
+   <li><b>Cost as a metric.</b> Tokens and euros logged per request; a daily budget protects the public demo.</li>
+   <li><b>Provider-agnostic</b> via the Laravel AI SDK; GDPR notes document what data leaves the shop.</li>
+   <li><b>14 architecture decision records</b> and a bug-to-rule table: every fixed bug became a test or a rule.</li>
+  </ul>
+ </section>
+ <section>
+  <h2>Stack</h2>
+  <dl>
+   <dt>Backend</dt><dd>Laravel 12, PHP 8.4</dd>
+   <dt>AI</dt><dd>Gemini 3.1 Flash-Lite, gemini-embedding-001, Laravel AI SDK</dd>
+   <dt>Data</dt><dd>PostgreSQL 17, pgvector (HNSW), pg_trgm</dd>
+   <dt>Shop</dt><dd>Lunar, Filament admin</dd>
+   <dt>Quality</dt><dd>360+ Pest tests, Pest arch rules, Larastan 6, offline eval in CI, weekly live eval</dd>
+   <dt>Deploy</dt><dd>Cloud Run + Neon (EU), auto-deploy from GitHub Actions</dd>
+  </dl>
+  <div class="limits">
+   <h2>Honest limits</h2>
+   <ul>
+    <li>Synthetic shop and customers, Gemini free tier.</li>
+    <li>Not yet battle-tested in a production store.</li>
+   </ul>
+  </div>
+ </section>
+</div>
+</div></div>
+
+<footer class="band" style="padding-block:14px"><div class="wrap">
+ <span>Built solo, with Claude Code as a pair programmer. MIT licence.</span>
+ <span>Contact: <a href="https://www.linkedin.com/in/serhii-bilai-677375126/" id="li">LinkedIn</a></span>
+</div></footer>
+</body>
+</html>
