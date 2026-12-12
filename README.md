@@ -47,7 +47,7 @@ flowchart LR
     G -- ok --> A["Streamed answer<br/>with sources"]
 ```
 
-The component diagram, the sequence of one request and the data model are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The reasoning behind the main choices is recorded as Architecture Decision Records in [docs/adr](docs/adr/README.md) (short list: [docs/DECISIONS.md](docs/DECISIONS.md)).
+The component diagram, the sequence of one request and the data model are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The reasoning behind the main choices is recorded as Architecture Decision Records in [docs/adr](docs/adr/README.md) (short list: [docs/DECISIONS.md](docs/DECISIONS.md)). Bugs that became architecture rules and tests are listed in [docs/BUG_RULES.md](docs/BUG_RULES.md).
 
 <table>
 <tr>
