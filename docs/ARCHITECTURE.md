@@ -97,6 +97,8 @@ flowchart LR
 
 Every question takes the same path. The cheap, deterministic checks run first, so attacks and over-budget requests never reach search or the model.
 
+![RAG architecture of Support-Copilot: indexing and answering](images/rag-architecture.png)
+
 In code the path is four steps in [`Answering/Pipeline`](../packages/support-copilot/src/Answering/Pipeline); `AnswerService::ask()` only runs them in order. Each step either passes an `AnswerContext` on or ends with an answer; the step that ended it is recorded as debug `stage` next to its `reason`.
 
 | Step | Does | Ends with (reason) |

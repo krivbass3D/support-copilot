@@ -1,5 +1,6 @@
 # State
 
+- **20.12, LinkedIn update (same branch, uncommitted):** RAG diagram `docs/images/rag-architecture.png` added to README "How it works" and ARCHITECTURE "Answer pipeline". Article (Claude Doc) got honest-wording suggestions + RAG diagram; both carousels say "0 data leaks · 5/5" instead of "100 % attacks blocked". Test count rechecked: 147 app + 294 package = 441 → "440+" in README and one-pager; 13 bug rules confirmed. Next: merge branch, then publish (article → carousel post → RAG carousel 3–5 days later).
 - **20.12, portfolio review fixes (branch `docs/portfolio-review-fixes`):** honest wording (architecture protects, detector is a first filter, price-check gaps, cold start ~20 s, free-tier demo = fictional data only), `docs/EVAL.md` Limitations, FAQ `#passwort-vergessen` rewritten, 15 paraphrased multilingual attacks as non-gated category `attack_paraphrase` (offline detector rate 0/15). 97.7/95.8/44-case numbers are from 06.12 and stay until the first CI live eval run.
 - **Done 12.12, portfolio step 4:** one-pager for recruiters in `docs/one-pager/index.html` → Pages `/one-pager/`. Next: step 5 (article, post, carousel), separate thread.
 - **Done 12.12, step 3:** Pest `arch()` rules, `docs/BUG_RULES.md`, tool-round limit tested (PR #35).

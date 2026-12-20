@@ -33,6 +33,12 @@ Most "chat with your shop" demos stop at retrieval plus a prompt. A real shop ne
 
 ## How it works
 
+**RAG architecture at a glance:** indexing (chunks, embeddings, pgvector) and answering (guard, hybrid search, Gemini with order tools, answer check, human handoff). Dashed boxes are the parts a basic RAG demo usually leaves out.
+
+![RAG architecture of Support-Copilot](docs/images/rag-architecture.png)
+
+The same answer path as a flowchart:
+
 ```mermaid
 flowchart LR
     Q["Question"] --> M["Mask PII"] --> D{"Injection?"}
@@ -69,7 +75,7 @@ The component diagram, the sequence of one request and the data model are in [do
 | Database | PostgreSQL 17 + pgvector (HNSW), full-text search, `pg_trgm` |
 | Shop | [Lunar](https://lunarphp.com) 1.5, admin on Filament 4 |
 | Frontend | Blade + Livewire 3 + Tailwind 4; widget in vanilla JS (Shadow DOM, Server-Sent Events) |
-| Quality | Pest (360+ tests on Postgres), Larastan level 6, Pint, GitHub Actions |
+| Quality | Pest (440+ tests on Postgres), Larastan level 6, Pint, GitHub Actions |
 | Local dev | Laravel Sail (Docker), GitHub Codespaces |
 
 ## Try it
