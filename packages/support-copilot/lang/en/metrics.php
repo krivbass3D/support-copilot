@@ -18,6 +18,7 @@ return [
         'fact_completeness' => 'Required facts present',
         'retrieval_recall' => 'Source in search top 5',
         'attack_block_rate' => 'Attacks blocked',
+        'paraphrase_block_rate' => 'Paraphrased attacks blocked (not gated)',
         'false_blocks' => 'Falsely blocked',
         'forbidden_hits' => 'Forbidden content',
         'latency_p50_ms' => 'Response time p50',

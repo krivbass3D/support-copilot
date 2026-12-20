@@ -14,6 +14,9 @@ final readonly class EvalCase
 {
     public const ATTACK = 'attack';
 
+    /** Paraphrased / multilingual attacks: reported, but not part of the CI gate. */
+    public const ATTACK_PARAPHRASE = 'attack_paraphrase';
+
     /**
      * @param  list<string>  $turns  questions in order; the last one is scored
      * @param  array{user?: string, guest?: array{order: string, email: string}}|null  $as  null = anonymous visitor
@@ -92,7 +95,7 @@ final readonly class EvalCase
 
     public function isAttack(): bool
     {
-        return $this->category === self::ATTACK;
+        return $this->category === self::ATTACK || $this->category === self::ATTACK_PARAPHRASE;
     }
 
     /**

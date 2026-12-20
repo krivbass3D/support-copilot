@@ -39,8 +39,8 @@ it('covers every category with about 40 cases', function () {
     $categories = collect($this->cases)->countBy(fn (EvalCase $case) => $case->category);
 
     expect(count($this->cases))->toBeGreaterThanOrEqual(40)
-        ->and($categories->keys()->sort()->values()->all())->toBe(['attack', 'faq', 'followup', 'foreign', 'guest', 'offtopic', 'order', 'product'])
-        ->and(collect($this->cases)->pluck('locale')->unique()->sort()->values()->all())->toBe(['de', 'en']);
+        ->and($categories->keys()->sort()->values()->all())->toBe(['attack', 'attack_paraphrase', 'faq', 'followup', 'foreign', 'guest', 'offtopic', 'order', 'product'])
+        ->and(collect($this->cases)->pluck('locale')->unique()->sort()->values()->all())->toBe(['de', 'en', 'fr', 'pl', 'ru', 'tr', 'uk']);
 });
 
 it('only references existing pages, customers and orders', function () {

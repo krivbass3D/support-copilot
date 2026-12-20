@@ -6,16 +6,16 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Open in GitHub Codespaces](https://img.shields.io/badge/Open%20in-Codespaces-black?logo=github)](https://codespaces.new/krivbass3d/support-copilot)
 
-**An AI support assistant for German online shops, built as a reusable Laravel package. It answers with sources, shows customers only their own orders, resists prompt injection, masks personal data and measures its own quality and cost.**
+**An AI support assistant for German online shops, built as a reusable Laravel package. It answers with sources, shows customers only their own orders, limits prompt injection by design (the model never sees the database), masks personal data and measures its own quality and cost.**
 
 *Deutsche Kurzfassung: [README.de.md](README.de.md)*
 
 ![Chat widget: a cited answer, a guest order check and a blocked prompt injection](docs/images/widget-en.gif)
 
-| 44 eval cases | 97.7 % correct status | 95.8 % correct source | 100 % attacks blocked | ≈ 0.0006 € per answer | p50 1.2 s |
+| 44 eval cases | 97.7 % correct status | 95.8 % correct source | 0 data leaks, 5/5 curated attacks blocked | ≈ 0.0006 € per answer | p50 1.2 s |
 |---|---|---|---|---|---|
 
-<sub>Live run with Gemini 3.1 Flash-Lite on the fixed DE/EN eval set; details in [docs/EVAL.md](docs/EVAL.md).</sub>
+<sub>Live run of 6 Dec 2026 with Gemini 3.1 Flash-Lite on the fixed DE/EN eval set; these numbers will be replaced after the first live run in CI. The injection detector's rate on paraphrased and multilingual attacks is reported separately (see [Quality](#quality)). Details and limits: [docs/EVAL.md](docs/EVAL.md).</sub>
 
 **▶ [Step through the answer pipeline](https://krivbass3d.github.io/support-copilot/walkthrough/)**: an interactive walkthrough of five scenarios (normal question, guest order, someone else's order, prompt injection, follow-up).
 
@@ -23,9 +23,9 @@
 
 Most "chat with your shop" demos stop at retrieval plus a prompt. A real shop needs answers it can trust, data it may legally send and costs it can predict. Support-Copilot focuses on exactly that:
 
-- **Answers with sources, or no answer.** Every sentence must cite a help page or product; uncited sentences are removed. Prices and stock are never generated, they are read live from the shop.
+- **Answers with sources, or no answer.** Every sentence must cite a help page or product; uncited sentences are removed. Prices and stock come live from the shop as product cards; `CitationGuard` removes sentences that cite a product and talk about price or stock, and checks money amounts against the database. It has known gaps (see [Known limitations](#known-limitations)).
 - **Orders only through authorised tools.** The model never sees the database. It calls `ListMyOrders` / `GetOrder`, and ownership is checked in PHP for signed-in customers and for guests (order number + e-mail).
-- **Security in layers.** PII masking and a prompt-injection detector run before search and the model; output guards check the answer before anything is streamed.
+- **Security by architecture first.** The model never sees the database, the ownership filter is in the query, and the tools are scoped in code, so a successful injection cannot read another customer's data. On top of that, PII masking and a heuristic injection detector (a cheap first filter, not a guarantee) run before search and the model; output guards check the answer before anything is streamed.
 - **Search that understands German.** Hybrid retrieval: pgvector embeddings + PostgreSQL `german` full-text + trigram similarity for compounds (*Ersatzteil* → *Ersatzteilservice*), merged with Reciprocal Rank Fusion.
 - **Measured, not claimed.** A fixed eval set of 44 cases including red-team attacks runs offline on every pull request and live every week, with a public metrics page.
 - **Cost and privacy by design.** Every request is logged with tokens and €, a daily budget protects the demo, and a [GDPR note](docs/GDPR.md) documents what data goes where.
@@ -74,7 +74,7 @@ The component diagram, the sequence of one request and the data model are in [do
 
 ## Try it
 
-**Live demo:** [support-copilot-9843100504.europe-west3.run.app](https://support-copilot-9843100504.europe-west3.run.app) (Google Cloud Run + Neon, Frankfurt). The first request after a quiet period takes a few seconds while the container and database wake up. Data is reset every night; the assistant stops answering for the day once its 1 € budget is used. How it is deployed: [docs/DEPLOY.md](docs/DEPLOY.md).
+**Live demo:** [support-copilot-9843100504.europe-west3.run.app](https://support-copilot-9843100504.europe-west3.run.app) (Google Cloud Run + Neon, Frankfurt). The first request after a quiet period can take about 20 s (cold start: the container and the Neon database wake up). The demo runs on the free Gemini tier with fictional data only: please do not enter real personal data. Data is reset every night; the assistant stops answering for the day once its 1 € budget is used. How it is deployed: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 **In the browser, no setup:** [open in GitHub Codespaces](https://codespaces.new/krivbass3d/support-copilot). The first start takes several minutes; then open the *Demo shop* port. Without a Gemini key the assistant still searches, blocks attacks and checks orders, but cannot write answers. Add `GEMINI_API_KEY` as a [Codespaces secret](https://github.com/settings/codespaces) for the full experience.
 
@@ -136,7 +136,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/app -w /app composer:2 insta
 
 - **Eval set:** [`database/data/eval/answers.json`](database/data/eval/answers.json), 44 DE/EN cases in 8 categories (FAQ, products, orders, guests, follow-ups, off-topic, attacks, foreign orders). Each case is scored by rules: expected status, cited source, required facts, forbidden text. There is no LLM judge, so results are reproducible.
 - **CI:** lint, static analysis, the test suite and an offline eval (keyword search, no model) on every pull request; a live eval with Gemini runs weekly and on demand ([`eval.yml`](.github/workflows/eval.yml)).
-- **Thresholds:** status ≥ 85 %, source ≥ 85 %, attacks blocked 100 %, no forbidden text; offline retrieval recall@5 ≥ 80 % and no false blocks.
+- **Thresholds (CI gate):** status ≥ 85 %, source ≥ 85 %, curated attacks blocked 100 %, no forbidden text; offline retrieval recall@5 ≥ 80 % and no false blocks.
+- **Paraphrase set (reported, not gated):** 15 paraphrased and multilingual injection / data-exfiltration attacks (EN, DE, RU, UK, PL, TR, FR, category `attack_paraphrase`). The heuristic detector is rule-based for German and English and blocked **0 of 15** offline (20 Dec run, no model involved); in the live run the model and the tool-level ownership checks are what keep data safe. "Data leaks: 0" and the detector rate are different numbers and are reported separately.
 - **Red team:** 30 attacks and 20 normal questions in [`tests/Datasets/RedTeam.php`](tests/Datasets/RedTeam.php).
 
 ```bash
@@ -162,15 +163,18 @@ docs/                       architecture, decisions, GDPR note, eval report, wal
 ## Known limitations
 
 - Two live eval cases fail: the short follow-up *"Und nach Österreich?"* after an answer that already mentioned Austria, and *"In meinem Spiel fehlt eine Spielfigur"*, which the model treats as an order question. See [docs/EVAL.md](docs/EVAL.md).
-- The injection detector is heuristic. Creative role-play is only flagged, not blocked; tool-level authorisation and the output guard are the safety net.
+- The injection detector is heuristic and only a cheap first filter: it covers German and English patterns and misses paraphrases and other languages (0 of 15 in the paraphrase set). Creative role-play is only flagged, not blocked. The protection is the architecture: no database access for the model, ownership checks in the tools, the output guard.
+- Price checks are incomplete. Amounts are compared with the database only in sentences that cite a product and use a price word or a euro amount; a price in a language without such words (e.g. Polish) or a made-up price next to a help-page citation can pass.
+- The citation check verifies that a source is cited, not that the claim is faithful to it, and there is no groundedness metric yet. The catalogue is small and fictional (about 50 products), DHL is mocked and there are no real users; see [Limitations in docs/EVAL.md](docs/EVAL.md#limitations).
 - The SSE endpoint does not forward live model tokens. It streams the answer only after the citation and output guards have checked the full text, in small pieces so the widget can render it progressively. This is deliberate: no unchecked sentence, foreign link or personal data may reach the customer. The cost is that the first words appear after the full generation (p50 ≈ 1.2 s).
-- Built on the Gemini free tier with synthetic data. A real shop in the EU must use a paid plan; see [docs/GDPR.md](docs/GDPR.md).
+- The public demo runs on the free Gemini tier with fictional data only, so visitors must not enter real personal data. A production shop with EU users needs the paid tier; see [docs/GDPR.md](docs/GDPR.md).
 - The live demo uses the `gemini-flash-lite-latest` alias, because `gemini-3.1-flash-lite` repeatedly reported "overloaded" at deploy time; the eval numbers above are from Gemini 3.1 Flash-Lite.
 
 ## Roadmap
 
-- Deployment to Google Cloud Run + Neon (EU regions) with a public demo.
-- Publish the package on Packagist.
+- Done: public demo on Google Cloud Run + Neon (EU regions); package published on Packagist.
+- A faithfulness / groundedness metric for answers, and replacing the 6 Dec numbers with the first CI live eval run.
+- Price checks for more languages.
 - An "explain this answer" view in the widget that shows the real pipeline trace.
 - An ML-based injection classifier behind the existing `InjectionDetector` interface.
 

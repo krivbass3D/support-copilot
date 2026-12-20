@@ -15,7 +15,7 @@ class EvalCommand extends Command
 {
     protected $signature = 'copilot:eval
         {--limit= : Run only the first N cases}
-        {--only= : Comma-separated case ids or categories (faq, product, order, guest, followup, offtopic, attack, foreign)}
+        {--only= : Comma-separated case ids or categories (faq, product, order, guest, followup, offtopic, attack, attack_paraphrase, foreign)}
         {--offline : Without the model and embeddings (keyword search), as in CI}
         {--dataset= : Path to the eval set (default: support-copilot.eval.dataset)}
         {--json : Print the report as JSON}

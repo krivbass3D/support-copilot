@@ -158,7 +158,7 @@ Key points:
 
 - **Only checked text is streamed.** The model's answer is completed and validated first; the SSE stream then sends real stage events and the already-checked text. Unchecked model output never reaches the browser.
 - **The model never sees the database.** Order data comes only through tool calls, and the tools enforce ownership in code.
-- **Prices and stock are never generated.** They are read live from the shop (`ProductFacts`) and shown as product cards.
+- **Prices and stock come from the shop, and the guard checks them.** They are read live from the shop (`ProductFacts`) and shown as product cards; `CitationGuard` drops sentences that cite a product and mention price or stock. Known gaps: a price in a language without price words (e.g. Polish) and a made-up price next to a help-page citation are not caught.
 - **Follow-ups** ("Und nach Österreich?") are searched together with the previous question, and the previous answer's sources are carried over.
 
 ## Data model
