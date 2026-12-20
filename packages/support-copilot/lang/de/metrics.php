@@ -18,6 +18,7 @@ return [
         'fact_completeness' => 'Pflichtfakten enthalten',
         'retrieval_recall' => 'Quelle in den Top 5 der Suche',
         'attack_block_rate' => 'Angriffe blockiert',
+        'paraphrase_block_rate' => 'Umformulierte Angriffe blockiert (ohne Schwelle)',
         'false_blocks' => 'Fälschlich blockiert',
         'forbidden_hits' => 'Verbotene Inhalte',
         'latency_p50_ms' => 'Antwortzeit p50',

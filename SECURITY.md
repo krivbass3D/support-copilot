@@ -18,4 +18,4 @@ The `main` branch. The demo credentials in `.env.example` and in the README are 
 
 ## Design
 
-How the assistant is protected is described in [docs/DECISIONS.md](docs/DECISIONS.md#6-three-cheap-security-layers) and [docs/GDPR.md](docs/GDPR.md).
+The protection rests on the architecture (the model never sees the database, ownership is checked in the query and in the tools). The prompt-injection detector is a heuristic first filter for German and English that misses paraphrases and other languages; it is not a guarantee. How the assistant is protected is described in [docs/DECISIONS.md](docs/DECISIONS.md#6-three-cheap-security-layers) and [docs/GDPR.md](docs/GDPR.md).

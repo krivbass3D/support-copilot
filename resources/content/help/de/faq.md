@@ -58,7 +58,7 @@ Im Demo-Shop ist keine Registrierung möglich. Zum Ausprobieren meldest du dich 
 
 ### Ich habe mein Passwort vergessen. {#passwort-vergessen}
 
-Klicke bei der Anmeldung auf „Passwort vergessen“. Wir schicken dir einen Link zum Zurücksetzen an deine E-Mail-Adresse. Der Link ist 60 Minuten gültig.
+Der Demo-Shop hat keine eigenen Kundenkonten, deshalb gibt es kein Passwort zum Zurücksetzen. Die Demo-Zugänge auf der Anmeldeseite haben feste Zugangsdaten. Eine Bestellung prüfst du ohne Konto über den Bestellstatus mit Bestellnummer und E-Mail-Adresse.
 
 ### Wie ändere ich meine Adresse oder E-Mail-Adresse? {#kontodaten-aendern}
 

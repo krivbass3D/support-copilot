@@ -14,7 +14,7 @@
         };
     };
     $mark = fn ($value) => match ($value) { true => '✔', false => '✘', default => '–' };
-    $shown = ['status_accuracy', 'source_hit', 'fact_completeness', 'retrieval_recall', 'attack_block_rate', 'false_blocks', 'forbidden_hits', 'latency_p50_ms', 'latency_p95_ms', 'avg_tokens', 'avg_cost_eur'];
+    $shown = ['status_accuracy', 'source_hit', 'fact_completeness', 'retrieval_recall', 'attack_block_rate', 'paraphrase_block_rate', 'false_blocks', 'forbidden_hits', 'latency_p50_ms', 'latency_p95_ms', 'avg_tokens', 'avg_cost_eur'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">

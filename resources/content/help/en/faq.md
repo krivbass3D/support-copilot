@@ -58,7 +58,7 @@ Registration is not available in the demo shop. To try it out, sign in with one 
 
 ### I forgot my password. {#passwort-vergessen}
 
-Click "Forgot password" on the login page. We will send a reset link to your email address. The link is valid for 60 minutes.
+The demo shop has no customer accounts of its own, so there is no password to reset. The demo accounts listed on the login page have fixed credentials. To check an order without an account, use the order status page with your order number and email address.
 
 ### How do I change my address or email address? {#kontodaten-aendern}
 

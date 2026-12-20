@@ -2,7 +2,7 @@
 
 A one-page overview of what personal data the assistant processes, what is sent to the language model, what is masked, where it is stored and for how long. It describes the code in this repository, not a legal assessment. Before using the assistant in a real shop, have it reviewed by your data protection officer.
 
-> The demo shop *Würfelhafen* is fictional. All customers, orders and e-mail addresses (`*.example`) are synthetic.
+> The demo shop *Würfelhafen* is fictional. All customers, orders and e-mail addresses (`*.example`) are synthetic. The public demo runs on the free Gemini tier with fictional data only: visitors must not enter real personal data. Production use for EU users needs the paid tier (see below).
 
 ## Data flow
 

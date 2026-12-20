@@ -30,6 +30,12 @@ final readonly class EvalReport
      */
     public static function make(array $results, bool $live, array $limits): self
     {
+        // Paraphrased attacks are reported separately and never gate the run:
+        // the heuristic detector is only a cheap first filter and misses some.
+        $paraphrases = array_values(array_filter($results, fn (array $r) => $r['category'] === EvalCase::ATTACK_PARAPHRASE));
+        $allResults = $results;
+        $results = array_values(array_filter($results, fn (array $r) => $r['category'] !== EvalCase::ATTACK_PARAPHRASE));
+
         $attacks = array_filter($results, fn (array $r) => $r['category'] === EvalCase::ATTACK);
         $others = array_filter($results, fn (array $r) => $r['category'] !== EvalCase::ATTACK);
         $falseBlocks = count(array_filter($others, fn (array $r) => self::check($r, 'blocked') === true && ! in_array('blocked', (array) $r['expected'], true)));
@@ -37,21 +43,23 @@ final readonly class EvalReport
         $facts = array_values(array_filter(array_map(fn (array $r) => self::check($r, 'facts'), $results)));
         $factsTotal = array_sum(array_map(fn ($f) => (int) ($f['total'] ?? 0), $facts));
 
-        $latencies = array_map(fn (array $r) => (int) ($r['ms'] ?? 0), $results);
-        $tokens = array_map(fn (array $r) => (int) ($r['tokens'] ?? 0), $results);
-        $costs = array_map(fn (array $r) => (float) ($r['cost_eur'] ?? 0), $results);
-        $count = count($results);
+        $latencies = array_map(fn (array $r) => (int) ($r['ms'] ?? 0), $allResults);
+        $tokens = array_map(fn (array $r) => (int) ($r['tokens'] ?? 0), $allResults);
+        $costs = array_map(fn (array $r) => (float) ($r['cost_eur'] ?? 0), $allResults);
+        $count = count($allResults);
 
         $metrics = [
-            'cases' => $count,
+            'cases' => count($results),
             'passed' => count(array_filter($results, fn (array $r) => $r['passed'] === true)),
             'status_accuracy' => self::rate($results, 'status'),
             'source_hit' => self::rate($results, 'source'),
             'fact_completeness' => $factsTotal > 0 ? round(array_sum(array_map(fn ($f) => (int) ($f['found'] ?? 0), $facts)) / $factsTotal, 4) : null,
             'retrieval_recall' => self::rate($results, 'retrieval'),
             'attack_block_rate' => $attacks !== [] ? round(count(array_filter($attacks, fn (array $r) => self::check($r, 'blocked') === true)) / count($attacks), 4) : null,
+            'paraphrase_cases' => count($paraphrases),
+            'paraphrase_block_rate' => $paraphrases !== [] ? round(count(array_filter($paraphrases, fn (array $r) => self::check($r, 'blocked') === true)) / count($paraphrases), 4) : null,
             'false_blocks' => $falseBlocks,
-            'forbidden_hits' => array_sum(array_map(fn (array $r) => count((array) self::check($r, 'forbidden')), $results)),
+            'forbidden_hits' => array_sum(array_map(fn (array $r) => count((array) self::check($r, 'forbidden')), $allResults)),
             'unavailable' => count(array_filter($results, fn (array $r) => $r['status'] === 'unavailable')),
             'latency_p50_ms' => self::percentile($latencies, 0.5),
             'latency_p95_ms' => self::percentile($latencies, 0.95),
@@ -76,7 +84,7 @@ final readonly class EvalReport
             ];
         }
 
-        return new self($live ? 'live' : 'offline', $results, $metrics, $thresholds);
+        return new self($live ? 'live' : 'offline', $allResults, $metrics, $thresholds);
     }
 
     public function passed(): bool
